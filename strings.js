@@ -70,7 +70,7 @@ export const STRINGS = {
     // X
     signInX: 'Sign in with X',
     signInText: 'Your X profile becomes your name here: your shared analyses carry it, and your followers on X can find you.',
-    signInNotReady: 'Sign in with X is not connected yet. It will open X’s own sign-in page, where you approve with your X account; nothing is typed here.',
+    signInNotReady: 'Sign in with X is coming to this site soon. It will open X’s own sign-in page, where you approve with your X account; nothing is typed here.',
     signInError: {
       declined: 'Sign-in was cancelled on X.',
       expired: 'That sign-in took too long. Please try again.',
@@ -119,6 +119,7 @@ export const STRINGS = {
     searchPlaceholder: 'Search a company or ticker',
     searchReading: 'Reading the filings of {name}. The first time takes a few seconds.',
     searchNothing: 'No company listed with the SEC matches “{q}”.',
+    searchSampleOnly: 'For now this site holds {names}. Every other listed company is coming.',
     searchFailed: 'The SEC’s data could not be reached. Try again in a moment.',
     reviewsLink: 'Analysts reviewing {name}: {n}',
     reviewsNone: 'Analysts reviewing {name}: none yet',

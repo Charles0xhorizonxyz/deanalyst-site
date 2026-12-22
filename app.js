@@ -377,8 +377,13 @@ function searchBox() {
     try { res = await fetch(`api/search?q=${encodeURIComponent(q)}`); body = await res.json(); } catch { /* shown below */ }
     if (mine !== asked) return;
     hits = res?.ok && Array.isArray(body) ? body : [];
+    // Where no server answers (the public site for now), the search covers the companies already on the page.
+    if (!res?.ok) {
+      const low = q.toLowerCase();
+      hits = state.order.map((id) => state.companies[id]).filter((c) => c.name.toLowerCase().includes(low) || c.ticker.toLowerCase().startsWith(low)).map((c) => ({ name: c.name, ticker: c.ticker, cik: c.cik }));
+    }
     at = 0;
-    if (!hits.length) { message(res?.ok ? t('searchNothing', { q }) : t('searchFailed')); return; }
+    if (!hits.length) { message(res?.ok ? t('searchNothing', { q }) : t('searchSampleOnly', { names: state.order.map((id) => state.companies[id].name).join(', ') })); return; }
     show(...hits.map((x, i) => el('button', { type: 'button', role: 'option', id: `hit-${i}`, tabindex: '-1', onmousedown: (e) => e.preventDefault(), onclick: () => pick(x) }, x.name, el('span', { class: 'tk' }, x.ticker))));
     mark();
   }
