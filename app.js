@@ -9,6 +9,9 @@ import { analystsAverage } from './community.js';
 import { PROVIDERS, FUNDS, dayChange, priceGap, rankGaps, fetchQuotes } from './prices.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
+// On the public site the pages are files and a small server answers the sign-in and the search (decision 040).
+// Anywhere else (the local copy) the same address serves both.
+const API = ['deanalyst.org', 'www.deanalyst.org'].includes(location.hostname) ? 'https://api.deanalyst.org' : '';
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -357,7 +360,7 @@ function searchBox() {
     input.value = x.name;
     message(t('searchReading', { name: x.name }));
     let res, body;
-    try { res = await fetch(`api/company?cik=${x.cik}`); body = await res.json(); } catch { /* shown below */ }
+    try { res = await fetch(`${API}/api/company?cik=${x.cik}`); body = await res.json(); } catch { /* shown below */ }
     if (mine !== asked) return;
     if (!res?.ok || !body?.company) {
       if (known) { open(known.id); return; }
@@ -374,7 +377,7 @@ function searchBox() {
     const mine = ++asked;
     if (!q) { hits = []; hide(); return; }
     let res, body;
-    try { res = await fetch(`api/search?q=${encodeURIComponent(q)}`); body = await res.json(); } catch { /* shown below */ }
+    try { res = await fetch(`${API}/api/search?q=${encodeURIComponent(q)}`); body = await res.json(); } catch { /* shown below */ }
     if (mine !== asked) return;
     hits = res?.ok && Array.isArray(body) ? body : [];
     // Where no server answers (the public site for now), the search covers the companies already on the page.
@@ -1571,8 +1574,8 @@ async function openSignIn() {
     return;
   }
   // X shows its sign-in page only for an app registered with it. Until then, say so plainly.
-  const ready = await fetch('/api/x/status').then((r) => r.json()).then((j) => j.ready === true, () => false);
-  if (ready) { location.href = '/api/x/start'; return; }
+  const ready = await fetch(`${API}/api/x/status`).then((r) => r.json()).then((j) => j.ready === true, () => false);
+  if (ready) { location.href = `${API}/api/x/start`; return; }
   openSheet(el('div', { id: 'sign-in' }, el('h2', {}, t('signInX')), el('p', {}, t('signInNotReady')), el('p', { class: 'small muted' }, t('signInText'))));
 }
 // Back from X: the server hands the profile over once, by a ticket in the address, which is then cleaned.
@@ -1581,7 +1584,7 @@ async function returnFromX() {
   if (!ticket && !error) return;
   history.replaceState(null, '', `${location.pathname}${location.hash}`);
   if (error) { toast(t(`signInError.${['declined', 'expired', 'notready'].includes(error) ? error : 'failed'}`)); return; }
-  const p = await fetch(`/api/x/result?ticket=${encodeURIComponent(ticket)}`).then((r) => (r.ok ? r.json() : null), () => null);
+  const p = await fetch(`${API}/api/x/result?ticket=${encodeURIComponent(ticket)}`).then((r) => (r.ok ? r.json() : null), () => null);
   if (p?.handle) { setX(p.handle); toast(t('signedInAs', { handle: p.handle })); } else toast(t('signInError.failed'));
 }
 // Your own analysis as a post on X: X's own page opens with the text ready, and you press Post there.
