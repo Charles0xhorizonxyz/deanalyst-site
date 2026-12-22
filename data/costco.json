@@ -1,0 +1,137 @@
+{
+  "id": "costco",
+  "name": "Costco",
+  "ticker": "COST",
+  "cik": 909832,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000909832, 10-K filings",
+  "extractedAt": "2026-12-01",
+  "years": [
+    {
+      "fiscalYearEnd": "2022-08-28",
+      "revenue": 226954000000,
+      "operatingIncome": 7793000000,
+      "operatingMargin": 0.03433735470624003,
+      "netIncome": 5844000000
+    },
+    {
+      "fiscalYearEnd": "2023-09-03",
+      "revenue": 242290000000,
+      "operatingIncome": 8114000000,
+      "operatingMargin": 0.033488794419910026,
+      "netIncome": 6292000000
+    },
+    {
+      "fiscalYearEnd": "2024-09-01",
+      "revenue": 254453000000,
+      "operatingIncome": 9285000000,
+      "operatingMargin": 0.036490039417888566,
+      "netIncome": 7367000000
+    },
+    {
+      "fiscalYearEnd": "2025-08-31",
+      "revenue": 275235000000,
+      "operatingIncome": 10383000000,
+      "operatingMargin": 0.03772412665540356,
+      "netIncome": 8099000000
+    },
+    {
+      "fiscalYearEnd": "2026-08-30",
+      "revenue": 303154000000,
+      "operatingIncome": 11685000000,
+      "operatingMargin": 0.03854476602650798,
+      "netIncome": 9226000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-11-26",
+      "revenue": 57799000000,
+      "netIncome": 1589000000,
+      "derived": false
+    },
+    {
+      "end": "2024-02-18",
+      "revenue": 58442000000,
+      "netIncome": 1743000000,
+      "derived": false
+    },
+    {
+      "end": "2024-05-12",
+      "revenue": 58515000000,
+      "netIncome": 1681000000,
+      "derived": false
+    },
+    {
+      "end": "2024-09-01",
+      "revenue": 79697000000,
+      "netIncome": 2354000000,
+      "derived": true
+    },
+    {
+      "end": "2024-11-24",
+      "revenue": 62151000000,
+      "netIncome": 1798000000,
+      "derived": false
+    },
+    {
+      "end": "2025-02-16",
+      "revenue": 63723000000,
+      "netIncome": 1788000000,
+      "derived": false
+    },
+    {
+      "end": "2025-05-11",
+      "revenue": 63205000000,
+      "netIncome": 1903000000,
+      "derived": false
+    },
+    {
+      "end": "2025-08-31",
+      "revenue": 86156000000,
+      "netIncome": 2610000000,
+      "derived": true
+    },
+    {
+      "end": "2025-11-23",
+      "revenue": 67307000000,
+      "netIncome": 2001000000,
+      "derived": false
+    },
+    {
+      "end": "2026-02-15",
+      "revenue": 69597000000,
+      "netIncome": 2035000000,
+      "derived": false
+    },
+    {
+      "end": "2026-05-10",
+      "revenue": 70527000000,
+      "netIncome": 2192000000,
+      "derived": false
+    },
+    {
+      "end": "2026-08-30",
+      "revenue": 95723000000,
+      "netIncome": 2998000000,
+      "derived": true
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2026-08-30",
+    "revenue": 303154000000,
+    "operatingIncome": 11685000000,
+    "operatingMargin": 0.03854476602650798,
+    "cash": 21301000000,
+    "debt": 6162000000,
+    "netCash": 15139000000,
+    "shares": 443129349,
+    "sharesAsOf": "2026-09-29",
+    "sharesSource": "cover of the latest filing",
+    "effectiveTaxRate": 0.24691861888825403,
+    "capex": 6435000000,
+    "depreciation": 2674000000,
+    "reinvestRateObserved": 0.42739821722038923
+  },
+  "samplePrice": 950
+}

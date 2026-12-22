@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DeAnalyst</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232B3F73'/%3E%3Cpath d='M8 22l6-7 4 4 6-9' stroke='%23F6F4EF' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- One header on every page: the name, the menu, the search, the sign-in; under them, my stocks and the stocks
+       most recently reviewed. On a phone the menu sits at the foot of the screen. -->
+  <header class="top" id="top">
+    <div class="top-row">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 22l6-7 4 4 6-9"/></svg>
+        <span class="brand-text"><span id="app-name"></span><span class="tagline" id="tagline"></span></span>
+      </div>
+      <nav class="bottom" id="nav" aria-label="Screens"></nav>
+      <div id="header-search"></div>
+      <button class="btn small ghost" id="my-stocks-btn" aria-haspopup="dialog"></button>
+      <div id="account"></div>
+    </div>
+    <div class="strip" id="strip"></div>
+  </header>
+
+  <main id="main">
+    <section id="screen-home" class="screen" data-screen="home"></section>
+    <section id="screen-value" class="screen" data-screen="value" hidden></section>
+    <section id="screen-mine" class="screen" data-screen="mine" hidden></section>
+    <section id="screen-about" class="screen" data-screen="about" hidden></section>
+    <section id="screen-method" class="screen" data-screen="method" hidden></section>
+    <section id="screen-publish" class="screen" data-screen="publish" hidden></section>
+    <section id="screen-feed" class="screen" data-screen="feed" hidden></section>
+    <section id="screen-alerts" class="screen" data-screen="alerts" hidden></section>
+    <p class="sample-note" id="sample-note"></p>
+  </main>
+
+
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
+  <aside class="side" id="side" role="dialog" aria-modal="true" hidden></aside>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

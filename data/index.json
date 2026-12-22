@@ -1,0 +1,27 @@
+[
+  {
+    "id": "apple",
+    "name": "Apple",
+    "ticker": "AAPL"
+  },
+  {
+    "id": "microsoft",
+    "name": "Microsoft",
+    "ticker": "MSFT"
+  },
+  {
+    "id": "coca-cola",
+    "name": "Coca-Cola",
+    "ticker": "KO"
+  },
+  {
+    "id": "alphabet",
+    "name": "Alphabet",
+    "ticker": "GOOGL"
+  },
+  {
+    "id": "costco",
+    "name": "Costco",
+    "ticker": "COST"
+  }
+]

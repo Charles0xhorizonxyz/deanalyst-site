@@ -1,0 +1,91 @@
+{
+ "apple": {
+  "filed": "2026-11-02",
+  "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/a8-kex991q4202609262026.htm",
+  "status": "none"
+ },
+ "microsoft": {
+  "filed": "2026-10-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436122/msft-ex99_1.htm",
+  "status": "call",
+  "quote": "Microsoft will provide forward-looking guidance in connection with this quarterly earnings announcement on its earnings conference call and webcast."
+ },
+ "coca-cola": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026067403/a2026q3earningsreleaseex-9.htm",
+  "status": "found",
+  "periods": [
+   {
+    "title": "Full Year 2026 Guidance",
+    "rows": [
+     {
+      "item": "Organic revenues (non-GAAP)",
+      "text": "At least 5% growth",
+      "prior": "Approx. 5% growth"
+     },
+     {
+      "item": "Comparable net revenues (non-GAAP)",
+      "text": "Approx. 1% currency tailwind; Approx. 2% headwind from acquisitions and divestitures",
+      "prior": "Approx. 1% currency tailwind; 2% to 3% headwind from acquisitions and divestitures"
+     },
+     {
+      "item": "Underlying effective tax rate (non-GAAP)",
+      "text": "19.7%",
+      "prior": "19.9%"
+     },
+     {
+      "item": "Comparable currency neutral EPS excluding acquisitions and divestitures (non-GAAP)",
+      "text": "At least 9% growth",
+      "prior": "7% to 8% growth"
+     },
+     {
+      "item": "Comparable EPS (non-GAAP)",
+      "text": "At least 11% growth, which includes: Approx. 3% currency tailwind; Approx. 1% headwind from acquisitions and divestitures",
+      "prior": "9% to 10% growth, which includes: Approx. 3% currency tailwind; Approx. 1% headwind from acquisitions and divestitures"
+     },
+     {
+      "item": "Free cash flow (non-GAAP)",
+      "text": "At least $13.0 billion, consisting of: At least $15.2 billion of cash from operations; Approx. $2.2 billion of capital expenditures",
+      "prior": "Approx. $12.4 billion, consisting of: Approx. $14.6 billion of cash from operations; Approx. $2.2 billion of capital expenditures"
+     }
+    ]
+   },
+   {
+    "title": "Fourth Quarter 2026 Considerations",
+    "rows": [
+     {
+      "item": "Comparable net revenues (non-GAAP)",
+      "text": "Approx. 1% currency tailwind; Approx. 4% headwind from acquisitions and divestitures"
+     },
+     {
+      "item": "Comparable EPS (non-GAAP)",
+      "text": "Approx. 4% currency tailwind; Approx. 3% headwind from acquisitions and divestitures"
+     }
+    ]
+   },
+   {
+    "title": "Full Year 2027 Considerations",
+    "rows": [
+     {
+      "item": "Comparable net revenues (non-GAAP)",
+      "text": "Slight currency headwind; Approx. 8% headwind from acquisitions and divestitures"
+     },
+     {
+      "item": "Comparable EPS (non-GAAP)",
+      "text": "Slight currency headwind; Approx. 2% headwind from acquisitions and divestitures"
+     }
+    ]
+   }
+  ]
+ },
+ "alphabet": {
+  "filed": "2026-10-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm",
+  "status": "none"
+ },
+ "costco": {
+  "filed": "2026-12-10",
+  "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000181/costex9918-k121026.htm",
+  "status": "none"
+ }
+}
