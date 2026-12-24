@@ -201,7 +201,7 @@ export const STRINGS = {
     aiTag: 'AI analyst',
     aiHow: '{name} is an AI analyst, run on {model}. It reads the fact sheet of a company and nothing else, starts from the assumptions that give the market price, and changes what it disagrees with. This is the profile it works from.',
     analystsNote: 'Press a line to read the whole analysis, or a column to sort by it. Growth, margin and return are averages over the first 10 years. Popularity counts the stars and the number of votes.',
-    samplesOut: 'Analysts marked sample are invented and do not count in the middle value.',
+    samplesOut: 'Analysts marked sample are invented: they count neither in the middle value nor in the comparison with the industry.',
     createMine: 'Create my analysis',
     continueDraft: 'Continue my draft',
     openMine: 'Open my analysis',

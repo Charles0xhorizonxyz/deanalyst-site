@@ -147,10 +147,12 @@ function impliedGrowth(c, scens, h) {
   const r = impliedShift(baseOf(c, h), list.map((s) => ({ weight: s.weight, path: eff(s) })), 'growth', c.samplePrice);
   return r.ok ? viewOf(list).growth + r.delta : null;
 }
-/** The latest analysis of each analyst on each stock of the same industry level as `c`. */
+/** An invented analyst's analysis; yours and the AI analysts' are not (decision 092). */
+const isSample = (v) => v.analyst !== 'me' && !analyst(v.analyst).ai;
+/** The latest analysis of each analyst on each stock of the same industry level as `c`, without the samples where others have published. */
 function industryAnalyses(c, b) {
   const seen = new Set();
-  return allValuations().filter((v) => sameAt(b.level, codeOf(c), codeOf(state.companies[v.company])) && !seen.has(`${v.analyst} ${v.company}`) && seen.add(`${v.analyst} ${v.company}`));
+  return counted(allValuations().filter((v) => sameAt(b.level, codeOf(c), codeOf(state.companies[v.company])) && !seen.has(`${v.analyst} ${v.company}`) && seen.add(`${v.analyst} ${v.company}`)), isSample);
 }
 const benchOf = (c) => benchmark(codeOf(c), state.industries?.levels, 5, state.sic?.names ?? {});
 const levelNameOf = (b) => (b.level === 'group' || b.level === 'industry' ? (b.name ? tidyIndustry(b.name) : t('classCode', { code: b.code })) : b.name);
@@ -158,10 +160,10 @@ const numCell = (x) => el('td', { class: 'num' }, x == null ? 'â€“' : x < 0 ? `â
 /** Margin, growth (with the growth the price implies) and spread side by side: the company (when asked), `own` ({ head, scens }), the analysts on the stock, the industry. */
 function compareTable(c, b, own, withCompany) {
   const f = withCompany ? facts(c) : null;
-  const on = viewsMean(reviewsOf(c.id)), inInd = industryAnalyses(c, b), ind = viewsMean(inInd);
+  const reviews = counted(reviewsOf(c.id), isSample), on = viewsMean(reviews), inInd = industryAnalyses(c, b), ind = viewsMean(inInd);
   const stocks = new Set(inInd.map((v) => v.company)).size;
   const view = viewOf(own.scens);
-  const priced = c.samplePrice > 0, asked = priced ? reviewsOf(c.id).map((v) => impliedGrowth(c, scenariosOf(v), v)).filter((x) => x != null) : [];
+  const priced = c.samplePrice > 0, asked = priced ? reviews.map((v) => impliedGrowth(c, scenariosOf(v), v)).filter((x) => x != null) : [];
   // The industry's figure is of net profit: the filings of 1,500 companies were read for that only.
   const cells = (id, label, company, ownValue, analysts, industry) => el('tr', { 'data-row': id }, el('td', {}, label), f ? numCell(company) : null, numCell(ownValue), numCell(analysts), numCell(industry));
   const row = (id, label, company, k, industry) => cells(id, label, company, view[k], on?.[k], industry);
@@ -1924,7 +1926,7 @@ const nAnalysts = (n) => t(n === 1 ? 'analyst1' : 'analystsN', { n });
  * analysts where the others have published (decision 092).
  */
 function consensus(id) {
-  const xs = counted(latestOfEach(state.social.valuations, id), (v) => !analyst(v.analyst).ai).map((v) => { const r = valuationOf(v); return { v, r, range: rangeOfValues(r, v.scenarios) }; }).filter((x) => x.r.ok);
+  const xs = counted(latestOfEach(state.social.valuations, id), isSample).map((v) => { const r = valuationOf(v); return { v, r, range: rangeOfValues(r, v.scenarios) }; }).filter((x) => x.r.ok);
   const avg = analystsMiddle(xs.map((x) => ({ id: x.v.analyst, value: x.r.perShare, ratings: votesOn(x.v) })));
   if (!avg) return { n: xs.length, xs };
   return { n: xs.length, xs, value: avg.value, main: analyst(avg.main), date: xs.map((x) => x.v.date).sort().at(-1), lo: Math.min(...xs.map((x) => x.range.lo)), hi: Math.max(...xs.map((x) => x.range.hi)) };
