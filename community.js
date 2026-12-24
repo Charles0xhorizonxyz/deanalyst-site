@@ -29,12 +29,17 @@ export function analystsMiddle(items) {
 }
 
 /**
- * Those who count in the middle value: once an analyst who is not a sample has an analysis on the stock, the invented sample ones are
- * left out (decision 092). A stock with samples only keeps them.
+ * The `n` latest analyses (`rows` is newest first), without the same stock or the same analyst again and again: among those as recent as
+ * the nth by date, a stock not shown yet comes first, then the analyst shown least. Nothing older is brought up.
  */
-export function counted(items, isSample) {
-  const real = items.filter((x) => !isSample(x));
-  return real.length ? real : items;
+export function varied(rows, n) {
+  if (rows.length <= n) return rows;
+  const left = rows.filter((v) => v.date >= rows[n - 1].date), out = [], times = (k, x) => out.filter((o) => o[k] === x).length;
+  while (out.length < n) {
+    const best = left.reduce((a, b) => (times('company', b.company) - times('company', a.company) || times('analyst', b.analyst) - times('analyst', a.analyst)) < 0 ? b : a);
+    out.push(...left.splice(left.indexOf(best), 1));
+  }
+  return out.sort((a, b) => b.date.localeCompare(a.date));
 }
 
 /**

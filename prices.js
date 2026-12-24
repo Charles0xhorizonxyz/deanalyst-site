@@ -24,6 +24,27 @@ export const dayChange = (q) => (q && q.prev > 0 && q.price > 0 ? q.price / q.pr
 export const priceGap = (price, value) => (price > 0 && value > 0 ? price / value - 1 : null);
 
 /**
+ * How many boxes, and how many lines in each, fill `room` without passing it (decision 095). lines: how many each box could show;
+ * head: a box without its lines, its margin included; line: one line. A box shows at least `min` lines, or is left out, the last
+ * ones first. Gives one number for each box, 0 when it is left out.
+ */
+export function fitBoxes(room, lines, head, line, min = 3) {
+  const out = lines.map(() => 0);
+  let left = room;
+  for (let i = 0; i < lines.length; i++) {
+    const n = Math.min(min, lines[i]);
+    if (!n) continue;
+    if (left < head + n * line) break;
+    out[i] = n; left -= head + n * line;
+  }
+  for (let more = true; more;) {
+    more = false;
+    for (let i = 0; i < lines.length; i++) if (out[i] && out[i] < lines[i] && left >= line) { out[i]++; left -= line; more = true; }
+  }
+  return out;
+}
+
+/**
  * The companies with a price and a community value, split in two lists: price below the value (furthest first),
  * and price above it (furthest first). A gap under half a percent is in neither.
  */
