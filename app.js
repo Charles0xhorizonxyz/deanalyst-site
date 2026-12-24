@@ -4,9 +4,9 @@ import {
   KEYS, MAX_QUARTERS, SENSITIVITY_STEPS, MIN_SPREAD,
 } from './valuation.js';
 import { parAt, CURVE_QUARTERS, quarterRates } from './rates.js';
-import { startingPoint, recentPace, ownProfit, growthPoint, HARD_TO_VALUE, moneyEarns, cashBefore, NEW_MONEY_EARNS, startGrowth, START_LENGTHS, PLAN_LENGTHS, USUAL_SPREAD } from './start.js';
+import { startingPoint, recentPace, returnStep, ownProfit, growthPoint, HARD_TO_VALUE, moneyEarns, cashBefore, NEW_MONEY_EARNS, startGrowth, START_LENGTHS, PLAN_LENGTHS, USUAL_SPREAD } from './start.js';
 import { t } from './strings.js';
-import { analystsMiddle, analystWeight, latestOfEach } from './community.js';
+import { analystsMiddle, analystWeight, latestOfEach, counted } from './community.js';
 import { VERSION } from './version.js';
 import { summaryOf, differences, checks, rootOf, versionsOf } from './review.js';
 import { factSheet, cashOver, returnBeside } from './factsheet.js';
@@ -96,7 +96,7 @@ function facts(c) {
   const ttm = sum(q.slice(-4).map((x) => x.revenue));
   const prev = sum(q.slice(-8, -4).map((x) => x.revenue));
   return {
-    ttm, ttmGrowth: ttm / prev - 1, pace: recentPace(q),
+    ttm, ttmGrowth: ttm / prev - 1, pace: recentPace(q, c.years),
     ttmMargin: sum(q.slice(-4).map((x) => x.netIncome)) / ttm,
     // Free cash flow (decision 061): null when the filings do not give it for the last four quarters.
     cashMargin: hasCash(c) ? sum(q.slice(-4).map((x) => x.fcf)) / ttm : null,
@@ -278,7 +278,9 @@ function startNote(c, m) {
   ];
   return [
     t('startGrowthNote', { g1, g2, g3 }), ' ',
-    t(`${st.industryGrowth == null ? 'startOwn' : 'startHalf'}${f.pace.slowed ? 'Slow' : ''}Note`, { own: signedPct(f.pace.growth), year: signedPct(f.ttmGrowth), ind: signedPct(st.industryGrowth ?? 0) }), ' ',
+    t(`startPace.${f.pace.from}`, { ttm: signedPct(f.pace.ttm), two: signedPct(f.pace.two), last: signedPct(f.pace.last) }), ' ',
+    f.pace.eased ? `${t('startPaceYears', { years: signedPct(f.pace.years), own: signedPct(f.pace.growth) })} ` : '',
+    t(`${st.industryGrowth == null ? 'startOwn' : 'startHalf'}Note`, { own: signedPct(f.pace.growth), ind: signedPct(st.industryGrowth ?? 0) }), ' ',
     t(f.cashMargin == null ? 'startMarginOnly' : 'startMarginNote', { from: t(f.pace.slowed ? 'startNearSlow' : 'startNearYear'), now: signedPct(st.near), m: signedPct(st.mature), usual: signedPct(f.medianMargin), years: signedPct(f.cashUsual ?? f.cashMargin ?? 0) }), ' ',
     f.cashMargin == null ? '' : `${t(f.earns == null ? 'startEarnsUnknown' : 'startEarnsNote', { r: pct(f.earns ?? NEW_MONEY_EARNS, 0), what: t(c.quarters.some((x) => x.kept != null) ? 'moneyOwn' : 'moneyAll') })} `,
     st.by === 'return' ? t('startByReturn', { s: points(st.spread), price: money(st.price) })
@@ -1622,7 +1624,10 @@ const REASONS = ['growth', 'margin', 'ret', 'weights', 'mind'];
 /** What the market price says: the averages of the start that gives the price. Null without a price, or when no start meets it. */
 function marketView(c) {
   const { scenarios, start } = startOf(c);
-  return start.by ? { ...summaryOf(scenarios, curveOf), price: start.price, loss: start.loss, cash: start.cash } : null;
+  if (!start.by) return null;
+  const sum = summaryOf(scenarios, curveOf), full = scenarios.map((s) => ({ ...s, path: { ...s.path, ret: s.path.ret.map((x, q) => x + state.rf[q]) } }));
+  const [less, more] = !start.loss ? [-0.02, 0.02].map((d) => returnStep(baseOf(c), full, start.price, d)) : [null, null];
+  return { ...sum, price: start.price, loss: start.loss, cash: start.cash, moved: start.by === 'growth' && !start.loss ? start.raised : 0, trade: less != null && more != null ? { less: sum.spread + less, more: sum.spread + more } : null };
 }
 /** The return each real price pays, for the stocks followed here whose price is met by a return (decision 083). */
 const returnsPaid = () => state.order.map((id) => state.companies[id]).filter((c) => c.livePrice && hasCash(c)).flatMap((c) => {
@@ -1641,7 +1646,7 @@ function checksOf(c, m, missing) {
   // The part of the value that comes after year 30, by the weights.
   const after = res.ok ? sum(res.items.filter((x) => x.ok && !x.floored).map((x) => x.share * (x.result.terminal.pv + sum(x.result.quarters.slice(120).map((y) => y.pv))) / x.result.shares)) / res.perShare : null;
   const margins = c.quarters.length >= 8 ? c.quarters.map((_, i, all) => (i < 3 ? null : sum(all.slice(i - 3, i + 1).map((x) => x.netIncome)) / sum(all.slice(i - 3, i + 1).map((x) => x.revenue)))).filter((x) => x != null) : [];
-  return checks({ value: res.ok ? res.perShare : null, price: c.samplePrice, after30: after, mine: summaryOf(scens.length ? scens : m.scenarios, curveOf), own: { growth: f.pace.growth, bestMargin: margins.length ? Math.max(...margins) : null }, industryGrowth: benchOf(c)?.growth ?? null, industryMargin: benchOf(c)?.margin ?? null, longRate: state.treasury.par.at(-1).rate, range: range ? [range.lo, range.hi] : null, missing, farMargins: scens.map((s) => s.path.margin.at(-1)) });
+  return checks({ value: res.ok ? res.perShare : null, price: c.samplePrice, after30: after, mine: summaryOf(scens.length ? scens : m.scenarios, curveOf), own: { growth: f.pace.now, bestMargin: margins.length ? Math.max(...margins) : null }, industryGrowth: benchOf(c)?.growth ?? null, industryMargin: benchOf(c)?.margin ?? null, longRate: state.treasury.par.at(-1).rate, range: range ? [range.lo, range.hi] : null, missing, farMargins: scens.map((s) => s.path.margin.at(-1)) });
 }
 const checkWords = (x) => t(`check.${x.id}`, { v: x.v == null ? '' : signedPct(x.v), limit: x.limit == null ? '' : signedPct(x.limit), list: x.missing?.map((k) => t(`reasonNames.${k}`)).join(', ') ?? '' });
 /** Every version of an analysis: its value, and the price of its day. */
@@ -1915,10 +1920,11 @@ function ratingsOf(p) {
 const nAnalysts = (n) => t(n === 1 ? 'analyst1' : 'analystsN', { n });
 /**
  * The analysts' middle value of a stock (decisions 033 and 077): each analyst's latest valuation, each counting once
- * (decision 078); the main analyst is the best and most rated. Your own valuations stay out of it.
+ * (decision 078); the main analyst is the best and most rated. Your own valuations stay out of it, and so do the sample
+ * analysts where the others have published (decision 092).
  */
 function consensus(id) {
-  const xs = latestOfEach(state.social.valuations, id).map((v) => { const r = valuationOf(v); return { v, r, range: rangeOfValues(r, v.scenarios) }; }).filter((x) => x.r.ok);
+  const xs = counted(latestOfEach(state.social.valuations, id), (v) => !analyst(v.analyst).ai).map((v) => { const r = valuationOf(v); return { v, r, range: rangeOfValues(r, v.scenarios) }; }).filter((x) => x.r.ok);
   const avg = analystsMiddle(xs.map((x) => ({ id: x.v.analyst, value: x.r.perShare, ratings: votesOn(x.v) })));
   if (!avg) return { n: xs.length, xs };
   return { n: xs.length, xs, value: avg.value, main: analyst(avg.main), date: xs.map((x) => x.v.date).sort().at(-1), lo: Math.min(...xs.map((x) => x.range.lo)), hi: Math.max(...xs.map((x) => x.range.hi)) };
@@ -2095,7 +2101,7 @@ function renderStock() {
         { key: 'name', label: t('colAnalyst'), text: true, by: (x) => x.p.name, cell: (x) => [el('strong', {}, x.p.name), el('div', { class: 'under-tag' }, aiTag(x.p) ?? (x.p.id === 'me' ? null : el('span', { class: 'tag' }, t('sampleTag'))))] },
         { key: 'popular', label: t('colPopular'), by: (x) => analystWeight(votesOn(x.v)), cell: (x) => starsText(votesOn(x.v)) },
         ...viewCols()], others, { sort: { key: 'popular', dir: -1 }, open: (x) => openValuation(x.v), first: lines.filter((x) => x.p.id === 'me') }),
-      el('p', { class: 'small muted', style: 'margin-top:8px' }, t('analystsNote'))] : el('p', { class: 'muted' }, t('reviewsEmpty', { name: c.name }))),
+      el('p', { class: 'small muted', style: 'margin-top:8px' }, t('analystsNote'), others.some((x) => !x.p.ai) && others.some((x) => x.p.ai) ? ` ${t('samplesOut')}` : '')] : el('p', { class: 'muted' }, t('reviewsEmpty', { name: c.name }))),
     talkCard({ kind: 'stock', id: c.id }),
     graphs.node,
     financialsCard(c), guidance, compare);
@@ -2658,9 +2664,14 @@ function keyCard() {
   };
   const forget = async () => { setDataKey(''); if (!API && known) await tell({ key: '' }, 'feedForgotten'); else { showPrices(); renderSettings(); } };
   const flip = () => tell({ on: !state.feed }, state.feed ? 'feedStopped' : 'feedStarted');
-  const form = [el('div', { class: 'row' }, input, el('button', { class: 'btn small', id: 'key-save', onclick: save }, t(changingKey ? 'keySaveNew' : API ? 'keySave' : 'feedStart')),
-    changingKey ? el('button', { class: 'btn small ghost', onclick: () => { changingKey = false; renderSettings(); } }, t('cancelKey')) : null),
-  el('p', { class: 'small' }, el('a', { href: provider.signUp, target: '_blank', rel: 'noopener noreferrer' }, t('keyGet', { provider: provider.name })))];
+  // Two steps: get the key at the provider, then give it here (decision 092).
+  const step = (n, ...body) => el('li', { id: `key-step-${n}` }, el('h3', {}, t(`keyStep${n}`, { provider: provider.name })), ...body);
+  const form = el('ol', { class: 'key-steps' },
+    step(1, el('p', { class: 'small muted' }, t('keyStep1Text', { provider: provider.name })),
+      el('a', { class: 'btn small ghost', id: 'key-get', href: provider.signUp, target: '_blank', rel: 'noopener noreferrer' }, t('keyOpen', { provider: provider.name }))),
+    step(2, el('p', { class: 'small muted' }, t(API ? 'keyStep2Text' : 'keyStep2Local', { provider: provider.name })),
+      el('div', { class: 'row' }, input, el('button', { class: 'btn small', id: 'key-save', onclick: save }, t(changingKey ? 'keySaveNew' : API ? 'keySave' : 'feedStart')),
+        changingKey ? el('button', { class: 'btn small ghost', onclick: () => { changingKey = false; renderSettings(); } }, t('cancelKey')) : null)));
   // Prices that come already are never offered again: the field shows only when there is something to set.
   const asks = changingKey || (how !== 'on' && !known);
   const settings = el('div', { class: 'row small' },
@@ -2673,7 +2684,7 @@ function keyCard() {
       el('span', { class: `price-pill ${how}` }, el('i', { 'aria-hidden': 'true' }), t(`priceState.${how}`)),
       known ? el('button', { class: 'flip', id: 'feed-switch', role: 'switch', 'aria-checked': String(state.feed), 'aria-label': t('feedSwitch'), onclick: flip }, el('i', {})) : null),
     el('p', { id: 'key-status', role: 'status' }, keyStatus()),
-    el('p', { class: 'muted' }, t(known ? 'feedOn' : API || !asks ? 'keyText' : 'feedOff', { provider: provider.name })),
+    asks ? null : el('p', { class: 'muted' }, t(known ? 'feedOn' : 'keyText', { provider: provider.name })),
     asks ? form : null,
     changingKey || !(known || state.dataKey) ? null : settings,
     el('p', { class: 'small muted' }, t('keyNote', { provider: provider.name })));

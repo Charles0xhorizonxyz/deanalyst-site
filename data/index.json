@@ -73,5 +73,55 @@
     "id": "mcdonalds",
     "name": "McDonald’s",
     "ticker": "MCD"
+  },
+  {
+    "id": "synopsys",
+    "name": "Synopsys",
+    "ticker": "SNPS"
+  },
+  {
+    "id": "duolingo",
+    "name": "Duolingo",
+    "ticker": "DUOL"
+  },
+  {
+    "id": "home-depot",
+    "name": "Home Depot",
+    "ticker": "HD"
+  },
+  {
+    "id": "caterpillar",
+    "name": "Caterpillar",
+    "ticker": "CAT"
+  },
+  {
+    "id": "johnson-johnson",
+    "name": "Johnson & Johnson",
+    "ticker": "JNJ"
+  },
+  {
+    "id": "nvidia",
+    "name": "NVIDIA",
+    "ticker": "NVDA"
+  },
+  {
+    "id": "netflix",
+    "name": "Netflix",
+    "ticker": "NFLX"
+  },
+  {
+    "id": "nike",
+    "name": "Nike",
+    "ticker": "NKE"
+  },
+  {
+    "id": "union-pacific",
+    "name": "Union Pacific",
+    "ticker": "UNP"
+  },
+  {
+    "id": "chipotle",
+    "name": "Chipotle",
+    "ticker": "CMG"
   }
 ]

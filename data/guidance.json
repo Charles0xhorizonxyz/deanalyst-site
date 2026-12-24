@@ -179,5 +179,130 @@
    "Company narrows 2026 adjusted EPS guidance range to $6.70 to $6.80; strong year-to-date performance positions company to deliver results near the top end",
    "The company is narrowing its 2026 adjusted EPS guidance range to $6.70 to $6.80 and reaffirming its long-term adjusted EPS growth rate of 5% to 7% through 2030 off the 2025 guidance range midpoint of $6.30, with confidence to earn in the top half of the range beginning in 2028."
   ]
+ },
+ "synopsys": {
+  "filed": "2026-12-08",
+  "url": "https://www.sec.gov/Archives/edgar/data/883241/000119312526491035/d165275dex991.htm",
+  "status": "none"
+ },
+ "duolingo": {
+  "filed": "2026-11-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/1562088/000162828026069474/q3fy26duolingo9-30x26share.htm",
+  "status": "words",
+  "quotes": [
+   "We expect to finish 2026 at the high end of both the 10% to 12% bookings growth and 15% to 18% revenue growth targets we set at the start of the year.",
+   "We expect stock-based compensation of approximately 14% of revenue for 2026.",
+   "Before share repurchases, we anticipate dilution from equity grants of 3.5% to 4.0%.",
+   "We expect Q4 bookings of $382 million, up 13% over the prior year.",
+   "We expect Q4 revenue of $322 million, up 14% over the prior year.",
+   "We expect gross margin of 72.0% in Q4, down 90 basis points sequentially as we expand the rollout of AI-based features on our platform.",
+   "We expect Q4 Adjusted EBITDA of $84 million, or a 26.1% margin."
+  ]
+ },
+ "home-depot": {
+  "filed": "2026-11-17",
+  "url": "https://www.sec.gov/Archives/edgar/data/354950/000035495026000184/hd_exhibit991x11012026.htm",
+  "status": "words",
+  "quotes": [
+   "Fiscal 2026 guidance: Total sales growth of approximately 4.5%",
+   "Fiscal 2026 guidance: Comparable sales growth of approximately 1.4%",
+   "Fiscal 2026 guidance: Gross margin of approximately 33.0%",
+   "Fiscal 2026 guidance: Operating margin of approximately 12.4%",
+   "Fiscal 2026 guidance: Adjusted (1) operating margin of approximately 12.8%",
+   "Fiscal 2026 guidance: Effective tax rate of approximately 24.6%",
+   "Fiscal 2026 guidance: Net interest expense of approximately $2.2 billion",
+   "Fiscal 2026 guidance: Diluted earnings-per-share to grow approximately 1.5% from $14.23 in fiscal 2025",
+   "Our adjusted diluted earnings per share guidance for fiscal 2026 excludes an expected after-tax impact of approximately $0.55 from acquired intangible asset amortization."
+  ]
+ },
+ "caterpillar": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823026000052/ex991toformcat3q2026earnin.htm",
+  "status": "none"
+ },
+ "johnson-johnson": {
+  "filed": "2026-10-13",
+  "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000189/a2026q3exhibit991.htm",
+  "status": "found",
+  "periods": [
+   {
+    "title": "Full-year 2026 guidance",
+    "rows": [
+     {
+      "item": "Adjusted Operational Sales Change vs. Prior Year / Mid-point",
+      "text": "6.4% – 6.8% / 6.6%",
+      "prior": "6.2% – 6.8% / 6.5%"
+     },
+     {
+      "item": "Operational Sales / Mid-point Change vs. Prior Year / Mid-point",
+      "text": "$100.5B – $100.9B /$100.7B 6.7% – 7.1% / 6.9%",
+      "prior": "$100.3B – $100.9B / $100.6B 6.5% – 7.1% / 6.8%"
+     },
+     {
+      "item": "Estimated Reported Sales/ Mid-point Change vs. Prior Year / Mid-point",
+      "text": "$101.0B – $101.4B / $101.2B 7.2% – 7.6% / 7.4%",
+      "prior": "$100.8B – $101.4B / $101.1B 7.0% – 7.6% / 7.3%"
+     },
+     {
+      "item": "Adjusted Operational EPS (Diluted) / Mid-point Change vs. Prior Year / Mid-point",
+      "text": "$10.95 – $11.05 / $11.00 1.5% – 2.4% / 2.0%",
+      "prior": "$10.86 – $11.01 / $10.94 0.7% – 2.1% / 1.4%"
+     },
+     {
+      "item": "Adjusted EPS (Diluted) / Mid-point Change vs. Prior Year / Mid-point",
+      "text": "$11.05 – $11.15 / $11.10 2.4% – 3.3% / 2.9%",
+      "prior": "$10.96 – $11.11 / $11.04 1.6% – 3.0% / 2.3%"
+     }
+    ]
+   }
+  ]
+ },
+ "netflix": {
+  "filed": "2026-10-20",
+  "url": "https://www.sec.gov/Archives/edgar/data/1065280/000106528026000290/ex991_q326.htm",
+  "status": "words",
+  "quotes": [
+   "Full year 2026 guidance: For 2026, we expect revenue of $51.1B (+13% year over year) and an operating margin of 31.5%.",
+   "In Q4, we expect revenue of $13.4 billion, which represents year over year growth of 12% (or 11% F/X neutral) driven by growth in memberships, pricing, and ad revenue.",
+   "Our guidance for Q4 means that for the full year 2026 we expect revenue of $51.1B, or growth of 13% (+12% on a F/X neutral basis).",
+   "This is 0.2% below the mid-point of our prior 2026 revenue forecast range - while subscription revenue growth has outperformed our expectations, we currently expect 2026 ad revenue of ~$2.7B vs. approximately $3B previously (due to slightly slower than expected rollout of some ad product capabilities).",
+   "Our updated 2026 margin guidance includes ~30 basis points negative impact associated with our Q4 headcount reductions.",
+   "Our forecast implies annual operating income growth of 20%+ for 2026.",
+   "We have adjusted our expected 2026 FCF forecast to approximately $12.0B (vs. our prior projection of $12.5B) due primarily to the expected closing of a real estate transaction in Q4."
+  ]
+ },
+ "union-pacific": {
+  "filed": "2026-10-22",
+  "url": "https://www.sec.gov/Archives/edgar/data/100885/000010088526000319/a2026-10x228xkex991earning.htm",
+  "status": "none"
+ },
+ "nvidia": {
+  "filed": "2026-11-17",
+  "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm",
+  "status": "words",
+  "quotes": [
+   "Outlook for the fourth quarter of fiscal 2027, which includes an additional week, is as follows: Revenue is expected to be $130.0 billion, plus or minus 3%.",
+   "Outlook for the fourth quarter of fiscal 2027, which includes an additional week, is as follows: GAAP and non-GAAP gross margins are expected to be between 71.0% and 72.0%.",
+   "Outlook for the fourth quarter of fiscal 2027, which includes an additional week, is as follows: GAAP and non-GAAP operating expenses are expected to be approximately $11.0 billion and $10.7 billion, respectively.",
+   "For the full year fiscal 2027, we expect GAAP and non-GAAP tax rates to be between 16.0% and 18.0%, excluding any discrete items and material changes to our tax environment."
+  ]
+ },
+ "nike": {
+  "filed": "2026-12-17",
+  "url": "https://www.sec.gov/Archives/edgar/data/320187/000032018726000222/q2fy27exhibit991er.htm",
+  "status": "words",
+  "quotes": [
+   "In October 2026, NIKE announced Pace, which is expected to drive approximately $2.5 billion of annualized run-rate savings by fiscal 2031 with benefits beginning in fiscal 2027 and ramping up in fiscal 2029 and fiscal 2030.",
+   "NIKE expects to incur approximately $1.3 billion in pre-tax charges associated with implementing Pace, which includes $0.3 billion recognized in fiscal 2026 and $0.3 billion expected in fiscal 2027 for severance-related costs.",
+   "NIKE, Inc. is reaffirming its guidance for fiscal 2027 and continues to expect: Operating income to decline faster than revenue, resulting in an adjusted operating margin of approximately 6 percent.",
+   "NIKE, Inc. is reaffirming its guidance for fiscal 2027 and continues to expect: Effective tax rate to be in the mid-20 percent range, subject to changes in earnings mix and discrete tax items.",
+   "NIKE, Inc. is reaffirming its guidance for fiscal 2027 and continues to expect: Adjusted diluted earnings per share to be in the range of $1.15 to $1.35, which excludes approximately $0.15 of restructuring expenses related to Pace for fiscal 2027.",
+   "NIKE, Inc. is reaffirming its guidance for fiscal 2027 and continues to expect: Shareholder returns of approximately $2.4 billion through dividends."
+  ]
+ },
+ "chipotle": {
+  "filed": "2026-10-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/1058090/000105809026000103/cmg-20261028xex991.htm",
+  "status": "none"
  }
 }

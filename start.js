@@ -4,7 +4,8 @@
 // and what the analyst then changes is what they see differently from the market.
 //   growth  first 5 years: halfway between the company's last 12 months and the typical company of its industry;
 //           from year 11 on: the same, kept between 2% and 4%, because it continues forever (decision 076); years 6 to 10: midway
-//           When sales have clearly slowed (recentPace below), the last two quarters stand for the last 12 months (decision 081)
+//           When sales have clearly slowed (recentPace below), the last two quarters stand for the last 12 months (decision 081), or the last
+//           one alone; and when they grow faster than over the years reported, the pace is halfway between the two (decision 088)
 //   margin  the free cash flow margin (decision 061): the first year, that of the company's last 12 months; from year 10 on,
 //           its mature level (matureMargin below); in between it moves by the same step each year. So money invested today
 //           comes back later: a move in time between profit and cash
@@ -74,13 +75,26 @@ export function growthPoint(base, scenarios) {
 /** Sales have clearly slowed when the last two quarters together grew this much less than the last four (decision 081). */
 export const SLOWED = 0.05;
 /**
- * The pace of sales a stock opens with: that of the last 12 months, or of the last two quarters when sales have clearly slowed, as after an
- * acquisition that has been counted for a year. Returns { growth, ttm, two, slowed }; growths on the same quarters a year before.
+ * The pace of sales a stock opens with. First the pace of today: that of the last 12 months, or of the last two quarters when sales have clearly slowed, as
+ * after an acquisition that has been counted for a year, or of the last quarter when it is again as much slower than the two together. Then, when that is faster
+ * than the yearly pace over the fiscal years given (three at least), halfway between the two: one fast year is not the pace of five (decision 088).
+ * Returns { growth, now, from: 'year' | 'two' | 'last', ttm, two, last, years, slowed, eased }; growths of quarters on the same ones a year before;
+ * `years` null when not known; `eased` when the years lowered it.
  */
-export function recentPace(quarters) {
+export function recentPace(quarters, fiscalYears = []) {
   const s = (a, b) => quarters.slice(a, b).reduce((t, x) => t + x.revenue, 0), n = quarters.length;
-  const ttm = s(n - 4, n) / s(n - 8, n - 4) - 1, two = s(n - 2, n) / s(n - 6, n - 4) - 1, slowed = n >= 8 && ttm - two > SLOWED;
-  return { growth: slowed ? two : ttm, ttm, two, slowed };
+  const ttm = s(n - 4, n) / s(n - 8, n - 4) - 1, two = s(n - 2, n) / s(n - 6, n - 4) - 1, last = s(n - 1, n) / s(n - 5, n - 4) - 1;
+  const from = n >= 8 && two - last > SLOWED ? 'last' : n >= 8 && ttm - two > SLOWED ? 'two' : 'year', now = { year: ttm, two, last }[from];
+  const ys = fiscalYears.map((y) => y.revenue), years = ys.length >= 3 && ys[0] > 0 && ys.at(-1) > 0 ? (ys.at(-1) / ys[0]) ** (1 / (ys.length - 1)) - 1 : null, eased = years != null && now > years;
+  return { growth: eased ? (now + years) / 2 : now, now, from, ttm, two, last, years, slowed: from !== 'year', eased };
+}
+/**
+ * Growth and return go together at a given price (decision 088). The step of the return, in every quarter, that keeps the price when sales grow `move` more
+ * a year for 10 years. scenarios: those that give the price, with the full return. Null when none does.
+ */
+export function returnStep(base, scenarios, price, move) {
+  const r = impliedShift(base, scenarios.map((s) => ({ ...s, path: { ...s.path, growth: s.path.growth.map((g, q) => (q < 40 ? g + move : g)) } })), 'ret', price, MAX_QUARTERS);
+  return r.ok ? r.delta : null;
 }
 
 /** The three growth levels, from the company's own growth and its industry's (null when not known). */
@@ -94,14 +108,14 @@ export function startGrowth(own, industry = null) {
  * Three scenarios to start from. base: { recent, shares, elapsed }; growth: the company's; margin: its usual net profit margin;
  * cashMargin: its free cash flow margin of the last 12 months, or null when the filings do not give it (the net margin then
  * stands for it); cashUsual: the same over up to three years; earns: from moneyEarns, or null; industryGrowth, price: null when not known; curve: the government's rate of each quarter.
- * slowed: sales have clearly slowed, so the last 12 months are not the pace of today; the first year's margin is then that of the last years (cashUsual), never above the usual profit.
+ * slowed: sales have clearly slowed, so the last 12 months are not the pace of today; one of them may be odd, so the first year's margin is the middle one of three: the last 12 months, the last years (cashUsual), the usual profit (decision 086).
  * goodMargin: the net margin of a good company of its industry (classify.js), which a company with losses is taken to reach; null when not known.
  * Returns { by, spread, growth, margin, loss, scenarios: [{ id, weight, path }] } where path.ret is the spread and `by` says
  * what met the price: 'return', 'growth', or null (no price, or a price that nothing here can meet).
  */
 export function startingPoint({ base, growth, margin, industryGrowth = null, price = null, curve, cashMargin = null, cashUsual = cashMargin, earns = null, goodMargin = null, slowed = false }) {
   const levels = startGrowth(growth, industryGrowth);
-  const loss = !(margin > 0), near = clamp(slowed && margin > 0 && cashMargin != null && cashUsual != null ? Math.min(margin, cashUsual) : cashMargin ?? margin, -0.8, 0.8);
+  const loss = !(margin > 0), near = clamp(slowed && margin > 0 && cashMargin != null && cashUsual != null ? [margin, cashMargin, cashUsual].sort((a, b) => a - b)[1] : cashMargin ?? margin, -0.8, 0.8);
   const m = clamp(loss ? goodMargin ?? GOOD_MARGIN : cashMargin == null ? margin : matureMargin(cashUsual ?? cashMargin, margin, levels[2], earns), 0, 0.8);
   const marginAt = (q) => near + (m - near) * Math.min(1, Math.floor(q / 4) / ((loss ? TURN_YEARS : RAMP_YEARS) - 1));
   const build = (gs, spread) => CASES.map((c) => ({

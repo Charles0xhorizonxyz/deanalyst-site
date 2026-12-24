@@ -29,6 +29,15 @@ export function analystsMiddle(items) {
 }
 
 /**
+ * Those who count in the middle value: once an analyst who is not a sample has an analysis on the stock, the invented sample ones are
+ * left out (decision 092). A stock with samples only keeps them.
+ */
+export function counted(items, isSample) {
+  const real = items.filter((x) => !isSample(x));
+  return real.length ? real : items;
+}
+
+/**
  * Each analyst's latest analysis of one stock. `all` is kept newest first, so of two with the same date the first one counts: a day can
  * hold several versions (decision 076).
  */
