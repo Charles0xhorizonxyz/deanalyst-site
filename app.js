@@ -9,7 +9,7 @@ import { t } from './strings.js';
 import { analystsMiddle, analystWeight, latestOfEach } from './community.js';
 import { VERSION } from './version.js';
 import { summaryOf, differences, checks, rootOf, versionsOf } from './review.js';
-import { factSheet, cashOver } from './factsheet.js';
+import { factSheet, cashOver, returnBeside } from './factsheet.js';
 import { threads, pieces, stocksOf, inOrder } from './talk.js';
 import { classify, benchmark, sameAt, goodMargin } from './classify.js';
 import { PROVIDERS, FUNDS, dayChange, priceGap, rankGaps, fetchQuotes } from './prices.js';
@@ -1624,6 +1624,11 @@ function marketView(c) {
   const { scenarios, start } = startOf(c);
   return start.by ? { ...summaryOf(scenarios, curveOf), price: start.price, loss: start.loss, cash: start.cash } : null;
 }
+/** The return each real price pays, for the stocks followed here whose price is met by a return (decision 083). */
+const returnsPaid = () => state.order.map((id) => state.companies[id]).filter((c) => c.livePrice && hasCash(c)).flatMap((c) => {
+  const { scenarios, start } = startOf(c);
+  return start.by === 'return' ? [{ id: c.id, name: c.name, sales: facts(c).ttm, spread: summaryOf(scenarios, curveOf).spread }] : [];
+});
 function disagreeView(market, mine) {
   const list = market ? differences(market, mine) : [];
   return [el('h2', {}, t('disagreeTitle')), el('p', { class: 'small muted' }, market ? t('disagreeNote', { price: money(market.price) }) : t('disagreeNoPrice')),
@@ -1652,7 +1657,7 @@ function versionsCard(v) {
 }
 /** Everything the page knows of a company, as text to read or to copy. */
 function openFacts(c) {
-  const mv = marketView(c), text = factSheet({ c, levels: levelsOf(c)?.map((l) => l.name).filter((x, i, a) => x && x !== a[i - 1]), bench: benchOf(c), peers: peersOf(c), guidance: state.guidance[c.id], curve: state.treasury, market: mv ? { ...mv, price: money(mv.price), live: !!c.livePrice } : c.samplePrice > 0 ? { unmet: true, price: money(c.samplePrice) } : null, facts: facts(c) });
+  const mv = marketView(c), paid = returnsPaid(), own = paid.find((x) => x.id === c.id), text = factSheet({ c, beside: own ? returnBeside(own, paid) : null, levels: levelsOf(c)?.map((l) => l.name).filter((x, i, a) => x && x !== a[i - 1]), bench: benchOf(c), peers: peersOf(c), guidance: state.guidance[c.id], curve: state.treasury, market: mv ? { ...mv, price: money(mv.price), live: !!c.livePrice } : c.samplePrice > 0 ? { unmet: true, price: money(c.samplePrice) } : null, facts: facts(c) });
   openSheet(el('div', { id: 'facts-sheet' }, el('h2', {}, t('factsTitle', { name: c.name })), el('p', { class: 'small muted' }, t('factsNote')),
     el('button', { class: 'btn small', onclick: () => navigator.clipboard.writeText(text).then(() => toast(t('factsCopied')), () => toast(t('factsNotCopied'))) }, t('factsCopy')), el('pre', { class: 'facts-text' }, text)));
 }
@@ -2776,23 +2781,26 @@ async function init() {
   // What sits under the header (the small value bar) needs the header's height, which changes with the width.
   new ResizeObserver(([e]) => document.documentElement.style.setProperty('--head-h', `${Math.round(e.target.getBoundingClientRect().height)}px`)).observe($('#top'));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSheet(); closeMenu(); } });
-  state.treasury = await (await fetch('data/treasury.json')).json();
+  // All files are asked for at once: one after another, the first page took over three seconds online.
+  const file = (name) => fetch(`data/${name}.json`), json = (name) => file(name).then((r) => r.json()), maybe = (name) => file(name).then((r) => (r.ok ? r.json() : null), () => null);
+  const later = { guidance: json('guidance'), industries: maybe('industries'), sic: maybe('sic'), social: json('sample-social'), ai: maybe('ai-analysts'),
+    companies: json('index').then((list) => Promise.all(list.map(async ({ id }) => [id, await json(id)]))) };
+  for (const p of Object.values(later)) p.catch(() => {}); // a fault is said where the file is used
+  state.treasury = await json('treasury');
   state.rf = toHorizon(quarterRates(state.treasury.par));
-  state.guidance = await (await fetch('data/guidance.json')).json();
+  state.guidance = await later.guidance;
   // The SEC's industry codes: their names, and the code of each sample company. The page works without the file.
-  state.industries = await fetch('data/industries.json').then((r) => (r.ok ? r.json() : null), () => null);
-  state.sic = await fetch('data/sic.json').then((r) => (r.ok ? r.json() : null), () => null) ?? { names: {}, companies: {} };
-  const index = await (await fetch('data/index.json')).json();
-  for (const { id } of index) {
-    const c = await (await fetch(`data/${id}.json`)).json();
+  state.industries = await later.industries;
+  state.sic = await later.sic ?? { names: {}, companies: {} };
+  for (const [id, c] of await later.companies) {
     state.companies[id] = c;
     state.order.push(id);
     state.models[id] = openModel(c);
   }
   for (const x of Object.values(store.get('companies', {}))) { try { addCompany(x.company, x.guidance); } catch { /* kept by an older version */ } }
-  state.social = await (await fetch('data/sample-social.json')).json();
+  state.social = await later.social;
   shiftSampleDates(state.social);
-  addAiAnalysts(await fetch('data/ai-analysts.json').then((r) => (r.ok ? r.json() : null), () => null));
+  addAiAnalysts(await later.ai);
   applyQuotes();
   await returnFromX();
   const route = () => { const [screen, id] = pageAt(location.hash); go(screen, { id, scroll: false }); };
