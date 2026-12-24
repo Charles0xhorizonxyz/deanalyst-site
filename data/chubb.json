@@ -1,0 +1,173 @@
+{
+  "id": "chubb",
+  "name": "Chubb",
+  "ticker": "CB",
+  "cik": 896159,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000896159, 10-K filings",
+  "extractedAt": "2026-12-23",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 40869000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 8525000000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 43097000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 5246000000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 49735000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 9028000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 55753000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 9272000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 59402000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 10310000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 12992000000,
+      "netIncome": 3300000000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 12894000000,
+      "netIncome": 2143000000,
+      "derived": false,
+      "fcf": 538000000,
+      "kept": 1605000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 13835000000,
+      "netIncome": 2230000000,
+      "derived": false,
+      "fcf": 809000000,
+      "kept": 1421000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 14849000000,
+      "netIncome": 2324000000,
+      "derived": false,
+      "fcf": 639000000,
+      "kept": 1685000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 14175000000,
+      "netIncome": 2575000000,
+      "derived": true,
+      "fcf": 937000000,
+      "kept": 1638000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 13353000000,
+      "netIncome": 1331000000,
+      "derived": false,
+      "fcf": 635000000,
+      "kept": 696000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 14836000000,
+      "netIncome": 2968000000,
+      "derived": false,
+      "fcf": 876000000,
+      "kept": 2092000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 16148000000,
+      "netIncome": 2801000000,
+      "derived": false,
+      "fcf": 1507000000,
+      "kept": 1294000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 15065000000,
+      "netIncome": 3210000000,
+      "derived": true,
+      "fcf": 1225000000,
+      "kept": 1985000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 14773000000,
+      "netIncome": 2320000000,
+      "derived": false,
+      "fcf": 1353000000,
+      "kept": 967000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 15816000000,
+      "netIncome": 2854000000,
+      "derived": false,
+      "fcf": 1258000000,
+      "kept": 1596000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 16195000000,
+      "netIncome": 2844000000,
+      "derived": false,
+      "fcf": 1429000000,
+      "kept": 1415000000,
+      "preferred": 0
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 59402000000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "cash": 2470000000,
+    "debt": 17227000000,
+    "equity": 73757000000,
+    "netCash": -14757000000,
+    "shares": 382079222,
+    "sharesAsOf": "2026-10-20",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 389371023,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.18567923949708678,
+    "capex": null,
+    "depreciation": null,
+    "reinvestRateObserved": null
+  },
+  "samplePrice": null
+}

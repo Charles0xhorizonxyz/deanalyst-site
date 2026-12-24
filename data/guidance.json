@@ -87,5 +87,97 @@
   "filed": "2026-12-10",
   "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000181/costex9918-k121026.htm",
   "status": "none"
+ },
+ "us-bancorp": {
+  "filed": "2026-10-15",
+  "url": "https://www.sec.gov/Archives/edgar/data/36104/000003610426000054/a3q26earningsrelease.htm",
+  "status": "none"
+ },
+ "rivian": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417826000065/ex-9913q26rivianearningspr.htm",
+  "status": "words",
+  "quotes": [
+   "2026 Annual Guidance Summary: Adjusted EBITDA is improving by $100 million at the mid-point due to better than expected revenue related to regulatory credits, an IEEPA tariff refund receivable in the third quarter, and an expected increase in delivery volumes.",
+   "2026 Annual Guidance Summary: Capital Expenditures are decreasing by $300 million at the mid-point due to timing of spend."
+  ]
+ },
+ "ups": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/1090727/000162828026067381/exhibit991-earningspressre.htm",
+  "status": "words",
+  "quotes": [
+   "For the fourth quarter of 2026, on a consolidated basis, UPS expects revenue to be approximately $25.7 billion and non-GAAP adjusted operating profit of approximately $3.3 billion.",
+   "For the full year 2026, the company now expects consolidated revenue of approximately $92.6 billion, non-GAAP adjusted operating profit of approximately $8.75 billion, non-GAAP adjusted diluted EPS of approximately $7.28, and non-GAAP adjusted free cash flow of approximately $6.1B.",
+   "We expect to achieve nearly $3 billion in full year 2026 benefits from these initiatives.",
+   "As a part of these initiatives, we expect non-GAAP adjusted operating expense to exclude between $1.4 and $1.6 billion in cost for the full year 2026, primarily related to employee separation costs and third-party consulting fees, of which $1.2 billion is related to the Driver Choice Program."
+  ]
+ },
+ "verizon": {
+  "filed": "2026-10-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/732712/000073271226000049/a2026q3exhibit99.htm",
+  "status": "words",
+  "quotes": [
+   "Mobility and broadband service revenue of $23.5 billion grew 2.9 percent year-over-year, up sequentially and forecast to grow approximately 4.0 percent in fourth-quarter 2026.",
+   "The company continues to expect to repurchase up to $4.5 billion for the full year.",
+   "Full-year 2026 guidance: Adjusted EPS¹: $5.04 to $5.06, or 7.0 to 7.5 percent growth year-over-year, up from 6.0 to 7.0 percent.",
+   "Full-year 2026 guidance: Cash flow from operations: 3.5 to 5.0 percent growth year-over-year, up from 2.0 to 4.0 percent.",
+   "Full-year 2026 guidance: Free cash flow¹: expected to approach 12.0 percent growth year-over-year, up from 9.0 to 10.0 percent.",
+   "Full-year 2026 guidance: Mobility and broadband service revenue: upper half of annual guidance of 2.5 to 3.0 percent growth, with approximately 4.0 percent growth in fourth-quarter 2026."
+  ]
+ },
+ "yeti": {
+  "filed": "2026-11-12",
+  "url": "https://www.sec.gov/Archives/edgar/data/1670592/000167059226000043/yeti-20261112xex991pressre.htm",
+  "status": "words",
+  "quotes": [
+   "Updated 2026 Outlook: Adjusted sales growth of approximately 6% compared to 7% to 8% previously",
+   "Updated 2026 Outlook: Adjusted operating income margin of approximately 14.9%, unchanged compared to prior outlook",
+   "Updated 2026 Outlook: Adjusted EPS of $2.90 to $2.95, reflecting 16% to 18% growth, compared to $2.94 to $3.00 previously",
+   "We continue to expect a strong year, with approximately 6% adjusted sales growth and adjusted EPS growth of 16% to 18%.",
+   "We also expect $200 million to $225 million of free cash flow, underscoring the strength of our financial model and providing flexibility to invest in the business while returning capital to shareholders.”"
+  ]
+ },
+ "chubb": {
+  "filed": "2026-10-20",
+  "url": "https://www.sec.gov/Archives/edgar/data/896159/000119312526426866/d160822dex991.htm",
+  "status": "words",
+  "quotes": [
+   "On the alternative asset side, as publicly announced in the quarter, Strategic Holdings, our holding company partnership with KKR, agreed to sell our investment in USI Insurance Services to Aon, which is expected to result in a realized gain of $460 million on an investment of $740 million."
+  ]
+ },
+ "delta": {
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790426000035/deltaairlinesannouncessept.htm",
+  "status": "words",
+  "quotes": [
+   "Expect continued momentum in December quarter with revenue expected to grow approximately 20 percent",
+   "Outlook for full-year EPS of $5.10 to $5.60 and free cash flow of approximately $2.5 billion with a double-digit return on invested capital",
+   "\"For the full year, we expect to generate a pre-tax profit of roughly $4.5 billion, absorbing a $6 billion increase in fuel costs.",
+   "This results in a projected all-in fuel price for the quarter of approximately $4.25 per gallon.",
+   "“Revenue momentum is continuing in the December quarter, with strength across all products and geographies, supporting our outlook for total revenue growth of approximately 20 percent over last year.",
+   "Recent corporate survey results indicate over 90 percent of respondents expect their corporate travel will increase or stay the same in 2027.",
+   "In the December quarter, we expect earnings of $1.15 to $1.65 per share, based on a fuel price of approximately $4.25 per gallon.",
+   "For the full year, we expect to deliver free cash flow of approximately $2.5 billion and pay down more than $2 billion of debt, positioning us to end the year with gross leverage of approximately 2.2x,” Snell said."
+  ]
+ },
+ "celsius": {
+  "filed": "2026-11-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/1341766/000134176626000059/ex9913q2026.htm",
+  "status": "none"
+ },
+ "mcdonalds": {
+  "filed": "2026-11-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/63908/000006390826000080/exhibit991-9302026.htm",
+  "status": "none"
+ },
+ "duke-energy": {
+  "filed": "2026-11-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/1326160/000132616026000048/er-20260930xearningsreleas.htm",
+  "status": "words",
+  "quotes": [
+   "Company narrows 2026 adjusted EPS guidance range to $6.70 to $6.80; strong year-to-date performance positions company to deliver results near the top end",
+   "The company is narrowing its 2026 adjusted EPS guidance range to $6.70 to $6.80 and reaffirming its long-term adjusted EPS growth rate of 5% to 7% through 2030 off the 2025 guidance range midpoint of $6.30, with confidence to earn in the top half of the range beginning in 2028."
+  ]
  }
 }

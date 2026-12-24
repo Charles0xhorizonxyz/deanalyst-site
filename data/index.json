@@ -23,5 +23,55 @@
     "id": "costco",
     "name": "Costco",
     "ticker": "COST"
+  },
+  {
+    "id": "us-bancorp",
+    "name": "US Bancorp",
+    "ticker": "USB"
+  },
+  {
+    "id": "rivian",
+    "name": "Rivian",
+    "ticker": "RIVN"
+  },
+  {
+    "id": "ups",
+    "name": "UPS",
+    "ticker": "UPS"
+  },
+  {
+    "id": "verizon",
+    "name": "Verizon",
+    "ticker": "VZ"
+  },
+  {
+    "id": "yeti",
+    "name": "YETI",
+    "ticker": "YETI"
+  },
+  {
+    "id": "chubb",
+    "name": "Chubb",
+    "ticker": "CB"
+  },
+  {
+    "id": "duke-energy",
+    "name": "Duke Energy",
+    "ticker": "DUK"
+  },
+  {
+    "id": "delta",
+    "name": "Delta Air Lines",
+    "ticker": "DAL"
+  },
+  {
+    "id": "celsius",
+    "name": "Celsius",
+    "ticker": "CELH"
+  },
+  {
+    "id": "mcdonalds",
+    "name": "McDonald’s",
+    "ticker": "MCD"
   }
 ]

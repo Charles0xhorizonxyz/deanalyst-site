@@ -1,7 +1,7 @@
 // From the government's par yield curve to one yearly rate per quarter (decision 021). Pure functions.
 // A par yield is what a bond of that maturity pays over its whole life. The engine discounts quarter after quarter, so
 // it needs the rate of each quarter: discounting with them gives back the curve's own prices.
-import { MAX_QUARTERS } from './valuation.js';
+export const CURVE_QUARTERS = 120; // the government publishes its curve to 30 years
 
 /** The curve between its published maturities: a smooth line that stays between its neighbours (PCHIP). */
 export function parAt(par, t) {
@@ -27,7 +27,7 @@ export function parAt(par, t) {
 export function halfYearFactors(par) {
   const df = [1];
   let annuity = 0;
-  for (let k = 1; k <= MAX_QUARTERS / 2; k++) {
+  for (let k = 1; k <= CURVE_QUARTERS / 2; k++) {
     const c = parAt(par, k / 2) / 2;
     df.push((1 - c * annuity) / (1 + c));
     annuity += df[k];
@@ -37,5 +37,5 @@ export function halfYearFactors(par) {
 /** The yearly rate of each quarter, 120 of them. Both quarters of a half year share one rate. */
 export function quarterRates(par) {
   const df = halfYearFactors(par);
-  return Array.from({ length: MAX_QUARTERS }, (_, q) => { const k = Math.floor(q / 2); return (df[k] / df[k + 1]) ** 2 - 1; });
+  return Array.from({ length: CURVE_QUARTERS }, (_, q) => { const k = Math.floor(q / 2); return (df[k] / df[k + 1]) ** 2 - 1; });
 }

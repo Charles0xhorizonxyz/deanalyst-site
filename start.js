@@ -1,0 +1,136 @@
+// The starting point of a stock's page (decisions 044 and 047). Pure functions: no DOM, no network, no state.
+//
+// Growth and margins come from what is reported; the return comes from the market price. So a stock opens at its price,
+// and what the analyst then changes is what they see differently from the market.
+//   growth  first 5 years: halfway between the company's last 12 months and the typical company of its industry;
+//           from year 11 on: the same, kept between 2% and 4%, because it continues forever (decision 076); years 6 to 10: midway
+//           When sales have clearly slowed (recentPace below), the last two quarters stand for the last 12 months (decision 081)
+//   margin  the free cash flow margin (decision 061): the first year, that of the company's last 12 months; from year 10 on,
+//           its mature level (matureMargin below); in between it moves by the same step each year. So money invested today
+//           comes back later: a move in time between profit and cash
+//   spread  the return above the government curve at which the weighted value is the market price
+// When even a low return leaves the value under the price, the price counts on more growth than was reported: the
+// spread is then the usual one and the growth of the first 10 years is the one that meets the price. When it would take
+// a return nobody asks for, the price counts on less growth: the spread stays at its highest and growth is lowered.
+// No company is taken to lose money for ever (decisions 072 and 073, founder). When the usual profit is a loss, growth is what the price
+// decides: the margin reaches that of a good company of the industry by year 5, and the page looks for the sales growth, at the usual
+// spread, that makes the company worth its price.
+import { MAX_QUARTERS, impliedShift, valueWeighted } from './valuation.js';
+
+export const START_LENGTHS = [20, 20, 84]; // 5 years, 5 years, then the rest
+// The plan a stock opens with (decisions 051 and 052): 12 quarters, then years 4 to 10 one by one, years 11 to 15, 16 to 20
+// and 21 to 30, and the long term from year 31, which continues forever. Its edges include those above, so the levels fit it exactly.
+export const PLAN_LENGTHS = [...Array(12).fill(1), ...Array(7).fill(4), 20, 20, 40, 4];
+export const USUAL_SPREAD = 0.035; // the spread of the Average scenario when no price sets it
+export const LOWEST_SPREAD = 0.01; // under this the start asks for more growth instead of a lower return
+export const HIGHEST_SPREAD = 0.1; // above this the start lowers growth instead
+export const FOREVER_GROWTH = 0.04;
+// Under 2% a year, about the pace of prices, a company would shrink for ever in real terms; one weak year does not say that (decision 076).
+export const LEAST_FOREVER_GROWTH = 0.02;
+const CASES = [
+  { id: 'optimistic', weight: 25, growth: 0.02, margin: 0.1, spread: -0.005 },
+  { id: 'average', weight: 50, growth: 0, margin: 0, spread: 0 },
+  { id: 'pessimistic', weight: 25, growth: -0.02, margin: -0.1, spread: 0.005 },
+];
+// To grow, a company keeps part of its profit: growth divided by what new money earns. At 4% growth for ever and money earning
+// 20% a year, one dollar in five. What it earns is the company's own figure (decision 062); this one only stands in when
+// the filings do not give it.
+export const NEW_MONEY_EARNS = 0.2;
+/** What a company earns a year on the money in it: its usual profit over its own funds and debt. Null when that cannot be said. */
+export function moneyEarns({ profit, equity, debt = 0 }) {
+  const capital = equity == null ? NaN : equity + (debt ?? 0);
+  return profit > 0 && capital > 0 ? profit / capital : null;
+}
+/** The profit of a quarter that belongs to the common shares. A bank's preferred dividends are already set apart in its free cash flow. */
+export const ownProfit = (x) => x.netIncome - (x.kept == null ? x.preferred ?? 0 : 0);
+export const RAMP_YEARS = 10, TURN_YEARS = 5; // a company with losses reaches its margin in year 5
+export const GOOD_MARGIN = 0.05; // stands in when its industry gives none
+/** The free cash flow margin once investment is back to what growth needs. Never under zero (a usual loss gives null: not known from the past). Never above the profit margin; that of the last years, if it is better (`cashUsual`: up to three years, so that one good year is not kept for ever, decision 066). */
+export function matureMargin(cashUsual, profitUsual, farGrowth, earns = null) {
+  if (!(profitUsual > 0)) return null;
+  return Math.min(profitUsual, Math.max(cashUsual, profitUsual * Math.max(0, 1 - Math.max(0, farGrowth) / (earns ?? NEW_MONEY_EARNS))));
+}
+/**
+ * What a path uses before its free cash flow stays above zero: { need, year }, the deepest total and the year it is reached; null when it never
+ * goes under zero. recent: the last four quarters' sales.
+ */
+export function cashBefore(recent, path) {
+  const sales = [...recent];
+  let total = 0, need = 0, at = -1;
+  path.growth.forEach((g, q) => { const s = sales[q] * (1 + g); sales.push(s); total += s * path.margin[q]; if (total < need) { need = total; at = q; } });
+  return need < 0 ? { need: -need, year: Math.floor(at / 4) + 1 } : null;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const round = (x, step) => Math.round(x / step) * step;
+
+/** A company is hard to value when one point less growth a year takes more than this part off its value (decision 077). */
+export const HARD_TO_VALUE = 0.1;
+/** What one point less sales growth a year, for 10 years, takes off the value, as a part of it. Null when that cannot be said. */
+export function growthPoint(base, scenarios) {
+  const now = valueWeighted(base, scenarios), less = valueWeighted(base, scenarios.map((s) => ({ ...s, path: { ...s.path, growth: s.path.growth.map((g, q) => (q < 40 ? g - 0.01 : g)) } })));
+  return now.ok && less.ok && now.perShare > 0 ? 1 - less.perShare / now.perShare : null;
+}
+
+/** Sales have clearly slowed when the last two quarters together grew this much less than the last four (decision 081). */
+export const SLOWED = 0.05;
+/**
+ * The pace of sales a stock opens with: that of the last 12 months, or of the last two quarters when sales have clearly slowed, as after an
+ * acquisition that has been counted for a year. Returns { growth, ttm, two, slowed }; growths on the same quarters a year before.
+ */
+export function recentPace(quarters) {
+  const s = (a, b) => quarters.slice(a, b).reduce((t, x) => t + x.revenue, 0), n = quarters.length;
+  const ttm = s(n - 4, n) / s(n - 8, n - 4) - 1, two = s(n - 2, n) / s(n - 6, n - 4) - 1, slowed = n >= 8 && ttm - two > SLOWED;
+  return { growth: slowed ? two : ttm, ttm, two, slowed };
+}
+
+/** The three growth levels, from the company's own growth and its industry's (null when not known). */
+export function startGrowth(own, industry = null) {
+  const near = clamp(industry == null ? own : (own + industry) / 2, -0.1, 0.3);
+  const far = clamp(near, LEAST_FOREVER_GROWTH, FOREVER_GROWTH);
+  return [near, (near + far) / 2, far].map((g) => round(g, 0.001));
+}
+
+/**
+ * Three scenarios to start from. base: { recent, shares, elapsed }; growth: the company's; margin: its usual net profit margin;
+ * cashMargin: its free cash flow margin of the last 12 months, or null when the filings do not give it (the net margin then
+ * stands for it); cashUsual: the same over up to three years; earns: from moneyEarns, or null; industryGrowth, price: null when not known; curve: the government's rate of each quarter.
+ * slowed: sales have clearly slowed, so the last 12 months are not the pace of today; the first year's margin is then that of the last years (cashUsual), never above the usual profit.
+ * goodMargin: the net margin of a good company of its industry (classify.js), which a company with losses is taken to reach; null when not known.
+ * Returns { by, spread, growth, margin, loss, scenarios: [{ id, weight, path }] } where path.ret is the spread and `by` says
+ * what met the price: 'return', 'growth', or null (no price, or a price that nothing here can meet).
+ */
+export function startingPoint({ base, growth, margin, industryGrowth = null, price = null, curve, cashMargin = null, cashUsual = cashMargin, earns = null, goodMargin = null, slowed = false }) {
+  const levels = startGrowth(growth, industryGrowth);
+  const loss = !(margin > 0), near = clamp(slowed && margin > 0 && cashMargin != null && cashUsual != null ? Math.min(margin, cashUsual) : cashMargin ?? margin, -0.8, 0.8);
+  const m = clamp(loss ? goodMargin ?? GOOD_MARGIN : cashMargin == null ? margin : matureMargin(cashUsual ?? cashMargin, margin, levels[2], earns), 0, 0.8);
+  const marginAt = (q) => near + (m - near) * Math.min(1, Math.floor(q / 4) / ((loss ? TURN_YEARS : RAMP_YEARS) - 1));
+  const build = (gs, spread) => CASES.map((c) => ({
+    id: c.id, weight: c.weight,
+    path: {
+      // The two outer cases differ by 2 points in the first 5 years, 1 point in the next 5, none after.
+      growth: START_LENGTHS.flatMap((n, i) => Array(n).fill(round(gs[i] + c.growth * [1, 0.5, 0][i], 0.0001))),
+      margin: Array.from({ length: MAX_QUARTERS }, (_, q) => { const x = marginAt(q); return round(x + Math.abs(x) * c.margin, loss ? 0.0001 : 0.001); }),
+      ret: Array(MAX_QUARTERS).fill(round(spread + c.spread, 0.0001)),
+    },
+  }));
+  const valued = (scens) => scens.map((s) => ({ weight: s.weight, path: { ...s.path, ret: s.path.ret.map((x, q) => x + curve[q]) } }));
+  const out = (by, gs, spread) => ({ by, spread, growth: gs, margin: m, near, loss, scenarios: build(gs, spread) });
+  if (price > 0 && loss) {
+    // Years 6 to 10 stay midway between the first five and the years that continue forever.
+    const at = (g) => [g, (g + levels[2]) / 2, levels[2]].map((x) => round(x, 0.0001)), worth = (g) => { const r = valueWeighted(base, valued(build(at(g), USUAL_SPREAD))); return r.ok ? r.perShare : NaN; };
+    let lo = 0, hi = 1; // from no growth to doubling every year
+    if (worth(hi) >= price && worth(lo) <= price) {
+      for (let i = 0; i < 40; i++) { const g = (lo + hi) / 2; if (worth(g) < price) lo = g; else hi = g; }
+      return out('growth', at(hi), USUAL_SPREAD);
+    }
+  } else if (price > 0) {
+    const usual = valued(build(levels, USUAL_SPREAD));
+    const r = impliedShift(base, usual, 'ret', price, MAX_QUARTERS);
+    const spread = r.ok ? round(USUAL_SPREAD + r.delta, 0.0001) : null;
+    if (spread != null && spread >= LOWEST_SPREAD && spread <= HIGHEST_SPREAD) return out('return', levels, spread);
+    const kept = spread > HIGHEST_SPREAD ? HIGHEST_SPREAD : USUAL_SPREAD;
+    const g = impliedShift(base, valued(build(levels, kept)), 'growth', price, 40);
+    if (g.ok && Math.abs(g.delta) <= 0.5) return out('growth', [levels[0] + g.delta, levels[1] + g.delta, levels[2]].map((x) => round(x, 0.0001)), kept);
+  }
+  return out(null, levels, USUAL_SPREAD);
+}

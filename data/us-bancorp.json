@@ -1,0 +1,166 @@
+{
+  "id": "us-bancorp",
+  "name": "US Bancorp",
+  "ticker": "USB",
+  "cik": 36104,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000036104, 10-K filings",
+  "extractedAt": "2026-12-23",
+  "years": [
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 24302000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 5825000000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 28144000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 5429000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 27455000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 6299000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 28656000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 7570000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 6762000000,
+      "netIncome": 847000000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 6715000000,
+      "netIncome": 1319000000,
+      "derived": false,
+      "fcf": 698000000,
+      "kept": 519000000,
+      "preferred": 102000000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 6867000000,
+      "netIncome": 1603000000,
+      "derived": false,
+      "fcf": 721000000,
+      "kept": 807000000,
+      "preferred": 75000000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 6864000000,
+      "netIncome": 1714000000,
+      "derived": false,
+      "fcf": 734000000,
+      "kept": 877000000,
+      "preferred": 103000000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 7009000000,
+      "netIncome": 1663000000,
+      "derived": true,
+      "fcf": 854000000,
+      "kept": 737000000,
+      "preferred": 72000000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 6958000000,
+      "netIncome": 1709000000,
+      "derived": false,
+      "fcf": 818000000,
+      "kept": 796000000,
+      "preferred": 95000000
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 7004000000,
+      "netIncome": 1815000000,
+      "derived": false,
+      "fcf": 836000000,
+      "kept": 909000000,
+      "preferred": 70000000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 7329000000,
+      "netIncome": 2001000000,
+      "derived": false,
+      "fcf": 863000000,
+      "kept": 1041000000,
+      "preferred": 97000000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 7365000000,
+      "netIncome": 2045000000,
+      "derived": true,
+      "fcf": 886000000,
+      "kept": 1092000000,
+      "preferred": 67000000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 7288000000,
+      "netIncome": 1945000000,
+      "derived": false,
+      "fcf": 1023000000,
+      "kept": 829000000,
+      "preferred": 93000000
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 7712000000,
+      "netIncome": 2177000000,
+      "derived": false,
+      "fcf": 577000000,
+      "kept": 1534000000,
+      "preferred": 66000000
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 7970000000,
+      "netIncome": 2202000000,
+      "derived": false,
+      "fcf": 765000000,
+      "kept": 1344000000,
+      "preferred": 93000000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 28656000000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "cash": 46890000000,
+    "debt": 77926000000,
+    "equity": 65193000000,
+    "netCash": -31036000000,
+    "shares": 1558208825,
+    "sharesAsOf": "2026-10-31",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 1559000000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.20184932226541977,
+    "capex": null,
+    "depreciation": null,
+    "reinvestRateObserved": null
+  },
+  "samplePrice": null
+}

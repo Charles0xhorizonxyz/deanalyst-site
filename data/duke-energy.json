@@ -1,0 +1,195 @@
+{
+  "id": "duke-energy",
+  "name": "Duke Energy",
+  "ticker": "DUK",
+  "cik": 1326160,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001326160, 10-K filings",
+  "extractedAt": "2026-12-23",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 24621000000,
+      "operatingIncome": 5500000000,
+      "operatingMargin": 0.22338653994557492,
+      "netIncome": 3908000000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 28768000000,
+      "operatingIncome": 6012000000,
+      "operatingMargin": 0.2089822024471635,
+      "netIncome": 2550000000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 29060000000,
+      "operatingIncome": 7070000000,
+      "operatingMargin": 0.2432897453544391,
+      "netIncome": 2841000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 30357000000,
+      "operatingIncome": 7926000000,
+      "operatingMargin": 0.2610929933787924,
+      "netIncome": 4524000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 32237000000,
+      "operatingIncome": 8626000000,
+      "operatingMargin": 0.2675807302168316,
+      "netIncome": 4968000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-06-30",
+      "revenue": 6578000000,
+      "netIncome": -220000000,
+      "derived": false
+    },
+    {
+      "end": "2023-09-30",
+      "revenue": 7994000000,
+      "netIncome": 1252000000,
+      "derived": false,
+      "fcf": 772000000,
+      "kept": 441000000,
+      "preferred": 39000000,
+      "cfo": 3524000000,
+      "capex": 3045000000
+    },
+    {
+      "end": "2023-12-31",
+      "revenue": 7212000000,
+      "netIncome": 996000000,
+      "derived": false,
+      "fcf": 749000000,
+      "kept": 233000000,
+      "preferred": 14000000,
+      "cfo": 2569000000,
+      "capex": 3294000000
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 7671000000,
+      "netIncome": 1138000000,
+      "derived": false,
+      "fcf": 775000000,
+      "kept": 324000000,
+      "preferred": 39000000,
+      "cfo": 2474000000,
+      "capex": 3208000000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 7172000000,
+      "netIncome": 900000000,
+      "derived": false,
+      "fcf": 723000000,
+      "kept": 163000000,
+      "preferred": 14000000,
+      "cfo": 2953000000,
+      "capex": 2996000000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 8154000000,
+      "netIncome": 1281000000,
+      "derived": false,
+      "fcf": 1761000000,
+      "kept": -519000000,
+      "preferred": 39000000,
+      "cfo": 3524000000,
+      "capex": 2987000000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 7360000000,
+      "netIncome": 1205000000,
+      "derived": true,
+      "fcf": 378000000,
+      "kept": 813000000,
+      "preferred": 14000000,
+      "cfo": 3377000000,
+      "capex": 3089000000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 8249000000,
+      "netIncome": 1379000000,
+      "derived": false,
+      "fcf": 788000000,
+      "kept": 577000000,
+      "preferred": 14000000,
+      "cfo": 2177000000,
+      "capex": 3148000000
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 7508000000,
+      "netIncome": 984000000,
+      "derived": false,
+      "fcf": 759000000,
+      "kept": 212000000,
+      "preferred": 13000000,
+      "cfo": 2863000000,
+      "capex": 3280000000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 8542000000,
+      "netIncome": 1421000000,
+      "derived": false,
+      "fcf": 811000000,
+      "kept": 596000000,
+      "preferred": 14000000,
+      "cfo": 3632000000,
+      "capex": 3453000000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 7938000000,
+      "netIncome": 1184000000,
+      "derived": true,
+      "fcf": 809000000,
+      "kept": 360000000,
+      "preferred": 15000000,
+      "cfo": 3658000000,
+      "capex": 4143000000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 9178000000,
+      "netIncome": 1550000000,
+      "derived": false,
+      "fcf": 828000000,
+      "kept": 708000000,
+      "preferred": 14000000,
+      "cfo": 1512000000,
+      "capex": 4088000000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 32237000000,
+    "operatingIncome": 8626000000,
+    "operatingMargin": 0.2675807302168316,
+    "cash": 245000000,
+    "debt": 89836000000,
+    "equity": 51842000000,
+    "netCash": -89591000000,
+    "shares": 779596217,
+    "sharesAsOf": "2026-04-30",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 779000000,
+    "sharesDilutedAsOf": "2026-03-31",
+    "effectiveTaxRate": 0.11239495798319328,
+    "capex": 14024000000,
+    "depreciation": 7704000000,
+    "reinvestRateObserved": 0.8254444729502248
+  },
+  "samplePrice": null
+}

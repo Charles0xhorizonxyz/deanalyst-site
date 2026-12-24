@@ -2,19 +2,20 @@
 //
 // Three variables, set per period, read per quarter:
 //   growth  sales growth, year on year: a quarter's sales = the same quarter a year earlier x (1 + growth)
-//   margin  net profit margin: net profit = sales x margin
+//   margin  free cash flow margin: free cash flow = sales x margin (decision 061; `netIncome` in the results is that flow)
 //   ret     required return, a yearly rate: each quarter is discounted by (1 + ret)^(1/4)
-// The value of a share is the present value of all future net profit, divided by the shares. Net profit is
-// already after interest and tax, so no cash or debt is added: it is what belongs to shareholders.
-// The horizon is up to 120 quarters (30 years). After it, the last quarter's growth, margin and return continue
+// The value of a share is the present value of all future free cash flow, divided by the shares. That flow is
+// already after interest, tax and investments, so no cash or debt is added: it is what belongs to shareholders.
+// The value is that of today: base.elapsed is the part of a year gone since the last reported quarter ended.
+// The horizon is up to 124 quarters (30 years and the first of the long term). After it, the last quarter's growth, margin and return continue
 // forever (Gordon growth on the last four quarters, so the seasonal pattern carries on).
 // A scenario is a path (one value per quarter for each variable). Scenarios are weighted into one value.
 // Every rate is a fraction (0.08 means 8%). Quarter indexes start at 0 for the first forecast quarter.
 
-export const MAX_QUARTERS = 120;
+export const MAX_QUARTERS = 124; // 30 years, then a 31st whose levels are the long term (decision 052)
 export const MIN_SPREAD = 0.005; // required return must exceed long-term growth by at least half a point
 export const KEYS = ['growth', 'margin', 'ret'];
-/** Period lengths in quarters, e.g. [1, 1, 1, 1, 1, 1, 8, ...], to periods [{ start, length }], at most 120 quarters. */
+/** Period lengths in quarters, e.g. [1, 1, 1, 1, 1, 1, 8, ...], to periods [{ start, length }], at most 124 quarters. */
 export function periodsFromLengths(lengths) {
   const periods = [];
   let q = 0;
@@ -105,7 +106,7 @@ export function checkScenario(base, path) {
   }
   if (!(base.shares > 0)) return { code: 'shares', message: 'The company needs a positive number of shares.' };
   const H = path?.growth?.length;
-  if (!(H >= 4) || H > MAX_QUARTERS) return { code: 'horizon', message: 'The periods must cover at least one year and at most 30 years.' };
+  if (!(H >= 4) || H > MAX_QUARTERS) return { code: 'horizon', message: 'The periods must cover at least one year and at most 31 years: 30, then the long term.' };
   for (const k of KEYS) {
     if (!Array.isArray(path[k]) || path[k].length !== H) return { code: k, message: `The ${k} values do not cover every quarter.` };
     for (let q = 0; q < H; q++) if (!Number.isFinite(path[k][q])) return { code: k, quarter: q, message: `A ${k} value is not a number.` };
@@ -133,7 +134,7 @@ export function valueScenario(base, path) {
   const H = path.growth.length;
   const sales = [...base.recent]; // index i + 4 is forecast quarter i
   const quarters = [];
-  let discount = 1;
+  let discount = Math.pow(1 + path.ret[0], base.elapsed > 0 ? Math.min(base.elapsed, 1) : 0);
   let pvSum = 0;
   for (let q = 0; q < H; q++) {
     const revenue = sales[q] * (1 + path.growth[q]);
@@ -169,6 +170,8 @@ export function valueScenario(base, path) {
 /**
  * Weighted value of several scenarios [{ path, weight }]. Weights are shares of the total (they need not add to 100).
  * Any scenario that cannot be valued makes the whole result an error naming it.
+ * A share is never worth less than zero: shareholders can lose what they put in and no more (decision 075). A scenario
+ * whose cash adds up to less than nothing counts as 0, marked `floored`; its `result` keeps the figure before that.
  */
 export function valueWeighted(base, scenarios) {
   const list = scenarios ?? [];
@@ -185,8 +188,9 @@ export function valueWeighted(base, scenarios) {
       return { ok: false, error: { ...r.error, scenario: i } };
     }
     const share = s.weight / totalWeight;
-    perShare += share * r.perShare;
-    items.push({ ok: true, weight: s.weight, share, perShare: r.perShare, result: r });
+    const worth = Math.max(0, r.perShare);
+    perShare += share * worth;
+    items.push({ ok: true, weight: s.weight, share, perShare: worth, floored: r.perShare < 0, result: r });
   }
   return { ok: true, perShare, items, totalWeight };
 }
@@ -279,4 +283,40 @@ export function solveImplied(base, path, trend, key, price, anchor = 5) {
   const level = (lo + hi) / 2;
   const done = f(level);
   return { ok: true, key, level, anchor: keep, path: make(level), perShare: done.perShare, result: done };
+}
+
+/**
+ * What a price asks of one variable (decision 044): the one move, the same in every scenario and in each of the first
+ * `quarters` quarters, that brings the weighted value to the price; everything else stays as set. A move of 0 means the
+ * value is already the price. For growth the move covers 10 years, so it can be read beside the analyst's own growth.
+ * Never returns NaN: { ok, delta, perShare } or { ok: false, error }.
+ */
+export function impliedShift(base, scenarios, key, price, quarters = 40) {
+  if (!KEYS.includes(key)) return err('key', 'Choose growth, margin or required return to solve.');
+  if (!(price > 0)) return err('price', 'A market price above zero is needed.');
+  const list = (scenarios ?? []).filter((s) => s.weight > 0);
+  const start = valueWeighted(base, list);
+  if (!start.ok) return start;
+  // How far the move can go before a scenario stops having a value.
+  let lo = { growth: -0.5, margin: -1.9, ret: -1 }[key], hi = { growth: 1, margin: 1.9, ret: 1 }[key];
+  for (const { path } of list) {
+    const moved = path[key].slice(0, quarters), H = path.growth.length, room = path.ret[H - 1] - path.growth[H - 1] - MIN_SPREAD;
+    const least = Math.min(...moved), most = Math.max(...moved), reachesEnd = quarters >= H;
+    if (key === 'growth') { lo = Math.max(lo, -0.99 - least); if (reachesEnd) hi = Math.min(hi, room - 1e-9); }
+    if (key === 'margin') { lo = Math.max(lo, -0.99 - least); hi = Math.min(hi, 0.99 - most); }
+    if (key === 'ret') { lo = Math.max(lo, 1e-6 - least, reachesEnd ? 1e-9 - room : -1); hi = Math.min(hi, 1 - most); }
+  }
+  const f = (d) => valueWeighted(base, list.map((s) => ({ ...s, path: { ...s.path, [key]: s.path[key].map((v, q) => (q < quarters ? v + d : v)) } })));
+  const a = f(lo), b = f(hi);
+  if (!a.ok || !b.ok) return { ok: false, error: (a.ok ? b : a).error };
+  const rising = key !== 'ret';
+  if (rising ? !(a.perShare <= price && price <= b.perShare) : !(b.perShare <= price && price <= a.perShare)) {
+    return err('unreachable', 'No level of this variable alone brings the value to the price.');
+  }
+  for (let i = 0; i < 100 && hi - lo > 1e-10; i++) {
+    const m = (lo + hi) / 2;
+    if ((f(m).perShare < price) === rising) lo = m; else hi = m;
+  }
+  const delta = (lo + hi) / 2, done = f(delta);
+  return done.ok ? { ok: true, key, delta, quarters, perShare: done.perShare } : done;
 }
