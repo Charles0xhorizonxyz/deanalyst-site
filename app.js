@@ -3243,7 +3243,14 @@ async function init() {
   new ResizeObserver(([e]) => document.documentElement.style.setProperty('--head-h', `${Math.round(e.target.getBoundingClientRect().height)}px`)).observe($('#top'));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
   // All files are asked for at once: one after another, the first page took over three seconds online.
-  const file = (name) => fetch(`data/${name}.json`), json = (name) => file(name).then((r) => r.json()), maybe = (name) => file(name).then((r) => (r.ok ? r.json() : null), () => null);
+  // A file that comes wrong, as in the minute after a publication, is asked for again, twice.
+  const json = async (name) => {
+    for (let again = 0; ; again++) {
+      try { const r = await fetch(`data/${name}.json`, again ? { cache: 'reload' } : {}); if (!r.ok) throw new Error(`${name}: ${r.status}`); return await r.json(); }
+      catch (e) { if (again === 2) throw e; await new Promise((r) => { setTimeout(r, 700 * (again + 1)); }); }
+    }
+  };
+  const maybe = (name) => json(name).catch(() => null);
   const later = { guidance: json('guidance'), industries: maybe('industries'), sic: maybe('sic'), ai: maybe('ai-analysts'),
     companies: json('index').then((list) => Promise.all(list.map(async ({ id }) => [id, await json(id)]))) };
   for (const p of Object.values(later)) p.catch(() => {}); // a fault is said where the file is used
@@ -3280,7 +3287,7 @@ async function init() {
   setInterval(() => { if (!document.hidden) readShared(); }, REFRESH_MS);
   window.addEventListener('hashchange', () => { closeSheet(); route(); });
 }
-init().catch((e) => { document.body.prepend(el('pre', { style: 'color:#9C3B2E;padding:12px' }, `${t('couldNotStart')} ${e.message}`)); });
+init().catch((e) => { console.error(e); document.body.prepend(el('div', { class: 'price-call', id: 'not-started', role: 'alert', style: 'margin:16px' }, el('div', {}, t('couldNotStart')), el('button', { class: 'btn small', onclick: () => location.reload() }, t('tryAgain')))); });
 
 // For checks from a test browser.
 window.__deanalyst = { state, update, showPrices, renderPeriods, MIN_SPREAD };

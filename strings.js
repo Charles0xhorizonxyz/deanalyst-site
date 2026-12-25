@@ -950,7 +950,8 @@ export const STRINGS = {
 
     // Misc
     explain: 'Explain',
-    couldNotStart: 'The mock-up could not start:',
+    couldNotStart: 'The page could not read its figures. This usually passes in a minute.',
+    tryAgain: 'Try again',
     to: '{a} to {b}',
     millions: '{v} m',
     billions: '{v} bn',
