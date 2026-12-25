@@ -4,7 +4,7 @@ import {
   KEYS, MAX_QUARTERS, SENSITIVITY_STEPS, MIN_SPREAD,
 } from './valuation.js';
 import { parAt, CURVE_QUARTERS, quarterRates } from './rates.js';
-import { startingPoint, recentPace, returnStep, ownProfit, growthPoint, HARD_TO_VALUE, moneyEarns, cashBefore, NEW_MONEY_EARNS, startGrowth, START_LENGTHS, PLAN_LENGTHS, USUAL_SPREAD } from './start.js';
+import { startingPoint, spareCash, recentPace, returnStep, ownProfit, growthPoint, HARD_TO_VALUE, moneyEarns, cashBefore, NEW_MONEY_EARNS, startGrowth, START_LENGTHS, PLAN_LENGTHS, USUAL_SPREAD } from './start.js';
 import { t } from './strings.js';
 import { analystsMiddle, analystWeight, latestOfEach, varied } from './community.js';
 import { VERSION } from './version.js';
@@ -12,8 +12,9 @@ import { summaryOf, differences, checks, rootOf, versionsOf } from './review.js'
 import { factSheet, cashOver, returnBeside } from './factsheet.js';
 import { threads, pieces, stocksOf, inOrder } from './talk.js';
 import { fitPost, postLength, X_LIMIT } from './xpost.js';
+import { stockAt, stockName, tickerOf } from './address.js';
 import { classify, benchmark, sameAt, goodMargin } from './classify.js';
-import { PROVIDERS, FUNDS, dayChange, priceGap, rankGaps, fitBoxes, fetchQuotes } from './prices.js';
+import { PROVIDERS, FUNDS, dayChange, marketGap, rankGaps, fitBoxes, fetchQuotes } from './prices.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 // On the public site the pages are files and a small server answers the sign-in and the search (decision 040).
@@ -47,10 +48,10 @@ const points = (x) => pct(x).slice(0, -1);
 const mill = (v) => WHOLE.format(v / 1e6);
 const bigMoney = (v) => {
   const a = Math.abs(v);
-  return `$${a >= 1e12 ? t('trillions', { v: (a / 1e12).toFixed(2) }) : a >= 1e9 ? t('billions', { v: (a / 1e9).toFixed(1) }) : t('millions', { v: (a / 1e6).toFixed(0) })}`;
+  return `${v < 0 ? '−' : ''}$${a >= 1e12 ? t('trillions', { v: (a / 1e12).toFixed(2) }) : a >= 1e9 ? t('billions', { v: (a / 1e9).toFixed(1) }) : t('millions', { v: (a / 1e6).toFixed(0) })}`;
 };
 const signedMoney = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${money(Math.abs(v))}`;
-const signedBig = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${bigMoney(v)}`;
+const signedBig = (v) => `${v > 0 ? '+' : ''}${bigMoney(v)}`;
 const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? `{${k}}`);
 const shortDate = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const dayMonth = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -205,7 +206,9 @@ function renderCompare(c, m, card = $('#compare-card'), head = null) {
 /** What the engine starts from. `h` is the draft or the published analysis whose number of shares is used. */
 // The value is that of today, or of the day the analysis was published (h.date).
 const sinceQuarter = (c, h) => clamp((Date.parse(h?.date ?? new Date().toISOString().slice(0, 10)) - Date.parse(h?.base?.end ?? c.quarters.at(-1).end)) / (365.25 * 86400000), 0, 1);
-const baseOf = (c, h) => ({ recent: h?.base?.recent ?? c.quarters.slice(-4).map((x) => x.revenue), shares: sharesOf(c, h), elapsed: sinceQuarter(c, h) });
+const baseOf = (c, h) => ({ recent: h?.base?.recent ?? c.quarters.slice(-4).map((x) => x.revenue), shares: sharesOf(c, h), elapsed: sinceQuarter(c, h), cash: h?.cash?.n ?? 0, other: sum((h?.other ?? []).map((x) => x.n)) });
+/** The same for the starting point, which counts the cash of the filings. */
+const startBase = (c) => ({ ...baseOf(c), cash: cashOf(c).n });
 
 // ---------- Plans and scenarios ----------
 // What "Back to one period" gives: one period for the 30 years. A stock opens with the plan of start.js.
@@ -245,20 +248,20 @@ const goodOf = (c) => goodMargin(peersOf(c), c.cik);
 /** The starting point of a stock (start.js): what is reported, its industry, and the market price when there is one. */
 function startOf(c) {
   const f = facts(c), industryGrowth = benchOf(c)?.growth ?? null, price = c.marketPrice > 0 ? c.marketPrice : null;
-  const p = startingPoint({ base: baseOf(c), growth: f.pace.growth, slowed: f.pace.slowed, margin: f.medianMargin, cashMargin: f.cashMargin, cashUsual: f.cashUsual, earns: f.earns, industryGrowth, goodMargin: goodOf(c), price, curve: state.rf });
+  const p = startingPoint({ base: startBase(c), growth: f.pace.growth, slowed: f.pace.slowed, margin: f.medianMargin, cashMargin: f.cashMargin, cashUsual: f.cashUsual, earns: f.earns, industryGrowth, goodMargin: goodOf(c), price, curve: state.rf });
   return {
     scenarios: p.scenarios.map((s) => ({ name: t(`defaultNames.${s.id}`), weight: s.weight, retMode: 'spread', path: s.path })),
     start: { by: p.by, spread: p.spread, near: p.near, mature: p.margin, levels: p.loss ? p.growth : startGrowth(f.pace.growth, industryGrowth), raised: p.growth[0] - startGrowth(f.pace.growth, industryGrowth)[0], industryGrowth, price, live: !!c.livePrice, loss: p.loss, cash: p.loss ? cashBefore(baseOf(c).recent, p.scenarios[1].path) : null },
   };
 }
 const startingScenarios = (c) => startOf(c).scenarios;
-const planKey = (m) => JSON.stringify([m.lengths, m.scenarios, m.shares]);
+const planKey = (m) => JSON.stringify([m.lengths, m.scenarios, m.shares, m.cash, m.other]);
 function newModel(c, from) {
   const fresh = from ? null : startOf(c);
   const lengths = [...(from?.lengths ?? (from?.plan ? lengthsOfPlan(from.plan) : from ? DEFAULT_LENGTHS : PLAN_LENGTHS))];
   const periods = periodsFromLengths(lengths);
   const scenarios = (from ?? fresh).scenarios.map((s) => ({ name: s.name, weight: s.weight, retMode: s.retMode, rf: s.rf, rfDate: s.rfDate, path: fitPath(s.path, periods) }));
-  const m = { lengths: periods.map((p) => p.length), periods, scenarios, shares: from?.shares ?? { basis: 'circulating' }, together: true, active: Math.min(1, scenarios.length - 1), implied: { key: 'growth', from: Math.min(1, scenarios.length - 1), anchor: 5 } };
+  const m = { lengths: periods.map((p) => p.length), periods, scenarios, shares: from?.shares ?? { basis: 'circulating' }, cash: from ? from.cash ?? { basis: 'none', n: 0 } : { basis: cashOf(c).n ? 'filings' : 'none', n: cashOf(c).n }, other: (from?.other ?? []).map((x) => ({ ...x })), together: true, active: Math.min(1, scenarios.length - 1), implied: { key: 'growth', from: Math.min(1, scenarios.length - 1), anchor: 5 } };
   if (fresh) m.start = { ...fresh.start, key: planKey(m) };
   return m;
 }
@@ -304,7 +307,8 @@ const state = {
   companyId: 'coca-cola',
   models: {},
   social: null,
-  published: store.get('published2', []),
+  // What was "shared" before there was a shared place was never seen by anyone: it is one's own only, until published again.
+  published: store.get('published2', []).map((v) => (v.sent ? v : { ...v, shared: false })),
   follows: new Set(store.get('follows', [])),
   // What you wrote in the chats. The comments kept by versions before v0.0.1.19 (`chat`) are taken over once.
   posts: store.get('posts', null) ?? Object.entries(store.get('chat', {})).flatMap(([v, xs]) => xs.map((m, i) => ({ id: `me-${v}-${i}`, who: 'me', text: m.text, at: `${m.date}T12:00:00.000Z`, re: `analysis:${v}`, to: null, likes: 0 }))),
@@ -389,6 +393,7 @@ const ENTRY = { stock: 'home', analysis: 'home', analyst: 'home' };
 const entryOf = (screen) => (NAV.includes(screen) ? screen : screen in ENTRY ? ENTRY[screen] : 'mine');
 const ADDRESS = { analyst: 'people', mine: 'my-stocks', value: 'my-analysis' };
 const OLD_ADDRESS = { work: 'mine', profile: 'settings' }; // before decision 064
+const STOCK_PAGES = ['stock', 'value', 'publish']; // their address holds the ticker (decision 106)
 const addressOf = (screen, id) => `#${ADDRESS[screen] ?? screen}${id ? `/${encodeURIComponent(id)}` : ''}`;
 /** The tab of one's own page on the screen, when it has an address of its own. */
 const myTab = () => (state.screen === 'analyst' && state.pageId === 'me' && MY_TABS.includes(state.personTab) ? state.personTab : null);
@@ -417,7 +422,7 @@ function go(screen, { id = null, scroll = true, replace = false } = {}) {
   if (method) screen = 'about';
   if (screen === 'analysis' && !allValuations().some((v) => v.id === id)) screen = 'home';
   if (screen === 'analyst' && !analyst(id)) screen = 'home';
-  if (['stock', 'value', 'publish'].includes(screen)) { if (state.companies[id]) state.companyId = id; id = state.companyId; }
+  if (STOCK_PAGES.includes(screen)) { if (state.companies[id]) state.companyId = id; id = state.companyId; }
   else if (!['analysis', 'analyst'].includes(screen)) id = null;
   state.screen = screen; state.pageId = id;
   redrawPage = null;
@@ -426,7 +431,7 @@ function go(screen, { id = null, scroll = true, replace = false } = {}) {
   renderPage();
   renderNav();
   renderStrip();
-  const to = `${addressOf(screen, id)}${mine ? `/${mine}` : method ? '/method' : ''}`;
+  const to = `${addressOf(screen, STOCK_PAGES.includes(screen) && state.companies[id] ? stockName(state.companies[id]) : id)}${mine ? `/${mine}` : method ? '/method' : ''}`;
   if (location.hash !== to) history[location.hash && !replace ? 'pushState' : 'replaceState'](null, '', to);
   if (method) $('#about-method').scrollIntoView({ block: 'start' });
   else if (scroll) window.scrollTo({ top: 0 });
@@ -461,15 +466,17 @@ function renderValue() {
     el('div', { class: 'card-head' }, el('h2', {}, t('playTitle')), el('div', { class: 'small chart-scen', id: 'chart-scen' })),
     el('div', { class: 'score', id: 'score' }),
     el('div', { class: 'small share-basis', id: 'share-basis' }),
+    el('div', { class: 'small share-basis', id: 'cash-basis' }),
+    el('div', { class: 'small share-basis', id: 'other-basis' }),
     el('div', { class: 'graph-head' }, el('strong', {}, t('chartTitle')),
       graphTabs(renderChart)),
     el('div', { class: 'chart', id: 'chart' }),
     graphLegend(),
-    el('div', { class: 'value-split', id: 'value-split' }),
     el('p', { class: 'small muted play-hint' }, t('playHint')),
     el('div', { class: 'play-scroll' },
       el('div', { class: 'period-bar', id: 'period-bar', role: 'group', 'aria-label': t('periodBar') }),
       el('div', { class: 'strips', id: 'strips' })),
+    el('div', { class: 'value-split', id: 'value-split' }),
     el('div', { class: 'period-edit', id: 'period-edit' }));
   const chartNotes = el('div', { class: 'chart-notes small muted' },
     el('p', {}, t('chartNote')),
@@ -507,6 +514,8 @@ function renderValue() {
   renderImpliedControls();
   playable($('#strips'));
   renderShares(c, model());
+  renderCash(c, model());
+  renderOther(model());
   update();
   watchValueCard();
 }
@@ -563,6 +572,21 @@ async function openListed(x) {
   const r = await companyOf(x);
   if (mine !== opening || location.hash !== from) return;
   if (r.id) openCompany(r.id); else toast(r.why);
+}
+/** A typed address of a stock that is not here yet: its ticker is looked up among all listed companies, and its page opens. */
+async function openTyped(screen, name) {
+  const mine = ++opening, tk = tickerOf(name);
+  go('home', { replace: true });
+  const from = location.hash, still = () => mine === opening && location.hash === from;
+  toast(t('searchReading', { name: tk }));
+  const found = await fetch(`${API}/api/search?q=${encodeURIComponent(tk)}`).then((r) => (r.ok ? r.json() : null), () => null).catch(() => null);
+  if (!still()) return;
+  const hit = Array.isArray(found) ? found.find((x) => tickerOf(x.ticker) === tk) : null;
+  if (!hit) { toast(found ? t('tickerNothing', { q: tk }) : t('searchFailed')); return; }
+  const r = await companyOf(hit);
+  if (!still()) return;
+  if (!r.id) { toast(r.why); return; }
+  if (screen === 'stock') openCompany(r.id); else go(screen, { id: r.id });
 }
 function searchBox() {
   const input = el('input', { type: 'search', id: 'company-search', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'company-results', 'aria-autocomplete': 'list', autocomplete: 'off', placeholder: t('searchPlaceholder'), 'aria-label': t('searchPlaceholder') });
@@ -686,7 +710,7 @@ function niceStep(x) {
 }
 const reported = (c) => c.quarters.map((x, i) => ({ name: qName(x.end), sales: x.revenue, profit: flowOf(c, x), growth: i >= 4 ? x.revenue / c.quarters[i - 4].revenue - 1 : null, margin: flowOf(c, x) == null ? null : flowOf(c, x) / x.revenue, past: true }));
 // The share of the width each stretch of time gets in the 'near' view: reported, years 1 to 3, 4 to 10, 11 to 20, 21 to 30, long term.
-const NEAR = [[12, 0.45], [28, 0.22], [40, 0.1], [40, 0.06], [4, 0.07]], NEAR_SMALL = [[12, 0.54], [28, 0.18], [40, 0.09], [40, 0.05], [4, 0.08]];
+const NEAR = [[12, 0.45], [28, 0.21], [40, 0.1], [40, 0.0505], [4, 0.0695]], NEAR_SMALL = [[12, 0.54], [28, 0.18], [40, 0.09], [40, 0.05], [4, 0.08]];
 /** What the graphs share, so that one quarter sits at the same place in all of them. x: left edge of a column; w: its width; find: the column under a pixel, with its fraction. */
 function frameOf(box, P) {
   // On a narrow screen the controls keep a width a finger can use, and slide sideways.
@@ -733,8 +757,9 @@ function drawMoney(box, c, m, s) {
   const past = reported(c), P = past.length, F = frameOf(box, P), { W, big, padL, padR, N, x, w } = F;
   const fut = forecastQuarters(c, s, H).slice(0, N).map((d) => ({ ...d, shownSales: today ? d.sales * worth[d.q] : d.sales, shownProfit: today ? d.profit * worth[d.q] : d.profit }));
   const all = [...past.map((d) => ({ ...d, shownSales: d.sales, shownProfit: d.profit })), ...fut];
-  const Ht = big ? clamp(window.innerHeight - 640, 210, 420) : W < 500 ? 160 : 200;
-  const padT = big ? 28 : 20, padB = big ? 28 : 20;
+  // Each quarter is named over its column: on the first row when the column is wide enough, else upright under it.
+  const long = P + longStart(m), names = quarterNames(F, all, long), Ht = (big ? clamp(window.innerHeight - 640, 210, 420) : W < 500 ? 160 : 200) + names.tall;
+  const row = big ? 24 : 16, padT = (big ? 28 : 20) + names.tall, padB = big ? 28 : 20;
   const finite = all.filter((d) => Number.isFinite(d.shownSales)); // a flow not reported counts as zero for the scale
   // A steady scale while the analyst edits, so the bars visibly move; it changes only when bars would leave the
   // chart or shrink below half of it.
@@ -744,59 +769,76 @@ function drawMoney(box, c, m, s) {
   const yMax = m[scale], yMin = Math.min(0, ...finite.map((d) => Math.min(d.shownSales, d.shownProfit)));
   const plotH = Ht - padT - padB, y = (v) => padT + ((yMax - v) / (yMax - yMin)) * plotH;
   const sv = svg('svg', { class: big ? 'fc-chart big' : 'fc-chart', viewBox: `0 0 ${W} ${Ht}`, width: W, height: Ht, role: 'img', 'aria-label': t(today ? 'chartAriaToday' : 'chartAria', { name: s.name }) });
-  drawBands(sv, c, m, F, { top: padT - 14, height: plotH + 14, labelY: padT - 4 });
+  drawBands(sv, c, m, F, { top: row - 10, height: padT + plotH - row + 10, labelY: row });
   const tick = niceStep((yMax - yMin) / 4);
   for (let v = Math.ceil(yMin / tick) * tick; v <= yMax + 1e-6; v += tick) {
     sv.append(svg('line', { class: v === 0 ? 'base' : 'grid', x1: padL, x2: W - padR, y1: y(v) + 0.5, y2: y(v) + 0.5 }));
     svgText(sv, 'axis', padL - 5, y(v) + 3, v === 0 ? '0' : bigMoney(v).replace(' ', '\u202f'), 'end');
   }
+  names.draw(sv, padT - 8);
   // Bars: sales, with net profit drawn inside.
   const bar = (cls, i, v) => {
-    const wide = i === long ? x(P + N) - x(i) : w(i), bw = Math.max(1, wide * 0.74), top = Math.max(padT - 14, y(Math.max(v, 0))), bot = y(Math.min(v, 0));
+    const wide = i === long ? x(P + N) - x(i) : w(i), bw = Math.max(1, wide * 0.74), top = Math.max(padT - 4, y(Math.max(v, 0))), bot = y(Math.min(v, 0));
     return svg('rect', { class: cls, x: x(i) + (wide - bw) / 2, y: top, width: bw, height: Math.max(0.5, bot - top), rx: Math.min(2, bw / 3) });
   };
-  const long = P + longStart(m);
   all.forEach((one, i) => {
     if (i > long || !Number.isFinite(one.shownSales)) return;
     const d = i === long ? { ...one, ...Object.fromEntries(['shownSales', 'shownProfit', 'sales', 'profit'].map((k) => [k, mean(all.slice(i).map((z) => z[k]))])) } : one;
     const kind = d.past ? 'past' : d.after ? 'after' : 'fc';
     sv.append(bar(`b-sales ${kind}`, i, d.shownSales), bar(`b-profit ${kind}`, i, d.shownProfit));
-    const hit = svg('rect', { class: 'hit', x: x(i), y: padT - 14, width: i === long ? x(P + N) - x(i) : w(i), height: plotH + 14 });
+    const hit = svg('rect', { class: 'hit', x: x(i), y: row - 10, width: i === long ? x(P + N) - x(i) : w(i), height: padT + plotH - row + 10 });
     const where = d.past ? t('chartTipReported') : d.after ? t('chartTipAfter') : t('chartTipForecast');
     withTip(hit, i === long ? t('chartTipLong', { from: periodName(c, m, m.periods.at(-1)), sales: bigMoney(d.sales), profit: bigMoney(d.profit), margin: signedPct(d.margin), growth: pctSigned(d.growth) }) : t('chartTip', { q: d.name, where, sales: bigMoney(d.sales), profit: d.profit == null ? t('notGiven') : bigMoney(d.profit), margin: d.margin == null ? '–' : signedPct(d.margin), growth: d.growth == null ? '' : t('chartTipGrowth', { g: pctSigned(d.growth) }) })
       + (d.past ? '' : t('chartTipToday', { sales: bigMoney(d.sales * worth[d.q]), profit: bigMoney(d.profit * worth[d.q]) })));
     sv.append(hit);
   });
-  drawYears(sv, all, F, Ht - 5, long);
-  sv.append(svg('line', { class: 'now', x1: x(P), x2: x(P), y1: padT - 14, y2: padT + plotH }));
+  drawYears(sv, all, F, padT + plotH, Ht - 6, long);
+  sv.append(svg('line', { class: 'now', x1: x(P), x2: x(P), y1: row - 10, y2: padT + plotH }));
   box.replaceChildren(sv);
 }
+/** The quarter over each column, Q1 to Q4, on a row of its own that takes `tall` pixels; its year stands under the graph (decision 107). Upright where the column is thinner than the text. */
+function quarterNames({ x, w, big }, all, long = Infinity) {
+  const shown = (i) => i < long && w(i) >= 8.4, flat = (i) => w(i) >= (big ? 19 : 16);
+  const draw = (sv, foot) => all.forEach((d, i) => {
+    if (!shown(i)) return;
+    const mid = x(i) + w(i) / 2, text = d.name.slice(0, 2);
+    if (flat(i)) { svgText(sv, 'quarter', mid, foot, text, 'middle').style.fontSize = `${big ? 13 : 11}px`; return; }
+    const size = clamp(w(i) - 0.4, 8.5, big ? 13 : 11), at = mid + size * 0.35, n = svgText(sv, 'quarter', at, foot + 1, text);
+    n.setAttribute('transform', `rotate(-90 ${at} ${foot + 1})`); n.style.fontSize = `${size}px`;
+  });
+  const room = big ? 22 : 18; // upright takes a little more
+  return { tall: all.some((d, i) => shown(i) && !flat(i)) ? room + 7 : all.some((d, i) => shown(i)) ? room : 0, draw };
+}
 /** The reported part, one band per period, and what continues after the last one. */
-function drawBands(sv, c, m, { P, N, x }, { top, height, labelY }) {
+function drawBands(sv, c, m, { P, N, x }, { top, height, labelY, pick = false }) {
   const band = (cls, i, n, text) => {
     const wide = x(i + n) - x(i);
     sv.append(svg('rect', { class: `band ${cls}`, x: x(i), y: top, width: wide, height }));
-    if (labelY && text && wide >= text.length * 8 + 4) svgText(sv, 'band-label', x(i) + 3, labelY, text);
+    if (labelY && text && wide >= text.length * 7.2 + 4) svgText(sv, 'band-label', x(i) + 3, labelY, text);
   };
   band('past', 0, P, t('chartReportedShort'));
   m.periods.forEach((p, j) => {
     const n = Math.min(p.length, N - p.start);
-    if (n > 0) band(j === m.sel && m.periods.length > 1 && !labelY ? 'sel' : j % 2 ? 'odd' : 'even', P + p.start, n, p.length === 1 ? '' : periodShort(c, m, p));
+    if (n > 0) band(j === m.sel && m.periods.length > 1 && pick ? 'sel' : j % 2 ? 'odd' : 'even', P + p.start, n, p.length === 1 ? '' : periodShort(c, m, p));
   });
   const H = horizonOf(m.periods);
   if (H < N) band('after', P + H, N - H, t('chartContinues'));
 }
-/** The quarters along the bottom: each one named when there is room, else the years. */
-function drawYears(sv, all, { P, x, w, big, near }, y, long = Infinity) {
+/** The years under a graph, each centred under its quarters, with a mark where the next one starts. `top`: the foot of the graph; y: the line of the text. */
+function drawYears(sv, all, { x, big }, top, y, long = Infinity) {
+  const end = Math.min(all.length, long), full = big ? 34 : 25, half = big ? 18 : 13, groups = [];
+  for (let i = 0; i < end; i++) { const year = all[i].name.slice(3); if (groups.at(-1)?.year === year) groups.at(-1).to = i + 1; else groups.push({ year, from: i, to: i + 1 }); }
   let free = -1e9;
-  all.forEach((d, i) => {
-    if (i >= long) { if (i === long) { const mid = (x(i) + x(all.length)) / 2; if (mid - 22 > free) svgText(sv, 'axis', mid, y, t('axisLong'), 'middle'); } return; }
-    const [, q, year] = /^Q(\d) (\d{4})$/.exec(d.name) ?? [], tx = x(i) + w(i) / 2, named = w(i) >= (big ? 50 : 36), half = big ? 22 : 15;
-    if (!named && (q !== '1' || (!near && w(i) < 14 && i >= P && Number(year) % (big ? 2 : 5)))) return;
-    if (tx - half < free || tx + half > x(all.length) + 6) return;
-    free = tx + half + 4;
-    svgText(sv, 'axis', tx, y, named ? `Q${q} ${year.slice(2)}` : year, 'middle');
-  });
+  for (const g of groups) {
+    const wide = x(g.to) - x(g.from), mid = (x(g.from) + x(g.to)) / 2;
+    if (wide >= half && g.from) sv.append(svg('line', { class: 'year-mark', x1: x(g.from), x2: x(g.from), y1: top, y2: y + 2 }));
+    // Too thin for its name: the last two figures, and thinner still, one year in five.
+    const text = wide >= full ? g.year : wide >= half ? `’${g.year.slice(2)}` : Number(g.year) % 5 ? null : g.year, room = (text?.length === 4 ? full : half) / 2;
+    if (!text || mid - room < free || mid + room > x(end) + 4) continue;
+    free = mid + room;
+    svgText(sv, 'axis', mid, y, text, 'middle');
+  }
+  if (long < all.length) { const mid = (x(long) + x(all.length)) / 2; if (mid - 22 > free) svgText(sv, 'axis', mid, y, t('axisLong'), 'middle'); }
 }
 /** What the price asks of each variable, the two others as set: the move, and the quarters it covers. */
 const IMPLIED_SPAN = { growth: 40, margin: MAX_QUARTERS, ret: MAX_QUARTERS };
@@ -807,8 +849,7 @@ const IMPLIED_SPAN = { growth: 40, margin: MAX_QUARTERS, ret: MAX_QUARTERS };
 function drawStrips(box, c, m, s, { bar = $('#period-bar'), still = false, mine = 'stripMine', implies = true } = {}) {
   const past = reported(c), H = horizonOf(m.periods), e = eff(s), gov = curveOf(s), names = [...past, ...forecastQuarters(c, s, H)];
   m.scales ??= {};
-  const axis = frameOf(box, past.length), years = svg('svg', { class: `fc-chart${axis.big ? ' big' : ''}`, width: axis.W, height: 24, 'aria-hidden': 'true' });
-  drawYears(years, names.slice(0, axis.P + axis.N), axis, 16, axis.P + longStart(m));
+  const axis = frameOf(box, past.length), shown = names.slice(0, axis.P + axis.N), named = quarterNames(axis, shown, axis.P + longStart(m)), row = axis.big ? 16 : 13, head = row + 6 + named.tall, foot = axis.big ? 24 : 18;
   box.replaceChildren(...KEYS.map((k) => {
     const wrap = el('div', { class: 'strip-graph' }), F = frameOf(box, past.length), { W, big, padL, padR, P, N, x, w } = F;
     const at = (q) => e[k][Math.min(q, H - 1)];
@@ -817,14 +858,16 @@ function drawStrips(box, c, m, s, { bar = $('#period-bar'), still = false, mine 
     const quarters = Array.from({ length: N }, (_, q) => q);
     const vals = [0, ...quarters.map(at), ...(implied ? quarters.map(implied) : []), ...(k === 'ret' ? gov.slice(0, N) : past.map((d) => d[k]).filter((v) => v != null))].filter(Number.isFinite);
     if (!m.scales[k] || !chartHeld) { const lo = Math.min(...vals), hi = Math.max(...vals, lo + 0.06); m.scales[k] = [lo - (lo < 0 ? 0.08 : 0) * (hi - lo), hi + 0.28 * (hi - lo)]; }
-    const [lo, hi] = m.scales[k], Ht = big ? 118 : 92, padT = 6, padB = 6, plotH = Ht - padT - padB;
+    const [lo, hi] = m.scales[k], Ht = (big ? 112 : 86) + head, padT = head, padB = 6, plotH = Ht - padT - padB; // the graph itself; the years come under it
     const y = (v) => padT + ((hi - clamp(v, lo, hi)) / (hi - lo)) * plotH;
-    const sv = svg('svg', { class: `fc-chart strip-svg${big ? ' big' : ''}`, 'data-k': k, viewBox: `0 0 ${W} ${Ht}`, width: W, height: Ht, role: 'img', 'aria-label': t('stripAria', { label: t(`inputs.${k}.label`), name: s.name }) });
-    drawBands(sv, c, m, F, { top: 0, height: Ht });
+    const sv = svg('svg', { class: `fc-chart strip-svg${big ? ' big' : ''}`, 'data-k': k, 'data-plot': plotH, viewBox: `0 0 ${W} ${Ht + foot}`, width: W, height: Ht + foot, role: 'img', 'aria-label': t('stripAria', { label: t(`inputs.${k}.label`), name: s.name }) });
+    drawBands(sv, c, m, F, { top: 0, height: Ht, labelY: row, pick: true });
+    named.draw(sv, head - 7);
+    drawYears(sv, shown, F, Ht, Ht + foot - 6, P + longStart(m));
     const tick = niceStep((hi - lo) / 3);
     for (let v = Math.ceil(lo / tick) * tick; v <= hi; v += tick) {
       sv.append(svg('line', { class: Math.abs(v) < 1e-9 ? 'base' : 'grid', x1: padL, x2: W - padR, y1: y(v), y2: y(v) }));
-      if (y(v) > 9) svgText(sv, 'axis', padL - 5, y(v) + 4, signedPct(Math.abs(v) < 1e-9 ? 0 : v), 'end');
+      if (y(v) > padT + 3) svgText(sv, 'axis', padL - 5, y(v) + 4, signedPct(Math.abs(v) < 1e-9 ? 0 : v), 'end');
     }
     // One step per quarter.
     const line = (f, a, b) => { let d = ''; for (let q = a; q < b; q++) { const v = f(q); if (v == null || !Number.isFinite(v)) continue; d += `${d ? 'L' : 'M'}${x(P + q)} ${y(v)}L${x(P + q + 1)} ${y(v)}`; } return d; };
@@ -847,6 +890,19 @@ function drawStrips(box, c, m, s, { bar = $('#period-bar'), still = false, mine 
       showTip(ev, t('stripTip', { q: q >= long ? periodName(c, m, m.periods.at(-1)) : names[P + q].name, label: t(`inputs.${k}.label`), v: signedPct(at(q)) }) + (implied && q < span ? t('stripTipImplied', { v: signedPct(implied(q)) }) : '') + (k === 'ret' ? t('stripTipGov', { v: pct(gov[q]) }) : ''));
     });
     sv.append(hover);
+    // The reported quarters say their name and figure too, with their point made larger. A required return has no past.
+    if (k !== 'ret' && P) {
+      const seen = svg('circle', { class: 'pt-seen', r: 5, visibility: 'hidden' }), before = svg('rect', { class: 'look', 'data-past': k, x: x(0), y: 0, width: x(P) - x(0), height: Ht });
+      const tell = (ev) => {
+        const i = clamp(Math.floor(F.find(ev.clientX - sv.getBoundingClientRect().left)), 0, P - 1), v = past[i][k], has = Number.isFinite(v);
+        showTip(ev, t(k === 'growth' && has ? 'stripTipPastGrowth' : 'stripTipPast', { q: past[i].name, label: t(`inputs.${k}.label`), v: has ? signedPct(v) : t('notGiven') }));
+        seen.setAttribute('visibility', has ? 'visible' : 'hidden');
+        if (has) { seen.setAttribute('cx', x(i) + w(i) / 2); seen.setAttribute('cy', y(v)); }
+      };
+      before.addEventListener('pointermove', tell); before.addEventListener('pointerdown', tell);
+      before.addEventListener('pointerleave', () => { hideTip(); seen.setAttribute('visibility', 'hidden'); });
+      sv.append(seen, before);
+    }
     m.periods.forEach((p, j) => {
       if (p.start >= N) return;
       const n = Math.min(p.length, N - p.start), from = x(P + p.start), wide = x(P + p.start + n) - from, mid = from + wide / 2;
@@ -854,18 +910,18 @@ function drawStrips(box, c, m, s, { bar = $('#period-bar'), still = false, mine 
         // Between single quarters there is no room for an edge to hold: the mouse draws across them instead.
         const ex = x(P + p.start + p.length), room = p.length + m.periods[j + 1].length > 2;
         sv.append(svg('line', { class: 'edge-line', x1: ex, x2: ex, y1: 0, y2: Ht }));
-        if (room && !still) sv.append(svg('rect', { class: 'edge-grip', x: ex - 3, y: Ht / 2 - 11, width: 6, height: 22, rx: 3 }), svg('rect', { class: 'edge', 'data-edge': j, x: ex - 7, y: 0, width: 14, height: Ht }));
+        if (room && !still) sv.append(svg('rect', { class: 'edge-grip', x: ex - 3, y: padT + plotH / 2 - 11, width: 6, height: 22, rx: 3 }), svg('rect', { class: 'edge', 'data-edge': j, x: ex - 7, y: 0, width: 14, height: Ht }));
       }
       const v = mean(quarters.slice(p.start, p.start + n).map(at)), cy = y(at(p.start + Math.floor(n / 2)));
       if (wide >= 16 && !still) sv.append(svg('circle', { class: 'knob', cx: mid, cy, r: 7 }));
       if (!still) sv.append(svg('circle', { class: 'knob-hit', 'data-period': j, cx: mid, cy, r: clamp(wide / 2 - 8, 4, 20) }));
-      if (wide > 60 || (big && wide > signedPct(v).length * 7.4 + 1)) svgText(sv, wide > 60 ? 'knob-label' : 'knob-label close', wide > 110 && !still ? mid + 13 : mid, cy < 24 ? cy + 22 : cy - 11, signedPct(v), wide > 110 && !still ? 'start' : 'middle');
+      if (wide > 60 || (big && wide > signedPct(v).length * 7.4 + 1)) svgText(sv, wide > 60 ? 'knob-label' : 'knob-label close', wide > 110 && !still ? mid + 13 : mid, cy < padT + 18 ? cy + 22 : cy - 11, signedPct(v), wide > 110 && !still ? 'start' : 'middle');
     });
     wrap.append(el('div', { class: 'strip-head' }, el('strong', {}, t(`inputs.${k}.label`)),
       el('span', {}, el('i', { class: 'key mine' }), t(mine, { v: signedPct(first10(e[k])) })),
       implies && c.marketPrice > 0 ? el('span', {}, el('i', { class: 'key implied' }), implied ? t('stripImplied', { v: signedPct(first10(e[k]) + r.delta) }) : t('stripNoImplied')) : null), sv);
     return wrap;
-  }), years);
+  }));
   drawPeriodBar(c, m, bar, box, still);
 }
 // While the mouse moves, the page is drawn at most once per frame.
@@ -889,7 +945,7 @@ function playable(box) {
     const i = edge != null ? Number(edge) : ev.target.dataset.period != null ? Number(ev.target.dataset.period) : m.periods.findIndex((p) => q >= p.start && q < p.start + p.length);
     const [lo, hi] = m.scales[k];
     if (edge == null && m.sel !== i) { m.sel = i; renderPeriods(); }
-    drag = { m, s, k, i, sv0: sv.getBoundingClientRect().left, q: m.periods[i].start, edge: edge != null, x0: ev.clientX, y0: ev.clientY, F, perPx: (hi - lo) / (sv.getBoundingClientRect().height - 12), from: edge != null ? m.periods[i].length : s.path[k][m.periods[i].start], both: edge != null ? m.periods[i].length + m.periods[i + 1].length : 0 };
+    drag = { m, s, k, i, sv0: sv.getBoundingClientRect().left, q: m.periods[i].start, edge: edge != null, x0: ev.clientX, y0: ev.clientY, F, perPx: (hi - lo) / Number(sv.dataset.plot), from: edge != null ? m.periods[i].length : s.path[k][m.periods[i].start], both: edge != null ? m.periods[i].length + m.periods[i + 1].length : 0 };
     chartHeld = true;
     try { box.setPointerCapture(ev.pointerId); } catch { /* the pointer is already gone */ }
     box.classList.add(drag.edge ? 'drag-x' : 'drag-y');
@@ -966,12 +1022,15 @@ function drawSplit(box, c, m, s) {
   const worth = (a, b) => sum(r.quarters.slice(a, b).map((x) => x.pv)) / r.shares;
   const parts = blocks.map((p, j) => ({ label: periodName(c, short, p), v: worth(p.start, p.start + p.length), mix: 40 + (60 * j) / Math.max(1, blocks.length - 1) }));
   parts.push({ label: single ? t('splitAfter', { a: String(H / 4) }) : periodName(c, m, last), v: worth(H0, H) + r.terminal.pv / r.shares, after: true });
-  const whole = r.perShare, ok = parts.every((p) => p.v >= 0) && whole > 0;
-  const look = (p) => (p.after ? '' : `background:color-mix(in srgb, var(--indigo) ${Math.round(p.mix)}%, #fff)`);
+  if (r.cash) parts.push({ label: t('cashAtHand'), v: r.cash / r.shares, cash: true });
+  for (const x of m.other) if (x.n) parts.push({ label: otherName(x), v: x.n / r.shares, other: true });
+  // An amount taken off has no place in the bar: the bar then shows what is added, without parts in percent.
+  const whole = r.perShare, ok = parts.every((p) => p.v >= 0) && whole > 0, bars = parts.filter((p) => !p.other || p.v > 0), drawn = whole > 0 && bars.every((p) => p.v >= 0), all = sum(bars.map((p) => p.v));
+  const look = (p) => (p.after ? '' : p.cash ? 'background:#A8792B' : p.other ? `background:${p.v < 0 ? '#9C3B2E' : '#3F7F73'}` : `background:color-mix(in srgb, var(--indigo) ${Math.round(p.mix)}%, #fff)`);
   box.replaceChildren(
-    el('div', { class: 'split-head' }, el('strong', {}, t('splitTitle', { name: s.name, v: money(Math.max(0, whole)) })), ' ', el('span', { class: 'small muted' }, whole < 0 ? `${t('splitNote')} ${t('splitFloor', { v: money(whole) })}` : t('splitNote'))),
-    ok ? el('div', { class: 'split-bar', 'aria-hidden': 'true' }, parts.map((p) => withTip(el('span', { class: p.after ? 'after' : null, style: `flex:${p.v / whole} 0 0;${look(p)}` }), `${p.label}: ${money(p.v)}, ${pct(p.v / whole, 0)}`))) : '',
-    el('div', { class: 'split-list small num' }, parts.map((p) => el('span', {}, el('i', { class: p.after ? 'after' : null, style: look(p) }), `${p.label}: `, el('strong', {}, money(p.v)), ok ? ` (${pct(p.v / whole, 0)})` : ''))));
+    el('div', { class: 'split-head' }, el('strong', {}, t('splitTitle', { name: s.name, v: money(Math.max(0, whole)) })), ' ', el('span', { class: 'small muted' }, `${t(r.other ? 'splitNoteOther' : r.cash ? 'splitNoteCash' : 'splitNote')}${whole < 0 ? ` ${t('splitFloor', { v: money(whole) })}` : ''}`)),
+    drawn ? el('div', { class: 'split-bar', 'aria-hidden': 'true' }, bars.map((p) => withTip(el('span', { class: p.after ? 'after' : null, style: `flex:${p.v / all} 0 0;${look(p)}` }), `${p.label}: ${money(p.v)}${ok ? `, ${pct(p.v / whole, 0)}` : ''}`))) : '',
+    el('div', { class: 'split-list small num' }, parts.map((p) => el('span', {}, el('i', { class: p.after ? 'after' : null, style: look(p) }), `${p.label}: `, el('strong', {}, p.other ? signedMoney(p.v) : money(p.v)), ok ? ` (${pct(p.v / whole, 0)})` : ''))));
 }
 /** The score: the value of a share, where it stands against the price, and what the last move did to it. */
 function drawScore(c, m, res) {
@@ -1024,16 +1083,16 @@ function keepDraft(c, m) {
 /** The model of a stock when the page opens: the draft left there, or a fresh start. */
 function openModel(c) {
   const d = store.get('drafts', {})[c.id];
-  if (d) try { const [lengths, scenarios, shares] = JSON.parse(d.plan); return Object.assign(newModel(c, { lengths, scenarios, shares }), { from: d.from }); } catch { /* a draft of an older version */ }
+  if (d) try { const [lengths, scenarios, shares, cash, other] = JSON.parse(d.plan); return Object.assign(newModel(c, { lengths, scenarios, shares, cash, other }), { from: d.from }); } catch { /* a draft of an older version */ }
   return newModel(c);
 }
-function redrawAll() { renderScenarios(); renderPeriods(); renderDiscount(); renderImpliedControls(); update(); }
+function redrawAll() { renderShares(company(), model()); renderCash(company(), model()); renderOther(model()); renderScenarios(); renderPeriods(); renderDiscount(); renderImpliedControls(); update(); }
 function undo(c, m) {
   clearTimeout(moveTimer);
   const key = planKey(m) !== m.past.key ? m.past.key : m.past.stack.pop();
   if (!key) return;
-  const before = weightedOf(c, m), [lengths, scenarios, shares] = JSON.parse(key);
-  m.periods = periodsFromLengths(lengths); m.lengths = lengths; m.scenarios = scenarios; m.shares = shares;
+  const before = weightedOf(c, m), [lengths, scenarios, shares, cash, other] = JSON.parse(key);
+  m.periods = periodsFromLengths(lengths); m.lengths = lengths; m.scenarios = scenarios; m.shares = shares; m.cash = cash ?? { basis: 'none', n: 0 }; m.other = other ?? [];
   m.active = Math.min(m.active, scenarios.length - 1); m.implied.from = Math.min(m.implied.from, scenarios.length - 1);
   const after = weightedOf(c, m);
   m.past.key = key; m.past.value = after.ok ? after.perShare : null;
@@ -1068,6 +1127,61 @@ function renderShares(c, m) {
       el('option', { value: 'own', selected: basis === 'own' }, t('sharePick.own'))),
     ...basis === 'own' ? [' ', own, el('span', { class: 'small muted' }, ` ${t('ownSharesUnit')}`)] : []);
 }
+// Cash at hand (decision 108): what the filings say, nothing, or the analyst's own amount. The amount is kept with the analysis.
+function cashOf(c) {
+  const L = c.latest, code = String(codeOf(c) ?? ''), since = c.quarters.filter((q) => q.end > L.fiscalYearEnd).map((q) => (q.cfo != null && q.capex != null ? q.cfo - q.capex : q.fcf ?? 0)); // pay given in shares uses no cash
+  return spareCash({ cash: L.cash, debt: L.debt, used: sum(since), tax: L.effectiveTaxRate, rate: mean(state.rf.slice(0, 40)), finance: /^6[0-4]/.test(code) || c.quarters.some((q) => q.kept != null) });
+}
+/** What the filings say of the cash, in words. */
+function cashWords(c) {
+  const L = c.latest, x = cashOf(c), vars = { cash: bigMoney(L.cash ?? 0), debt: bigMoney(L.debt ?? 0), date: shortDate(L.fiscalYearEnd), net: bigMoney(x.net ?? 0), used: bigMoney(-x.used), interest: bigMoney(x.interest), n: bigMoney(x.n) };
+  if (x.why === 'debt') return t(x.net > 0 ? 'cashNoneUsed' : 'cashNoneDebt', vars);
+  if (x.why) return t(x.why === 'finance' ? 'cashNoneFinance' : 'cashNoneUnknown');
+  return [t(L.debt > 0 ? 'cashFrom' : 'cashFromNoDebt', vars), x.used < 0 ? t('cashUsed', vars) : '', t('cashInterest', vars)].filter(Boolean).join(' ');
+}
+function renderCash(c, m) {
+  const box = $('#cash-basis');
+  if (!box) return;
+  const basis = m.cash.basis, x = cashOf(c), shares = () => sharesOf(c, m), set = (cash) => { m.cash = cash; };
+  const own = el('input', { type: 'number', id: 'own-cash', class: 'cell num', min: 0, step: 1, inputmode: 'decimal', value: +(m.cash.n / 1e6).toFixed(1), 'aria-label': t('ownCash'),
+    oninput: (e) => { const n = parseFloat(e.target.value) * 1e6; if (n >= 0 && n <= 1e13) { set({ basis: 'own', n }); update(); } } });
+  box.replaceChildren(
+    el('label', { for: 'cash-pick' }, t('cashBasis')), ' ',
+    el('select', { id: 'cash-pick', onchange: (e) => { const to = e.target.value; set({ basis: to, n: to === 'filings' ? x.n : to === 'none' ? 0 : m.cash.n || x.n }); renderCash(c, m); update(); } },
+      el('option', { value: 'filings', selected: basis === 'filings', disabled: !x.n && basis !== 'filings' }, x.n ? t('cashPick.filings', { v: money(x.n / shares()) }) : t('cashPick.nothing')),
+      el('option', { value: 'none', selected: basis === 'none' }, t('cashPick.none')),
+      el('option', { value: 'own', selected: basis === 'own' }, t('cashPick.own'))),
+    ...basis === 'own' ? [' ', own, el('span', { class: 'small muted' }, ` ${t('ownCashUnit')}`)] : [],
+    el('div', { class: 'small muted', id: 'cash-words' }, cashWords(c)));
+}
+// Other amounts (decision 109): what belongs to the shareholders, or is owed, and is in no future cash flow. Each one has a name, and adds or takes off.
+const MOST_OTHER = 8;
+const otherName = (x) => x.name.trim() || t('otherUnnamed');
+function renderOther(m, focus = null) {
+  const box = $('#other-basis');
+  if (!box) return;
+  const known = t('otherKnown');
+  box.replaceChildren(
+    el('div', {}, el('strong', {}, t('otherTitle')), ' ', el('span', { class: 'muted' }, t('otherNote'))),
+    el('datalist', { id: 'other-known' }, known.map((k) => el('option', { value: k.name }))),
+    ...m.other.map((x, i) => {
+      // The sign is chosen on its own, so nobody has to type a minus.
+      const sign = el('select', { 'aria-label': t('otherSign'), 'data-other': 'sign', onchange: () => { x.off = sign.value === 'off'; x.n = Math.abs(x.n) * (x.off ? -1 : 1); update(); } },
+        el('option', { value: 'add', selected: !x.off }, t('otherAdds')), el('option', { value: 'off', selected: !!x.off }, t('otherTakes')));
+      return el('div', { class: 'other-row' },
+        el('input', { type: 'text', class: 'cell other-name', list: 'other-known', maxlength: 60, value: x.name, placeholder: t('otherNamePlaceholder'), 'aria-label': t('otherNameLabel'), 'data-other': 'name',
+          oninput: (e) => { x.name = e.target.value; const k = known.find((z) => z.name === x.name); if (k) { x.off = k.off; sign.value = k.off ? 'off' : 'add'; x.n = Math.abs(x.n) * (k.off ? -1 : 1); } update(); } }),
+        sign,
+        el('input', { type: 'number', class: 'cell num', min: 0, step: 1, inputmode: 'decimal', value: x.n ? +(Math.abs(x.n) / 1e6).toFixed(1) : '', 'aria-label': t('otherAmount'), 'data-other': 'n',
+          oninput: (e) => { const n = Math.abs(parseFloat(e.target.value) || 0) * 1e6; if (n <= 1e13) { x.n = n ? n * (x.off ? -1 : 1) : 0; update(); } } }),
+        el('span', { class: 'muted' }, t('ownCashUnit')),
+        el('button', { class: 'btn small ghost', 'aria-label': `${t('otherRemove')}: ${otherName(x)}`, title: t('otherRemove'), onclick: () => { m.other.splice(i, 1); renderOther(m, 'add'); update(); } }, '×'));
+    }),
+    m.other.length < MOST_OTHER ? el('button', { class: 'btn small ghost', id: 'other-add', onclick: () => { m.other.push({ name: '', n: 0, off: false }); renderOther(m, 'name'); update(); } }, t('otherAdd')) : '');
+  if (focus === 'name') [...box.querySelectorAll('.other-name')].at(-1)?.focus(); else if (focus === 'add') $('#other-add')?.focus();
+}
+/** The other amounts that count, as an analysis keeps them. */
+const otherKept = (m) => m.other.filter((x) => x.n).map((x) => ({ name: x.name.trim(), n: x.n, off: x.n < 0 }));
 // While a slider is held the scale stays put (bars may run off the top); it adjusts when the slider is let go.
 let chartHeld = false;
 document.addEventListener('pointerdown', (e) => { if (e.target.matches?.('#screen-value input[type=range]')) chartHeld = true; });
@@ -1464,7 +1578,7 @@ function renderImplied(c, m) {
   const im = m.implied;
   const src = m.scenarios[Math.min(im.from, m.scenarios.length - 1)];
   const trend = recentTrend(c.quarters.map((x) => ({ revenue: x.revenue, netIncome: flowOf(c, x) ?? x.netIncome })));
-  if (!c.marketPrice) { $('#implied-out').replaceChildren(el('p', { class: 'muted' }, t('needPrice'))); return; }
+  if (!c.marketPrice) { $('#implied-out').replaceChildren(priceCall() ?? '', el('p', { class: 'muted' }, t('needPrice'))); return; }
   const res = solveImplied(baseOf(c, m), eff(src), trend, im.key, c.marketPrice, im.anchor);
   const box = $('#implied-out');
   if (!res.ok) {
@@ -1509,10 +1623,10 @@ function marketCol(c, shares) {
     // No price is typed here: prices come with the person's own free data key (decision 041).
     c.marketPrice
       ? el('div', { class: 'res-big num', id: 'market-price' }, money(c.marketPrice))
-      : priced()
+      : !whyNoPrice()
         ? el('div', { class: 'res-sub', id: 'market-price' }, t('priceNone'))
-        : [el('div', { class: 'res-sub', id: 'market-price' }, t('priceNeedsKey')),
-          el('button', { class: 'btn small on-dark', id: 'price-key-link', onclick: toPrices }, t('priceKeyLink'))],
+        : [el('div', { class: 'res-sub', id: 'market-price' }, whyNoPrice() === 'none' ? t('priceNeedsKey') : whyNoPrice() === 'problem' ? keyStatus() : t('priceCall.paused')),
+          el('button', { class: 'btn small on-dark', id: 'price-key-link', onclick: toPrices }, t(`priceCallDo.${whyNoPrice()}`))],
     changeTag(c) ? el('div', { class: 'res-sub', id: 'market-change' }, changeTag(c), ` ${t('today')}`) : null,
     c.marketPrice ? el('div', { class: 'res-sub num', id: 'market-cap' }, t('capLine', { v: bigMoney(c.marketPrice * shares) })) : null);
 }
@@ -1627,13 +1741,15 @@ function renderTornado(c, m, base) {
 }
 
 // ---------- Before publishing: against the market, and the checks (decision 061, review.js) ----------
-const REASONS = ['growth', 'margin', 'ret', 'weights', 'mind'];
+const REASONS = ['growth', 'margin', 'ret', 'weights', 'mind'], ALL_REASONS = [...REASONS, 'cash', 'other'];
+/** The cash is argued only by who does not take what the filings say. */
+const cashChanged = (c, m) => m.cash.basis === 'own' || (m.cash.basis === 'none' && cashOf(c).n > 0);
 /** What the market price says: the averages of the start that gives the price. Null without a price, or when no start meets it. */
 function marketView(c) {
   const { scenarios, start } = startOf(c);
   if (!start.by) return null;
   const sum = summaryOf(scenarios, curveOf), full = scenarios.map((s) => ({ ...s, path: { ...s.path, ret: s.path.ret.map((x, q) => x + state.rf[q]) } }));
-  const [less, more] = !start.loss ? [-0.02, 0.02].map((d) => returnStep(baseOf(c), full, start.price, d)) : [null, null];
+  const [less, more] = !start.loss ? [-0.02, 0.02].map((d) => returnStep(startBase(c), full, start.price, d)) : [null, null];
   return { ...sum, price: start.price, loss: start.loss, cash: start.cash, moved: start.by === 'growth' && !start.loss ? start.raised : 0, trade: less != null && more != null ? { less: sum.spread + less, more: sum.spread + more } : null };
 }
 /** The return each real price pays, for the stocks followed here whose price is met by a return (decision 083). */
@@ -1691,6 +1807,8 @@ function renderCalc(c, m, res) {
     rows.push(el('tr', {}, el('td', {}, t('calcAfter', { period: periodLabel(c, m.periods.at(-1)) }),
       el('div', { class: 'small muted' }, t('calcAfterNote', { profit: mill(T.nextYearProfit), r: pct(T.ret, 1), g: pct(T.growth, 1) }))),
       el('td', {}), el('td', { class: 'num' }, mill(T.value)), el('td', { class: 'num' }, mill(T.pv))));
+    if (R.cash) rows.push(el('tr', { id: 'calc-cash' }, el('td', {}, t('cashAtHand')), el('td', {}), el('td', {}), el('td', { class: 'num' }, mill(R.cash))));
+    for (const x of m.other) if (x.n) rows.push(el('tr', { class: 'calc-other' }, el('td', {}, otherName(x)), el('td', {}), el('td', {}), el('td', { class: 'num' }, mill(x.n))));
     rows.push(el('tr', { class: 'total' }, el('td', {}, t('calcTotal')), el('td', {}), el('td', {}), el('td', { class: 'num' }, mill(R.equity))));
     rows.push(el('tr', { class: 'total' }, el('td', {}, t('calcPerShare', { shares: mill(R.shares) })), el('td', {}), el('td', {}), el('td', { class: 'num' }, money(R.perShare))));
     if (it.floored) rows.push(el('tr', { class: 'total', id: 'calc-floor' }, el('td', {}, t('calcFloor'), el('div', { class: 'small muted' }, t('calcFloorNote'))), el('td', {}), el('td', {}), el('td', { class: 'num' }, money(0))));
@@ -1741,7 +1859,7 @@ function renderLesson() {
   const i = state.lesson.step;
   const st = steps[i];
   const avg = eff(startingScenarios(c)[1]);
-  const base = baseOf(c);
+  const base = startBase(c);
   const v0 = valueScenario(base, avg);
   const out = el('p', { class: 'small' });
   const big = el('div', { class: 'lesson-val num' });
@@ -1788,14 +1906,18 @@ function renderPublish() {
   const shown = el('div', { id: 'publish-value' }, valueLines(asPublished(false)));
   const redraw = () => shown.replaceChildren(...valueLines(asPublished(follows())));
   const choice = (id, name, checked, title, note, onchange) => el('label', { class: 'choice' }, el('input', { type: 'radio', name, id, checked, onchange }), el('span', {}, el('strong', {}, title), el('span', { class: 'small muted' }, ` ${note}`)));
-  const fields = {};
-  const field = (id, label, ph) => { fields[id] = el('textarea', { id: `why-${id}`, rows: 2, placeholder: ph }); return el('div', { class: 'field' }, el('label', { for: `why-${id}` }, label), fields[id]); };
+  // The reasons being written are kept in this browser too, so leaving the page loses none.
+  const asked = [...REASONS, ...(cashChanged(c, m) ? ['cash'] : []), ...(otherKept(m).length ? ['other'] : [])], fields = {}, begun = store.get('reasons', {})[c.id] ?? {};
+  const keepReasons = () => store.set('reasons', { ...store.get('reasons', {}), [c.id]: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, f.value])) });
+  const field = (id, label, ph) => { fields[id] = el('textarea', { id: `why-${id}`, rows: 2, placeholder: ph, maxlength: id === 'summary' ? '500' : '1500', oninput: keepReasons }); fields[id].value = begun[id] ?? ''; return el('div', { class: 'field' }, el('label', { for: `why-${id}` }, label), fields[id]); };
   const form = el('div', { class: 'card' },
     el('h1', {}, t('publishTitle')),
     el('p', { class: 'muted' }, t('publishIntro')),
     shown,
     KEYS.map((k) => field(k, t('whyLabel', { label: t(`inputs.${k}.label`).toLowerCase() }), t('whyPlaceholder'))),
     field('weights', t('whyWeights'), t('whyPlaceholder')),
+    asked.includes('cash') ? field('cash', t(m.cash.n ? 'whyCash' : 'whyNoCash'), t('whyPlaceholder')) : null,
+    asked.includes('other') ? field('other', t('whyOther', { list: otherKept(m).map(otherName).join(', ') }), t('whyOtherPlaceholder')) : null,
     field('mind', t('whyMind'), t('whyMindPlaceholder')),
     field('summary', t('summaryLabel'), t('summaryPlaceholder')),
     el('div', { class: 'field', role: 'radiogroup', 'aria-label': t('curveChoice'), id: 'curve-choice' },
@@ -1805,29 +1927,37 @@ function renderPublish() {
         choice('curve-follows', 'curve', false, t('curveFollowsTitle'), t('curveFollowsNote'), redraw),
         over.length < m.scenarios.length ? el('p', { class: 'small muted' }, t('curveSomeAbs')) : null,
       ] : el('p', { class: 'small muted' }, t('curveAbs'))),
-    el('div', { class: 'field', role: 'radiogroup', 'aria-label': t('shareChoice') },
-      el('label', { class: 'choice' }, el('input', { type: 'radio', name: 'share', id: 'share-yes', checked: true }), el('span', {}, el('strong', {}, t('shareYes')), el('span', { class: 'small muted' }, ` ${t('shareYesNote')}`))),
+    el('div', { class: 'field', role: 'radiogroup', 'aria-label': t('shareChoice'), onchange: () => { $('#publish-btn').textContent = t($('#share-no').checked ? 'keepButton' : 'publishButton'); } },
+      el('div', { class: 'choice-head' }, t('shareChoice')),
+      el('label', { class: 'choice' }, el('input', { type: 'radio', name: 'share', id: 'share-yes', checked: true }), el('span', {}, el('strong', {}, t('shareYes')), el('span', { class: 'small muted' }, ` ${t('shareYesNote')}${signedIn() ? '' : ` ${t('shareNeedsX')}`}${c.id.startsWith('cik-') ? ` ${t('shareFound')}` : ''}`))),
       el('label', { class: 'choice' }, el('input', { type: 'radio', name: 'share', id: 'share-no' }), el('span', {}, el('strong', {}, t('shareNo')), el('span', { class: 'small muted' }, ` ${t('shareNoNote')}`)))),
     el('button', {
       class: 'btn block', id: 'publish-btn', disabled: !res.ok,
-      onclick: () => {
-        const why = Object.fromEntries(REASONS.map((k) => [k, fields[k].value.trim()]));
+      onclick: async (e) => {
+        const btn = e.currentTarget, wanted = !$('#share-no').checked;
+        // Others need at least the idea in a few words; for oneself, nothing is asked.
+        if (wanted && !fields.summary.value.trim()) { toast(t('summaryFirst')); fields.summary.focus(); return; }
+        const why = Object.fromEntries(asked.map((k) => [k, fields[k].value.trim()]));
         const before = state.published.find((v) => v.company === c.id), was = before && (before.value ?? valuationOf(before).perShare);
-        state.published.unshift({
+        const kept = {
           // A new version of the same analysis: the earlier ones stay, each with the figures and the price of its day (decision 061).
           ...(before ? { root: rootOf(before) } : {}), ...(was > 0 ? { was } : {}),
           value: res.perShare, price: c.marketPrice ?? null, priceLive: !!c.livePrice, market: marketView(c),
           base: { recent: c.quarters.slice(-4).map((x) => x.revenue), end: c.quarters.at(-1).end },
           id: `mine-${Date.now()}`, analyst: 'me', company: c.id, date: new Date().toISOString().slice(0, 10),
-          lengths: [...m.lengths], shares: { ...m.shares }, scenarios: asPublished(follows()),
-          why, summary: fields.summary.value.trim(), shared: !$('#share-no').checked, from: m.from,
-        });
-        store.set('published2', state.published);
+          lengths: [...m.lengths], shares: { ...m.shares }, cash: { ...m.cash }, other: otherKept(m), scenarios: asPublished(follows()),
+          why, summary: fields.summary.value.trim(), shared: false, from: m.from,
+        };
+        let done = null;
+        if (wanted && signedIn()) { btn.disabled = true; done = await sendWork(kept); btn.disabled = false; if (!done) return; } // why it failed has been said; the form stays
+        else { state.published.unshift(kept); keepPublished(); }
         addStock(c.id);
-        toast(t(state.published[0].shared ? 'publishDone' : 'savedPrivate'));
+        toast(t(done ? 'publishDone' : 'savedPrivate'));
         dropDraft(c.id);
-        go('analysis', { id: state.published[0].id });
-        if (state.published[0].shared) openPost(state.published[0], true);
+        store.set('reasons', { ...store.get('reasons', {}), [c.id]: undefined });
+        go('analysis', { id: (done ?? kept).id });
+        if (done) openPost(done, true);
+        else if (wanted) { store.set('publishAfter', kept.id); askSignIn('signInToPublish'); }
       },
     }, t('publishButton')));
   const mine = el('div', {}, el('div', { class: 'card', id: 'disagree' }), el('div', { class: 'card', id: 'checks' }), el('div', { class: 'card' }, el('h2', {}, t('myValuations')),
@@ -1835,19 +1965,19 @@ function renderPublish() {
   $('#screen-publish').replaceChildren(el('div', { class: 'two-col' }, form, mine));
   // Beside the form: where this differs from what the market price says, and the checks, again at each change.
   const look = () => {
-    const list = checksOf(c, m, REASONS.filter((k) => !fields[k].value.trim()));
+    const list = checksOf(c, m, asked.filter((k) => !fields[k].value.trim()));
     $('#disagree').replaceChildren(...disagreeView(marketView(c), summaryOf(m.scenarios, curveOf)));
     $('#checks').replaceChildren(el('h2', {}, t('checksTitle')), ...(list.length ? list.map((x) => el('div', { class: `check${x.stop ? ' stop' : ''}`, 'data-check': x.id }, el('span', { 'aria-hidden': 'true' }, x.stop ? '✕' : '!'), el('div', {}, checkWords(x)))) : [el('p', {}, t('checksFine'))]), el('p', { class: 'small muted' }, t('checksNote')));
     $('#publish-btn').disabled = !res.ok || list.some((x) => x.stop);
   };
-  for (const k of REASONS) fields[k].addEventListener('input', look);
+  for (const k of asked) fields[k].addEventListener('input', look);
   look();
 }
 
 // ---------- Feed and analysts ----------
 /** Everyone with a page: the analysts, and the readers who write in the chats. */
 const people = () => [...state.social.analysts, ...(state.social.readers ?? [])];
-const analyst = (id) => (id === 'me' ? { id: 'me', name: state.x ? `@${state.x.handle}` : t('you'), initials: 'ME', colour: '#A8792B' } : people().find((x) => x.id === id));
+const analyst = (id) => (id === 'me' ? { id: 'me', name: state.x ? `@${state.x.handle}` : t('you'), initials: state.x ? state.x.handle.slice(0, 2).toUpperCase() : 'ME', colour: '#A8792B' } : people().find((x) => x.id === id));
 const allValuations = () => [...state.published, ...state.social.valuations].filter((v) => state.companies[v.company]).sort((x, y) => y.date.localeCompare(x.date));
 const scenariosOf = (v) => v.scenarios.map((s) => ({ name: s.name, weight: s.weight, retMode: s.retMode, rf: s.rf, rfDate: s.rf ? s.rfDate ?? v.date : undefined, path: s.path ?? specPath(s) }));
 const valuationOf = (v) => valueWeighted(baseOf(state.companies[v.company], v), scenariosOf(v).map((s) => ({ weight: s.weight, path: eff(s) })));
@@ -1861,7 +1991,7 @@ function myPictureUse() {
   if (use === 'none' || (use === 'own' && own)) return use;
   return state.x?.picture ? 'x' : 'none';
 }
-const pictureFor = (p) => (p.id === 'me' ? { x: state.x?.picture, own: state.picture.own, none: null }[myPictureUse()] : DRAWN.has(p.id) ? `pictures/${p.id}.svg` : null);
+const pictureFor = (p) => (p.id === 'me' ? { x: state.x?.picture, own: state.picture.own, none: null }[myPictureUse()] : DRAWN.has(p.id) ? `pictures/${p.id}.svg` : p.picture ?? null);
 /** The picture over the initials, which show while it loads and when it cannot be read. */
 function pictureImg(p) {
   const src = pictureFor(p);
@@ -1876,7 +2006,7 @@ async function squarePicture(file, size = 256) {
   g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
   return cv.toDataURL('image/jpeg', 0.88);
 }
-function setPicture(change) { state.picture = { ...state.picture, ...change }; store.set('picture', state.picture); renderAccount(); if (onSettings()) { $('#picture-card')?.replaceWith(pictureCard()); $('.profile-top .avatar')?.replaceWith(avatar(analyst('me'))); } }
+function setPicture(change) { state.picture = { ...state.picture, ...change }; store.set('picture', state.picture); if (signedIn()) tell({ do: 'picture', on: myPictureUse() !== 'none' }); renderAccount(); if (onSettings()) { $('#picture-card')?.replaceWith(pictureCard()); $('.profile-top .avatar')?.replaceWith(avatar(analyst('me'))); } }
 /** Settings: the picture of the X profile, one's own, or the initials. */
 function pictureCard() {
   const use = myPictureUse(), own = state.picture.own;
@@ -1912,6 +2042,7 @@ document.addEventListener('visibilitychange', async () => {
   const said = (await askX([p.x])).accounts?.[p.x.toLowerCase()];
   if (said?.following == null) return;
   if (said.following) state.follows.add(p.id); else state.follows.delete(p.id);
+  if (signedIn()) tell({ do: 'follow', id: p.id, on: said.following });
   store.set('follows', [...state.follows]);
   for (const b of document.querySelectorAll(`[data-follow="${p.id}"]`)) { b.setAttribute('aria-pressed', String(said.following)); b.replaceChildren(...[followLabel(said.following)].flat()); }
 });
@@ -1943,19 +2074,20 @@ function followBtn(id, after) {
       }
       store.set('follows', [...state.follows]);
       const now = state.follows.has(id);
+      if (signedIn()) tell({ do: 'follow', id, on: now });
       for (const b of document.querySelectorAll(`[data-follow="${id}"]`)) { b.setAttribute('aria-pressed', String(now)); b.replaceChildren(...[followLabel(now, id)].flat()); }
       e.currentTarget.blur();
       after?.(now);
     },
   }, followLabel(on, id));
 }
-/** Stars of an analysis: the average of its readers and your own, kept in this browser. */
+/** Stars of an analysis: the average of its readers and your own. */
 function stars(v) {
   const mine = state.ratings[v.id] ?? 0, r = votesOn(v);
   return el('div', { class: 'stars', 'data-rate': v.id },
     el('span', { class: 'num' }, el('strong', {}, r.count ? r.average.toFixed(1) : '–'), el('span', { class: 'small muted' }, ` ${t('ratingsCount', { n: r.count.toLocaleString('en-US') })}`)),
     el('span', { role: 'group', 'aria-label': t('yourRating') }, [1, 2, 3, 4, 5].map((i) => el('button', { class: `star${i <= mine ? ' on' : ''}`, 'aria-label': t('starN', { n: i }), 'aria-pressed': String(i === mine),
-      onclick: () => { if (mine === i) delete state.ratings[v.id]; else state.ratings[v.id] = i; store.set('analysisRatings', state.ratings); for (const n of document.querySelectorAll(`[data-rate="${v.id}"]`)) n.replaceWith(stars(v)); } }, '★'))),
+      onclick: () => { if (!signedIn()) { askSignIn('signInToMark'); return; } tell({ do: 'star', id: v.id, n: mine === i ? 0 : i }); if (mine === i) delete state.ratings[v.id]; else state.ratings[v.id] = i; store.set('analysisRatings', state.ratings); for (const n of document.querySelectorAll(`[data-rate="${v.id}"]`)) n.replaceWith(stars(v)); } }, '★'))),
     el('span', { class: 'small muted' }, mine ? t('yourRatingIs', { n: mine }) : t('rateThem')));
 }
 /** Stars and votes of an analysis, your own vote included. */
@@ -1997,8 +2129,7 @@ function valuationCard(v, { compact = false, stockFirst = false } = {}) {
       el('button', { class: 'btn small', onclick: () => openValuation(v) }, t('open')),
       stockFirst ? stockBtn(c.id) : null,
       p.id === 'me' && v.shared !== false && r.ok ? shareOnX(v) : null,
-      compact ? null : el('button', { class: 'btn small ghost', onclick: () => openValuation(v, true) }, `${t('discuss')} (${postsOn(v).length})`),
-      p.id !== 'me' && !compact ? el('button', { class: 'btn small ghost', onclick: () => openSupport(p) }, t('support')) : null));
+      compact ? null : el('button', { class: 'btn small ghost', onclick: () => openValuation(v, true) }, `${t('discuss')} (${postsOn(v).length})`),));
 }
 
 const openValuation = (v, toChat = false) => { closeSheet(); go('analysis', { id: v.id }); if (toChat) setTimeout(() => $('#talk')?.scrollIntoView({ block: 'start' }), 30); };
@@ -2010,7 +2141,8 @@ const sorts = {};
  * sort upwards; `wide` ones are left out on a phone. `first` rows stay on top, outside the order.
  */
 function sortTable(id, cols, rows, { sort, open, first = [] }) {
-  const now = sorts[id] ??= { ...sort }, col = cols.find((x) => x.key === now.key);
+  if (!cols.some((x) => x.key === sorts[id]?.key)) sorts[id] = { ...sort }; // a column may have gone since
+  const now = sorts[id], col = cols.find((x) => x.key === now.key);
   const order = (a, b) => { const x = col.by(a), y = col.by(b); return x == null || y == null ? (x == null) - (y == null) : (typeof x === 'string' ? x.localeCompare(y) : x - y) * now.dir; };
   const again = (x) => { sorts[id] = { key: x.key, dir: now.key === x.key ? -now.dir : x.text ? 1 : -1 }; const next = sortTable(id, cols, rows, { sort, open, first }); node.replaceWith(next); next.querySelector(`[data-sort="${x.key}"]`).focus(); };
   const line = (r, own) => el('tr', { class: own ? 'go own' : 'go', tabindex: '0', onclick: () => open(r), onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) open(r); } }, cols.map((x) => el('td', { class: [x.wide && 'wide', x.left && 'left'].filter(Boolean).join(' ') || null }, x.cell(r))));
@@ -2028,7 +2160,7 @@ const starsText = (r) => { return r.count ? [`${r.average.toFixed(1)} ★`, el('
 const stockLink = (c) => el('button', { class: 'link-btn plain', onclick: () => openCompany(c.id) }, c.name);
 const backTo = (c) => el('button', { class: 'link-btn back', onclick: () => openCompany(c.id) }, `‹ ${c.name}`);
 const starsLine = (r) => el('p', { class: 'small stars-line num' }, r.count ? [el('span', { class: 'gold', 'aria-hidden': 'true' }, '★ '), el('strong', {}, r.average.toFixed(1)), el('span', { class: 'muted' }, ` ${t('ratingsCount', { n: r.count.toLocaleString('en-US') })}`)] : t('noVotes'));
-/** Where the price stands against a value: the mark in the middle is the value, the bar runs to the price, up to 50% away. */
+/** Where a value stands against the market price: the mark in the middle is the price, the bar runs to the value, up to 50% away. */
 function gapMeter(g, c, value) {
   if (g == null) return '–';
   const side = Math.min(0.5, Math.abs(g)) * 100, at = Math.abs(g) < 0.005 ? '' : g < 0 ? ' below' : ' above';
@@ -2039,7 +2171,7 @@ function gapMeter(g, c, value) {
 function gapMove(c, value) {
   const ch = changeOf(c);
   if (ch == null || !(value > 0) || !c.marketPrice) return null;
-  return priceGap(c.marketPrice, value) - priceGap(c.marketPrice / (1 + ch), value);
+  return marketGap(c.marketPrice, value) - marketGap(c.marketPrice / (1 + ch), value);
 }
 const gapMoveWords = (d) => (d == null ? '' : Math.abs(d) < 0.0005 ? t('gapSteady') : t('gapMove', { d: `${d > 0 ? '+' : '−'}${(Math.abs(d) * 100).toFixed(1)}` }));
 const analysisOf = (id) => allValuations().find((v) => v.id === id);
@@ -2049,39 +2181,47 @@ function startedFrom(from) {
   return v ? el('button', { class: 'link-btn', onclick: () => openValuation(v) }, words) : words;
 }
 /** A published analysis as a model the graphs and the comparison can read. */
-const modelOf = (v) => Object.assign(newModel(state.companies[v.company], { lengths: v.lengths ?? (v.plan || v.scenarios[0]?.path ? undefined : SPEC_LENGTHS), plan: v.plan, shares: v.shares, scenarios: scenariosOf(v).map((s) => ({ ...s, path: clonePath(s.path) })) }), { date: v.date, base: v.base });
+const modelOf = (v) => Object.assign(newModel(state.companies[v.company], { lengths: v.lengths ?? (v.plan || v.scenarios[0]?.path ? undefined : SPEC_LENGTHS), plan: v.plan, shares: v.shares, cash: v.cash, other: v.other, scenarios: scenariosOf(v).map((s) => ({ ...s, path: clonePath(s.path) })) }), { date: v.date, base: v.base });
 /** One line of a table for an analysis: its value, the price against it, and what it assumes over the first 10 years. */
 function lineOf(v) {
   const c = state.companies[v.company], r = valuationOf(v), value = r.ok ? r.perShare : null;
-  return { v, c, p: analyst(v.analyst), value, range: r.ok ? rangeOfValues(r, v.scenarios) : null, gap: value != null && c.marketPrice ? priceGap(c.marketPrice, value) : null, view: viewOf(scenariosOf(v)) };
+  return { v, c, p: analyst(v.analyst), value, range: r.ok ? rangeOfValues(r, v.scenarios) : null, gap: value != null && c.marketPrice ? marketGap(c.marketPrice, value) : null, view: viewOf(scenariosOf(v)) };
 }
 const viewCols = () => [
   { key: 'value', label: t('colValue'), by: (x) => x.value, cell: (x) => (x.value == null ? t('noValue') : [el('strong', {}, money(x.value)), x.range && !x.range.single ? el('div', { class: 'small muted' }, rangeText(x.range)) : null]) },
-  { key: 'gap', label: t('rankGap'), by: (x) => x.gap, cell: (x) => gapMeter(x.gap, x.c, x.value) },
+  { key: 'gap', label: t('rankGap'), by: (x) => x.gap, cell: (x) => gapMeter(x.gap, x.c, x.value), priced: true },
   { key: 'growth', label: t('colGrowth'), wide: true, by: (x) => x.view.growth, cell: (x) => signedPct(x.view.growth) },
   { key: 'margin', label: t('compareCash'), wide: true, by: (x) => x.view.margin, cell: (x) => signedPct(x.view.margin) },
   { key: 'spread', label: t('colReturn'), wide: true, by: (x) => x.view.spread, cell: (x) => signedPct(x.view.spread) },
   { key: 'date', label: t('colUpdated'), wide: true, by: (x) => x.v.date, cell: (x) => shortDate(x.v.date) },
-];
+].filter((k) => !k.priced || state.order.some((id) => state.companies[id].marketPrice));
 /** The graphs of an analysis, to read: the same as where one works, without the controls. */
 function stillGraphs(c, m, { title, mine, implies = true, notes = [] }) {
   const chart = el('div', { class: 'chart' }), split = el('div', { class: 'value-split' }), bar = el('div', { class: 'period-bar' }), strips = el('div', { class: 'strips still' }), figures = el('div', { class: 'calc-wrap' });
+  // The first lines are always there; the rest on demand.
+  const FIRST = 5, more = m.periods.length > FIRST ? el('button', { class: 'btn small ghost more', 'aria-expanded': 'false', onclick: () => { all = !all; more.textContent = t(all ? 'showLess' : 'showMore'); more.setAttribute('aria-expanded', String(all)); draw(); } }, t('showMore')) : null;
+  let all = false;
+  const by = el('p', { class: 'small muted' });
   const draw = () => {
     const s = m.scenarios[m.active], total = eff(s);
     drawMoney(chart, c, m, s);
     drawStrips(strips, c, m, s, { bar, still: true, mine, implies });
     drawSplit(split, c, m, s);
+    // In dollars too: a quarter's amount, a year's total, and over several years the average of a year; at today's worth when the graph is.
+    const today = state.chartMode === 'today', worth = discounts(s, sinceQuarter(c, m)), flows = forecastQuarters(c, s, horizonOf(m.periods));
+    const amount = (p, k) => { const xs = flows.slice(p.start, p.start + p.length).map((d) => d[k] * (today ? worth[d.q] : 1)); return sum(xs) / Math.max(1, xs.length / 4); };
+    by.textContent = t(today ? 'figuresNoteToday' : 'figuresNote');
     figures.replaceChildren(el('table', { class: 'calc' },
-      el('thead', {}, el('tr', {}, el('th', {}, t('period')), KEYS.map((k) => el('th', { class: 'num' }, t(`inputs.${k}.label`))))),
-      el('tbody', {}, m.periods.map((p) => el('tr', {}, el('td', {}, periodName(c, m, p)), KEYS.map((k) => numCell(mean(total[k].slice(p.start, p.start + p.length)))))))));
+      el('thead', {}, el('tr', {}, el('th', {}, t('period')), el('th', { class: 'num' }, t('chartSales')), el('th', { class: 'num' }, t('inputs.growth.label')), el('th', { class: 'num' }, t('finCash')), el('th', { class: 'num' }, t('inputs.margin.label')), el('th', { class: 'num' }, t('inputs.ret.label')))),
+      el('tbody', {}, (all ? m.periods : m.periods.slice(0, FIRST)).map((p) => el('tr', {}, el('td', {}, periodName(c, m, p)), ['sales', 'growth', 'profit', 'margin', 'ret'].map((k) => (KEYS.includes(k) ? numCell(mean(total[k].slice(p.start, p.start + p.length))) : el('td', { class: 'num' }, bigMoney(amount(p, k))))))))));
   };
   const node = el('div', { class: 'card' },
     el('div', { class: 'card-head' }, el('h2', {}, title),
       m.scenarios.length > 1 ? el('label', { class: 'small' }, t('showScenario'), ' ', el('select', { onchange: (e) => { m.active = Number(e.target.value); draw(); } }, m.scenarios.map((s, i) => el('option', { value: i, selected: i === m.active }, `${s.name} (${s.weight}%)`)))) : null),
     notes.map((n) => el('p', { class: 'small muted' }, n)),
     el('div', { class: 'graph-head' }, el('strong', {}, t('chartTitle')), graphTabs(draw)),
-    chart, graphLegend(), split, el('div', { class: 'play-scroll' }, bar, strips),
-    el('details', { class: 'calc' }, el('summary', {}, t('figuresByPeriod')), figures));
+    chart, graphLegend(), el('div', { class: 'play-scroll' }, bar, strips), split,
+    el('section', { class: 'by-period' }, el('h3', {}, t('figuresByPeriod')), by, figures, more));
   redrawPage = draw;
   return { node, draw };
 }
@@ -2100,25 +2240,27 @@ function salesLine(c) {
 /** Every stock the analysts cover, the largest company first; the same for every visitor (decision 055). */
 function stocksCard() {
   const f = state.stocksFilter ??= { group: '' }, redraw = () => card.replaceWith(stocksCard());
-  const all = state.order.map((id) => { const c = state.companies[id], k = consensus(id), top = [...k.xs].sort((a, b) => analystWeight(votesOn(b.v)) - analystWeight(votesOn(a.v))); return { id, c, k, top, last: reviewChange(k), cap: capOf(c), group: levelsOf(c)?.[1]?.name ?? null, gap: k.value != null && c.marketPrice ? priceGap(c.marketPrice, k.value) : null }; })
+  const all = state.order.map((id) => { const c = state.companies[id], k = consensus(id), top = [...k.xs].sort((a, b) => analystWeight(votesOn(b.v)) - analystWeight(votesOn(a.v))); return { id, c, k, top, last: reviewChange(k), cap: capOf(c), group: levelsOf(c)?.[1]?.name ?? null, gap: k.value != null && c.marketPrice ? marketGap(c.marketPrice, k.value) : null }; })
     .filter((x) => x.k.n).sort((a, b) => (b.cap ?? -1) - (a.cap ?? -1) || yearSales(b.c) - yearSales(a.c)).map((x, i) => ({ ...x, rank: i + 1 }));
+  // Without prices, the columns that need one are left out rather than shown empty.
+  const some = all.some((x) => x.c.marketPrice);
   const rows = all.filter((x) => !f.group || x.group === f.group);
   const to = (v) => (e) => { e.stopPropagation(); openValuation(v); };
   const face = (y) => { const p = analyst(y.v.analyst); return el('button', { class: 'face', style: `background:${p.colour}`, title: `${p.name}: ${money(y.r.perShare)}`, 'aria-label': `${p.name}: ${money(y.r.perShare)}`, onclick: to(y.v) }, p.initials, pictureImg(p)); };
   const card = el('div', { class: 'card', id: 'all-stocks' },
     el('div', { class: 'card-head' }, el('h2', {}, t('stocksTitle')),
       el('div', { class: 'filters' }, el('select', { 'aria-label': t('compareIndustry'), onchange: (e) => { f.group = e.target.value; redraw(); } }, el('option', { value: '' }, t('allIndustries')), [...new Set(all.map((x) => x.group).filter(Boolean))].sort().map((g) => el('option', { value: g, selected: g === f.group }, g))))),
-    el('p', { class: 'small muted' }, t(all.some((x) => x.cap != null) ? 'stocksNote' : 'stocksNoteNoPrice')),
+    el('p', { class: 'small muted' }, t(all.some((x) => x.cap != null) ? 'stocksNote' : 'stocksNoteNoPrice')), priceCall(),
     rows.length ? sortTable('stocks-table', [
       { key: 'rank', label: '#', text: true, wide: true, by: (x) => x.rank, cell: (x) => el('span', { class: 'muted' }, String(x.rank)) },
       { key: 'name', label: t('rankStock'), text: true, left: true, by: (x) => x.c.name, cell: (x) => [el('strong', {}, x.c.name), el('div', { class: 'small muted' }, x.c.ticker)] },
       { key: 'price', label: t('colPrice'), by: (x) => x.c.marketPrice, cell: (x) => (x.c.marketPrice ? [money(x.c.marketPrice), el('div', { class: 'small' }, changeTag(x.c))] : '–') },
       { key: 'cap', label: t('colCap'), wide: true, by: (x) => x.cap, cell: (x) => (x.cap == null ? '–' : bigMoney(x.cap)) },
-      { key: 'value', label: t('communityValue'), wide: true, by: (x) => x.k.value, cell: (x) => (x.k.value == null ? '–' : [el('strong', {}, money(x.k.value)), el('div', { class: 'small muted' }, nAnalysts(x.k.n))]) },
+      { key: 'value', label: t('communityValue'), wide: some, by: (x) => x.k.value, cell: (x) => (x.k.value == null ? '–' : [el('strong', {}, money(x.k.value)), el('div', { class: 'small muted' }, nAnalysts(x.k.n))]) },
       { key: 'gap', label: t('rankGap'), by: (x) => x.gap, cell: (x) => [gapMeter(x.gap, x.c, x.k.value), el('div', { class: 'small muted' }, gapMoveWords(gapMove(x.c, x.k.value)))] },
       { key: 'top', label: t('colTop'), text: true, left: true, by: (x) => analystWeight(votesOn(x.top[0].v)), cell: (x) => el('div', { class: 'faces' }, x.top.slice(0, votesOn(x.top[0].v).count ? 3 : 5).map(face), !votesOn(x.top[0].v).count ? null : el('span', { class: 'wide' }, el('button', { class: 'link-btn plain', onclick: to(x.top[0].v) }, analyst(x.top[0].v.analyst).name), el('div', { class: 'small muted' }, `★ ${votesOn(x.top[0].v).average.toFixed(1)}`))) },
       { key: 'last', label: t('lastReview'), wide: true, left: true, by: (x) => x.last?.date, cell: (x) => (x.last ? [`${x.last.who.name}, ${dayMonth(x.last.date)}`, el('div', { class: 'small muted' }, x.last.change == null ? t('firstReview') : t('movedAverage', { d: pctSigned(x.last.change, 1) }))] : '–') },
-    ], rows, { sort: { key: 'cap', dir: -1 }, open: (x) => openCompany(x.id) }) : el('p', { class: 'muted' }, t('rankNone')));
+    ].filter((k) => some || !['price', 'cap', 'gap'].includes(k.key)), rows, { sort: { key: some ? 'cap' : 'rank', dir: some ? -1 : 1 }, open: (x) => openCompany(x.id) }) : el('p', { class: 'muted' }, t('rankNone')));
   return card;
 }
 
@@ -2130,7 +2272,7 @@ function myWorkBtn(c) {
 }
 function renderStock() {
   const c = company(), k = consensus(c.id), lines = reviewsOf(c.id).map(lineOf), others = lines.filter((x) => x.p.id !== 'me');
-  const m = newModel(c), priced = c.marketPrice > 0, g = k.value != null && priced ? priceGap(c.marketPrice, k.value) : null;
+  const m = newModel(c), priced = c.marketPrice > 0, g = k.value != null && priced ? marketGap(c.marketPrice, k.value) : null;
   const drop = growthPoint(baseOf(c, m), forEngine(m)), hard = drop != null && drop > HARD_TO_VALUE;
   const graphs = stillGraphs(c, m, { title: t(priced ? 'atPriceTitle' : 'atReturnTitle'), mine: 'stripHere', implies: false, notes: [t('atPriceNote')] });
   const guidance = el('div', { class: 'card', id: 'guidance-card' }), compare = el('div', { class: 'card', id: 'compare-card' });
@@ -2143,13 +2285,13 @@ function renderStock() {
         k.value == null ? el('div', { class: 'res-sub' }, t('reviewsEmpty', { name: c.name })) : [
           el('div', { class: 'res-big num', id: 'community' }, money(k.value)),
           el('div', { class: 'res-sub num' }, t('consensusLine', { who: nAnalysts(k.n), lo: money(k.lo), hi: money(k.hi) })),
-          g == null ? null : el('div', { class: 'res-sub num' }, `${t('rankGap')} `, el('strong', {}, gapWords(g)), ` (${gapMoveWords(gapMove(c, k.value))})`.replace(' ()', ''))]))),
+          g == null ? null : el('div', { class: 'res-sub num' }, el('strong', {}, gapTextOf(g)), ` (${gapMoveWords(gapMove(c, k.value))})`.replace(' ()', ''))]))),
     hard ? el('div', { class: 'card', id: 'hard-card' }, el('strong', {}, t('hardTitle')), ' ', t('hardNote', { name: c.name, drop: pct(drop, 0) }), facts(c).ttmMargin < 0 ? ` ${t('hardLoss')}` : '') : '',
     el('div', { class: 'card key-facts', id: 'key-facts' },
       figure(t('colGrowthPast'), signedPct(facts(c).ttmGrowth)), figure(t('colMarginPast'), signedPct(facts(c).ttmMargin)), facts(c).cashMargin == null ? null : figure(t('colCashPast'), signedPct(facts(c).cashMargin)), figure(t('colSalesLine'), salesLine(c))),
     el('div', { class: 'card', id: 'analysts-card' },
       el('div', { class: 'card-head' }, el('h2', {}, t('reviewsTitle', { name: c.name })), null),
-      lines.length ? [sortTable('stock-analysts', [
+      lines.length ? [priceCall(), sortTable('stock-analysts', [
         { key: 'name', label: t('colAnalyst'), text: true, by: (x) => x.p.name, cell: (x) => [el('strong', {}, x.p.name), el('div', { class: 'under-tag' }, aiTag(x.p))] },
         { key: 'popular', label: t('colPopular'), by: (x) => analystWeight(votesOn(x.v)), cell: (x) => starsText(votesOn(x.v)) },
         ...viewCols()], others, { sort: { key: 'popular', dir: -1 }, open: (x) => openValuation(x.v), first: lines.filter((x) => x.p.id === 'me') }),
@@ -2177,7 +2319,7 @@ function makeMine(v) {
 }
 // ---------- The chat: general on Home, one for each stock, one for each analysis (decision 058) ----------
 const isReader = (p) => p.id !== 'me' && !state.social.analysts.includes(p);
-const allPosts = () => [...state.social.posts, ...state.posts];
+const allPosts = () => [...state.social.posts, ...state.posts]; // the second ones were written before there was a shared place, in this browser only
 // A discussion belongs to all versions of an analysis: its place is named after the first one, and leads to the latest shared.
 const publicAnalysis = (id) => allValuations().find((v) => rootOf(v) === id && v.shared !== false) ?? null;
 const tickers = () => Object.fromEntries(state.order.map((id) => [state.companies[id].ticker, id]));
@@ -2187,7 +2329,7 @@ const postsOn = (v) => talks().filter((g) => g.root.re === `analysis:${rootOf(v)
 /** A published analysis stands in the chats as a post of its own. */
 function analysisPosts() {
   const now = new Date().toISOString();
-  return sharedAnalyses().map((v) => { const at = v.at ?? `${v.date}T12:00:00.000Z`, root = { id: `a-${v.id}`, who: v.analyst, at: at > now ? now : at, re: `analysis:${rootOf(v)}`, v }; return { root, replies: [], last: root.at }; });
+  return sharedAnalyses().map((v) => { const at = v.at ?? `${v.date}T12:00:00.000Z`, root = { id: `a-${v.id}`, who: v.analyst, at: at > now ? now : at, re: `analysis:${rootOf(v)}`, v, likes: likesOf(`a-${v.id}`) }; return { root, replies: [], last: root.at }; });
 }
 /** The conversations of a room: { kind: 'all' | 'stock' | 'analysis', id }. */
 function roomTalks(room, only = 'all') {
@@ -2214,46 +2356,48 @@ function placeOf(post, room) {
 function likeBtn(post) {
   const on = state.likes.has(post.id), n = (post.likes ?? 0) + (on ? 1 : 0);
   return el('button', { class: 'act', 'data-like': post.id, 'aria-pressed': String(on), 'aria-label': t('likeN', { n }), onclick: () => {
+    if (!signedIn()) { askSignIn('signInToMark'); return; }
+    tell({ do: 'like', id: post.id, on: !on });
     if (state.likes.has(post.id)) state.likes.delete(post.id); else state.likes.add(post.id);
     store.set('likes', [...state.likes]);
     for (const b of document.querySelectorAll(`[data-like="${post.id}"]`)) b.replaceWith(likeBtn(post));
   } }, on ? '♥' : '♡', el('span', { class: 'num' }, ` ${n}`));
 }
-/** The box one writes in. `send` gets the text. */
-function writeBox(label, send, { small = false } = {}) {
+/** The box one writes in, for a person signed in. `where`: { re, to }; `after` once the server has kept it. */
+function writeBox(label, where, after, { small = false } = {}) {
   const box = el('textarea', { rows: small ? '1' : '2', maxlength: '500', placeholder: label, 'aria-label': label });
-  const go = () => { const text = box.value.trim(); if (text) { box.value = ''; send(text); } };
+  if (!signedIn()) return el('div', { class: 'write-ask' }, el('span', { class: 'muted' }, t('signInToWrite')), el('button', { class: 'btn small x-btn', onclick: openSignIn }, xWords('signInX')));
+  // The text stays in the box until the server has it.
+  const go = async () => { const text = box.value.trim(); if (!text || box.disabled) return; box.disabled = button.disabled = true; const ok = await sendPost(text, where); box.disabled = button.disabled = false; if (ok) { box.value = ''; after(); } else box.focus(); };
+  const button = el('button', { class: 'btn small', onclick: go }, t(small ? 'reply' : 'post'));
   box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) go(); });
-  return el('div', { class: 'write' }, avatar(analyst('me')), box, el('button', { class: 'btn small', onclick: go }, t(small ? 'reply' : 'post')));
-}
-function addPost(text, { re = null, to = null } = {}) {
-  state.posts.push({ id: `me-${Date.now()}-${state.posts.length}`, who: 'me', text, at: new Date().toISOString(), re, to, likes: 0 });
-  store.set('posts', state.posts);
+  return el('div', { class: 'write' }, avatar(analyst('me')), box, button);
 }
 function postView(post, { room = null, extra = null, context = null } = {}) {
+  if (post.gone) return el('div', { class: 'post gone', 'data-post': post.id }, el('p', { class: 'small muted' }, t('postGone')));
   const p = analyst(post.who), v = post.v, place = placeOf(post, room), x = v && lineOf(v), mv = v && moveOf(v, x.value);
   return el('div', { class: 'post', 'data-post': post.id }, avatar(p), el('div', { class: 'post-body' },
     el('div', { class: 'post-head' }, el('strong', {}, analystLink(p)), ' ', aiTag(p), isReader(p) || p.ai || p.id === 'me' ? null : el('span', { class: 'tag' }, t('colAnalyst')),
-      el('span', { class: 'small muted' }, place, place ? ' · ' : '', sinceWords(post.at))),
+      el('span', { class: 'small muted' }, place, place ? ' · ' : '', sinceWords(post.at)), !v && !post.shared ? el('span', { class: 'tag' }, t('privateTag')) : null),
     context,
     v ? el('div', { class: 'post-work' },
       el('div', { class: 'num' }, t(`did.${mv.key}`), ' ', stockLink(x.c), mv.change == null ? (x.value == null ? '' : [' ', el('strong', {}, money(x.value))]) : [` ${t('fromTo', { a: money(v.was), b: money(x.value) })} `, el('strong', {}, pctSigned(mv.change, 0))]),
       v.summary ? el('p', { class: 'quote' }, v.summary) : null, x.gap == null ? null : el('div', { class: 'row' }, el('span', { class: 'small muted' }, t('rankGap')), gapMeter(x.gap, x.c, x.value)))
       : el('p', {}, marked(post.text)),
-    el('div', { class: 'acts' }, likeBtn(post), v ? [el('button', { class: 'act', onclick: () => openValuation(v) }, t('readIt')), room?.kind === 'analysis' ? null : el('button', { class: 'act', onclick: () => openValuation(v, true) }, `${t('discuss')} (${postsOn(v).length})`)] : null, extra)));
+    el('div', { class: 'acts' }, likeBtn(post), v ? [el('button', { class: 'act', onclick: () => openValuation(v) }, t('readIt')), room?.kind === 'analysis' ? null : el('button', { class: 'act', onclick: () => openValuation(v, true) }, `${t('discuss')} (${postsOn(v).length})`)] : null, extra, v ? null : careActs('post', post.id, p, !post.shared))));
 }
 /** One conversation: the first post, the last answers, and the box to answer. */
 function threadView(g, room, again) {
   const node = el('div', { class: 'thread', 'data-thread': g.root.id });
   let all = room.kind === 'analysis';
-  const answerBtn = (p) => el('button', { class: 'act', 'data-reply': p.id, onclick: () => draw(p) }, t('reply'));
+  const answerBtn = (p) => (p.gone || !p.shared ? null : el('button', { class: 'act', 'data-reply': p.id, onclick: () => draw(p) }, t('reply')));
   const draw = (answering) => {
     const shown = all ? g.replies : g.replies.slice(-2), left = g.replies.length - shown.length;
-    const nameFor = (p) => { const up = g.replies.find((x) => x.id === p.to); return up ? el('div', { class: 'small muted' }, t('answerTo'), ' ', analystLink(analyst(up.who))) : null; };
+    const nameFor = (p) => { const up = g.replies.find((x) => x.id === p.to); return up && !up.gone ? el('div', { class: 'small muted' }, t('answerTo'), ' ', analystLink(analyst(up.who))) : null; };
     node.replaceChildren(...[postView(g.root, { room, extra: g.root.v ? null : answerBtn(g.root) }),
       g.replies.length || answering ? el('div', { class: 'answers' }, left ? el('button', { class: 'link-btn small', onclick: () => { all = true; draw(answering); } }, t('earlierAnswers', { n: left })) : null,
-        shown.map((p) => postView(p, { room, context: nameFor(p), extra: answerBtn(p) })), answering ? writeBox(t('replyTo', { name: analyst(answering.who).name }), (text) => { addPost(text, { re: g.root.re, to: answering.id }); again(); }, { small: true }) : null) : null].filter(Boolean));
-    if (answering) node.querySelector('textarea').focus();
+        shown.map((p) => postView(p, { room, context: nameFor(p), extra: answerBtn(p) })), answering ? writeBox(t('replyTo', { name: analyst(answering.who).name }), { re: g.root.re, to: answering.id }, again, { small: true }) : null) : null].filter(Boolean));
+    if (answering) node.querySelector('textarea')?.focus();
   };
   draw(null);
   return node;
@@ -2275,8 +2419,8 @@ function talkCard(room) {
   draw();
   return el('div', { class: 'card', id: 'talk', 'data-room': where },
     el('div', { class: 'card-head' }, el(home ? 'h1' : 'h2', {}, t(`talkTitle.${room.kind}`, { name: c?.name })), home ? el('div', { class: 'tabs mode-tabs', role: 'tablist' }, ['latest', 'lively'].map(tab)) : null),
-    writeBox(t(`talkWrite.${room.kind}`, { name: c?.name }), (text) => { addPost(text, { re: home ? null : `${room.kind}:${room.id}` }); if (home && !['all', 'general'].includes(how.only)) $('#talk [data-only="all"]').click(); draw(); }),
-    el('p', { class: 'small muted talk-local' }, t('talkLocal')),
+    writeBox(t(`talkWrite.${room.kind}`, { name: c?.name }), { re: home ? null : `${room.kind}:${room.id}` }, () => { if (home && !['all', 'general'].includes(how.only)) $('#talk [data-only="all"]').click(); draw(); }),
+    state.sharedDown ? el('p', { class: 'small muted talk-local' }, t('sharedDown')) : null,
     home ? el('div', { class: 'picks' }, ['all', 'followed', 'general', 'stock', 'analysis'].map(pick)) : null,
     list);
 }
@@ -2284,7 +2428,7 @@ function renderAnalysis() {
   const v = analysisOf(state.pageId), c = state.companies[v.company], p = analyst(v.analyst), me = p.id === 'me', m = modelOf(v), x = lineOf(v);
   // Without following the analyst, a reader sees the value and the summary; the rest is for followers (decision 033). An AI analyst is open to everyone (048).
   const locked = !me && !p.ai && !state.follows.has(p.id), shares = sharesOf(c, v), r = valuationOf(v);
-  const reasons = REASONS.filter((k) => v.why?.[k]);
+  const reasons = ALL_REASONS.filter((k) => v.why?.[k]);
   const graphs = locked ? null : stillGraphs(c, m, { title: t('analysisGraphs'), mine: 'stripHere' });
   const compare = el('div', { class: 'card' });
   const latest = allValuations().find((x) => rootOf(x) === rootOf(v));
@@ -2293,25 +2437,27 @@ function renderAnalysis() {
     latest.id === v.id ? '' : el('div', { class: 'card', id: 'old-version' }, t('oldVersion', { date: shortDate(v.date) }), ' ', el('button', { class: 'link-btn', onclick: () => openValuation(latest) }, t('toLatest'))),
     el('div', { class: 'company-bar' }, el('h1', { class: 'stock-title' }, t('analysisTitle', { name: c.name }), el('span', { class: 'muted' }, ` ${c.ticker}`)),
       locked ? '' : el('button', { class: 'btn', id: 'make-mine', onclick: () => makeMine(v) }, t(me ? 'updateMine' : 'makeMine')),
-      me && v.shared !== false && r.ok ? shareOnX(v) : ''),
+      me && v.shared !== false && r.ok ? shareOnX(v) : '',
+      me && latest.id === v.id ? (v.shared === false ? el('button', { class: 'btn small ghost', id: 'publish-it', onclick: () => publishKept(v) }, t('publishIt')) : el('button', { class: 'btn small ghost', id: 'take-back', onclick: () => takeBack(v) }, t('takeBack'))) : ''),
     el('div', { class: 'card' },
       el('div', { class: 'person' }, avatar(p), el('div', { style: 'flex:1' }, el('div', { class: 'name' }, analystLink(p), ' ', aiTag(p), v.shared === false ? el('span', { class: 'tag' }, t('privateTag')) : null), el('div', { class: 'small muted' }, t('updated', { date: shortDate(v.date) }), ' ', startedFrom(v.from))),
-        me || p.ai ? null : el('button', { class: 'btn small ghost', onclick: () => openSupport(p) }, t('support')), followBtn(p.id, () => renderAnalysis())),
+        followBtn(p.id, () => renderAnalysis())),
       me ? null : stars(v),
-      v.summary ? el('p', { class: 'quote', style: 'margin-top:10px' }, v.summary) : null),
+      v.summary ? el('p', { class: 'quote', style: 'margin-top:10px' }, v.summary) : null,
+      me || p.ai ? null : el('div', { class: 'acts' }, careActs('work', v.id, p))),
     el('div', { class: 'card value-card' }, el('div', { class: 'res-cols' }, marketCol(c, shares),
       el('div', { class: 'res-col yours' },
         el('div', { class: 'label' }, t('valueBy', { name: p.name })),
         el('div', { class: 'res-big num' }, x.value == null ? t('noValue') : money(x.value)),
         x.range && !x.range.single ? el('div', { class: 'res-sub num' }, t('rangeLine', { range: rangeText(x.range) })) : null,
-        x.gap == null ? null : el('div', { class: 'res-sub num' }, `${t('rankGap')} `, el('strong', {}, gapWords(x.gap))))),
+        x.gap == null ? null : el('div', { class: 'res-sub num' }, el('strong', {}, gapTextOf(x.gap))))),
       !locked && c.marketPrice ? el('div', { class: 'res-growth' }, impliedWords(c, m)) : null),
     ...(locked ? [el('div', { class: 'locked', id: 'locked' }, el('p', {}, el('strong', {}, t('lockedTitle', { name: p.name }))), el('p', { class: 'small muted' }, t('lockedText')), followBtn(p.id, () => renderAnalysis()))] : [
       graphs.node,
-      reasons.length ? el('div', { class: 'card' }, el('h2', {}, t('hypotheses')), reasons.map((k) => el('div', { class: 'hyp' }, el('div', { class: 'k' }, k === 'weights' ? t('whyWeights') : k === 'mind' ? t('whyMind') : t(`inputs.${k}.label`)), el('div', {}, v.why[k])))) : '',
+      reasons.length ? el('div', { class: 'card' }, el('h2', {}, t('hypotheses')), reasons.map((k) => el('div', { class: 'hyp' }, el('div', { class: 'k' }, k === 'weights' ? t('whyWeights') : k === 'mind' ? t('whyMind') : k === 'cash' ? t('cashAtHand') : k === 'other' ? t('otherTitle') : t(`inputs.${k}.label`)), el('div', {}, v.why[k])))) : '',
       el('div', { class: 'card' }, el('h2', {}, t('scenariosTitle')),
         el('table', { class: 'calc' }, el('tbody', {}, m.scenarios.map((s, i) => el('tr', {}, el('td', {}, s.name), el('td', { class: 'num' }, `${s.weight}%`), el('td', { class: 'num' }, r.ok && r.items[i]?.ok ? money(r.items[i].perShare) : t('noValue')))))),
-        el('p', { class: 'small muted', style: 'margin-top:8px' }, curveWords(m.scenarios), ' ', sharesWords(c, v))),
+        el('p', { class: 'small muted', style: 'margin-top:8px' }, curveWords(m.scenarios), ' ', sharesWords(c, v), ' ', t(v.cash?.n > 0 ? 'cashCounted' : 'cashNotCounted', { v: money((v.cash?.n ?? 0) / shares) }), v.other?.length ? ` ${t('otherCounted', { list: v.other.map((x) => `${otherName(x)} ${signedMoney(x.n / shares)}`).join(', ') })}` : '')),
       v.market ? el('div', { class: 'card' }, disagreeView(v.market, summaryOf(m.scenarios, curveOf))) : '',
       versionsCard(v) ?? '', compare]), v.shared === false ? '' : talkCard({ kind: 'analysis', id: rootOf(v) }));
   graphs?.draw();
@@ -2330,10 +2476,10 @@ function renderAnalyst() {
   if (state.personAt !== p.id) { state.personAt = p.id; state.personTab = p.ai ? 'works' : 'posts'; }
   const views = {
     // On one's own page, the box to write in comes first: it is the way to the first post.
-    posts: () => [...(me ? [writeBox(t(posts.length ? 'talkWrite.all' : 'firstPost'), (text) => { addPost(text); renderAnalyst(); }), el('p', { class: 'small muted talk-local' }, t('talkLocal'))] : []),
+    posts: () => [...(me ? [writeBox(t(posts.length ? 'talkWrite.all' : 'firstPost'), { re: null }, () => renderAnalyst())] : []),
       ...(posts.length ? posts.map((x) => postView(x)) : me ? [] : [el('p', { class: 'muted' }, t('noPosts'))])],
-    answers: () => (answers.length ? answers.map(({ a, root }) => postView(a, { context: el('div', { class: 'answered small' }, el('span', { class: 'muted' }, t('answerTo')), ' ', analystLink(analyst(root.who)), ': ', root.text) })) : el('p', { class: 'muted' }, t('noAnswers'))),
-    works: () => (lines.length ? sortTable('analyst-stocks', [{ key: 'name', label: t('rankStock'), text: true, by: (x) => x.c.name, cell: (x) => [el('strong', {}, x.c.name), el('div', { class: 'small muted' }, x.c.ticker)] }, { key: 'popular', label: t('colPopular'), wide: true, by: (x) => analystWeight(votesOn(x.v)), cell: (x) => starsText(votesOn(x.v)) }, ...viewCols()], lines, { sort: { key: 'date', dir: -1 }, open: (x) => openValuation(x.v) }) : el('p', { class: 'muted' }, t('noValuations'))),
+    answers: () => (answers.length ? answers.map(({ a, root }) => postView(a, { context: el('div', { class: 'answered small' }, el('span', { class: 'muted' }, t('answerTo')), ' ', root.gone ? t('postGone') : [analystLink(analyst(root.who)), ': ', root.text]) })) : el('p', { class: 'muted' }, t('noAnswers'))),
+    works: () => (lines.length ? [priceCall() ?? '', sortTable('analyst-stocks', [{ key: 'name', label: t('rankStock'), text: true, by: (x) => x.c.name, cell: (x) => [el('strong', {}, x.c.name), el('div', { class: 'small muted' }, x.c.ticker)] }, { key: 'popular', label: t('colPopular'), wide: true, by: (x) => analystWeight(votesOn(x.v)), cell: (x) => starsText(votesOn(x.v)) }, ...viewCols()], lines, { sort: { key: 'date', dir: -1 }, open: (x) => openValuation(x.v) })] : el('p', { class: 'muted' }, t('noValuations'))),
   };
   const follows = (me ? [...state.follows] : p.follows ?? []).map(analyst).filter(Boolean);
   views.follows = () => (follows.length ? follows.map((x) => el('div', { class: 'post' }, avatar(x), el('div', { class: 'post-body' }, el('div', { class: 'post-head' }, el('strong', {}, analystLink(x)), aiTag(x), isReader(x) || x.ai ? null : el('span', { class: 'tag' }, t('colAnalyst')), el('span', { class: 'small muted num' }, t('followers', { n: x.followers.toLocaleString('en-US') }))), el('p', { class: 'small' }, x.bio)), followBtn(x.id))) : el('p', { class: 'muted' }, t('noFollows')));
@@ -2343,7 +2489,8 @@ function renderAnalyst() {
     views.stars = () => [el('p', { class: 'small muted' }, t('starsPrivate')), rated.length ? rated.map((v) => el('div', { class: 'hyp' }, el('button', { class: 'link-btn', onclick: () => openValuation(v) }, `${state.companies[v.company].name}, ${analyst(v.analyst).name}`), el('span', { class: 'gold' }, ` ${'★'.repeat(state.ratings[v.id])}`))) : el('p', { class: 'muted' }, t('starsNone'))];
   }
   if (me) Object.assign(views, { alerts: () => alertsCards(), settings: () => settingsCards() });
-  if (p.ai) { delete views.follows; Object.assign(views, views0); }
+  if (!me) delete views.follows;
+  if (p.ai) { Object.assign(views, views0); }
   const count = { posts: posts.length, answers: answers.length, works: lines.length, follows: follows.length, stars: rated.length }, body = el('div', { class: 'person-list', id: 'person-body' }), frame = el('div', {}, body);
   const draw = () => { const x = views[state.personTab](); body.replaceChildren(...[x].flat()); frame.className = MY_TABS.includes(state.personTab) ? 'settings' : 'card'; for (const b of tabs.children) b.setAttribute('aria-selected', String(b.dataset.person === state.personTab)); showTab(); };
   // On a phone the row of tabs is wider than the screen: the open one is brought into sight.
@@ -2354,11 +2501,11 @@ function renderAnalyst() {
     el('button', { class: 'link-btn back', onclick: () => go('home') }, `‹ ${t('nav.home')}`),
     el('div', { class: 'card profile' },
       el('div', { class: 'banner', style: `--own:${p.colour}`, 'aria-hidden': 'true' }),
-      el('div', { class: 'profile-top' }, avatar(p), el('div', { class: 'row' }, me ? (state.x ? el('button', { class: 'btn small ghost', id: 'sign-out', onclick: () => setX(null) }, t('signOut')) : null) : [reader || p.ai ? null : el('button', { class: 'btn small ghost', onclick: () => openSupport(p) }, t('support')), followBtn(p.id)])),
+      el('div', { class: 'profile-top' }, avatar(p), el('div', { class: 'row' }, me ? (state.x ? el('button', { class: 'btn small ghost', id: 'sign-out', onclick: () => setX(null) }, t('signOut')) : null) : [followBtn(p.id)])),
       el('h1', {}, p.name, ' ', aiTag(p), reader || me || p.ai ? null : el('span', { class: 'tag' }, t('colAnalyst'))),
-      p.handle ? el('div', { class: 'muted small' }, `@${p.handle}`, p.since ? ` · ${t('memberSince', { when: monthYear(p.since) })}` : '') : null,
+      p.handle ? el('div', { class: 'muted small' }, el('a', { href: `https://x.com/${encodeURIComponent(p.handle)}`, target: '_blank', rel: 'noopener noreferrer' }, t('onX', { name: p.realName || `@${p.handle}` })), p.since ? ` · ${t('memberSince', { when: monthYear(p.since) })}` : '') : null,
       p.bio ? el('p', {}, p.bio) : null,
-      el('div', { class: 'stats' }, stat(p.followers, t('statFollowers')), r.count ? stat(`★ ${r.average.toFixed(1)}`, t('ratingsCount', { n: r.count.toLocaleString('en-US') })) : null),
+      el('div', { class: 'stats' }, stat(p.followers, t('statFollowers', { n: p.followers })), r.count ? stat(`★ ${r.average.toFixed(1)}`, t('ratingsCount', { n: r.count.toLocaleString('en-US') })) : null),
       p.track ? el('p', { class: 'small muted' }, p.track) : null,
       tabs),
     frame);
@@ -2461,11 +2608,19 @@ const openCompany = (id) => {
 const lineTo = (id) => ({ class: 'go', tabindex: '0', 'data-open': id, onclick: () => openCompany(id), onkeydown: (e) => { if (e.key === 'Enter') openCompany(id); } });
 const gapWords = (g) => (g == null ? '–' : Math.abs(g) < 0.005 ? t('rankEqual') : t(g < 0 ? 'rankBelow' : 'rankAbove', { pct: pct(Math.abs(g), 0) }));
 /** A short box over the list: a title and a few lines, each leading somewhere. */
-function shortBox(id, title, rows) {
-  return el('div', { class: 'card short-box', id }, el('h2', {}, title),
+function shortBox(id, title, rows, note = null) {
+  return el('div', { class: 'card short-box', id }, el('h2', {}, title), note ? el('p', { class: 'small muted' }, note) : null,
     rows.length ? rows.map((r) => el('button', { class: 'short-line', onclick: r.open }, el('span', {}, el('strong', {}, r.name), r.note ? el('span', { class: 'small muted' }, ` ${r.note}`) : null), el('span', { class: 'num' }, r.value))) : el('p', { class: 'muted small' }, t('rankNone')));
 }
 /** Said wherever real prices are needed and do not come: what they would show, and the way to set them. */
+/** Why no price shows, and the way to have one (decision 110): no key yet, prices switched off, or a key that does not answer. Null when prices come, or are on their way. */
+const whyNoPrice = () => (!priced() ? (state.feedKey ? 'paused' : 'none') : state.quoteError ? 'problem' : null);
+/** The invitation to set the prices, where a table or a figure needs them. Nothing when there are prices. */
+function priceCall() {
+  const why = state.order.some((id) => state.companies[id].marketPrice) ? null : whyNoPrice();
+  return why && el('div', { class: 'price-call', 'data-why': why }, el('div', {}, el('strong', {}, t(`priceCall.${why}`)), ' ', el('span', {}, why === 'problem' ? keyStatus() : t(`priceCallText.${why}`))),
+    el('button', { class: 'btn small', onclick: toPrices }, t(`priceCallDo.${why}`)));
+}
 const needsPrices = (text) => el('div', { class: 'needs-prices' }, el('span', { class: 'muted' }, text), el('button', { class: 'btn small ghost', onclick: toPrices }, t('setUpPrices')));
 function marketsCard() {
   if (!priced()) return el('div', { class: 'card market-bar', id: 'markets' }, el('h2', {}, t('marketsTitle')), needsPrices(t('marketNeeds')));
@@ -2544,7 +2699,7 @@ function toAllAnalysts() { state.allAnalysts = true; go('home'); $('#all-analyst
 function analystsCard() {
   const all = state.social.analysts, shared = sharedAnalyses();
   return el('aside', { class: 'card', id: 'our-analysts' }, el('h2', {}, t('ourAnalysts')),
-    all.slice(0, 5).map((p) => el('div', { class: 'rise', 'data-analyst': p.id }, avatar(p),
+    [...all.filter((p) => !p.ai).slice(0, 4), ...all.filter((p) => p.ai)].map((p) => el('div', { class: 'rise', 'data-analyst': p.id }, avatar(p),
       el('div', { class: 'rise-who' }, el('div', {}, analystLink(p), ' ', aiTag(p)), el('div', { class: 'small' }, p.bio),
         el('div', { class: 'small muted' }, [t('stocksCovered', { n: shared.filter((v) => v.analyst === p.id).length }), closerWords(closerToday(p.id))].filter(Boolean).join(' · '))), followBtn(p.id))),
     el('button', { class: 'link-btn', id: 'see-analysts', onclick: () => { if (state.allAnalysts) { state.allAnalysts = false; $('#all-analysts')?.remove(); } else toAllAnalysts(); } }, t('compareAnalysts')),
@@ -2612,16 +2767,28 @@ function fillSide(stocks, side) {
   sideWatch.observe(stocks);
   fit();
 }
+/** The first visit: until market prices are set up, the page starts by saying what one can do, and what is missing. */
+function startCard() {
+  const v = sharedAnalyses().find((x) => x.company === 'apple') ?? sharedAnalyses()[0], c = v && state.companies[v.company];
+  if (!c) return needsPrices(t('marketNeeds'));
+  const step = (id, n, main, words, fn) => el('div', { class: 'start-step', id }, el('h3', {}, el('span', { class: 'num', 'aria-hidden': 'true' }, `${n}`), t(words)), el('p', {}, t(`${words}Text`)), el('button', { class: `btn small${main ? '' : ' ghost'}`, onclick: fn }, t(`${words}Do`, { name: c.name })));
+  return el('div', { class: 'card', id: 'start-here' }, el('h1', {}, t('startTitle')), el('p', {}, t('startText')),
+    el('div', { class: 'start-steps' },
+      step('start-read', 1, false, 'startRead', () => openValuation(v)),
+      step('start-prices', 2, true, 'startPrices', toPrices),
+      step('start-own', 3, false, 'startOwn', () => go('value', { id: c.id }))),
+    el('p', { class: 'small muted' }, t('startWhy')));
+}
 function renderHome() {
   if (!state.social) return;
   const rows = state.order.map((id) => { const c = state.companies[id]; return { id, c, price: c.marketPrice, value: consensus(id).value }; }).filter((r) => r.value != null);
-  const { below, above } = rankGaps(rows, 3), gapRow = (r) => ({ name: r.c.name, note: r.c.ticker, value: el('strong', {}, gapWords(r.gap)), open: () => openCompany(r.id) });
+  const { under, over } = rankGaps(rows, 3), gapRow = (r) => ({ name: r.c.name, note: r.c.ticker, value: [el('strong', {}, gapWords(r.gap)), el('span', { class: 'small muted' }, ` ${t('ofMarket')}`)], open: () => openCompany(r.id) });
   const ranks = priced()
-    ? el('div', { class: 'home-boxes' }, shortBox('rank-below', t('rankBelowTitle'), below.map(gapRow)), shortBox('rank-above', t('rankAboveTitle'), above.map(gapRow)))
-    : el('div', { class: 'card', id: 'rank-needs' }, el('h2', {}, t('rankBothTitle')), needsPrices(t('rankNeeds')));
+    ? el('div', { class: 'home-boxes' }, shortBox('rank-under', t('rankUnderTitle'), under.map(gapRow), t('rankNote')), shortBox('rank-over', t('rankOverTitle'), over.map(gapRow), t('rankNote')))
+    : '';
   const stocks = el('div', { class: 'home-stocks' }, ranks, stocksCard()), side = el('div', { class: 'home-side' }, analystsCard(), sideBoxes());
   $('#screen-home').replaceChildren(
-    marketsCard(),
+    priced() ? marketsCard() : startCard(),
     // The prices against the analysts first, then their analyses, then what people say (founder, decision 094).
     el('div', { class: 'home-top' }, stocks, side),
     state.allAnalysts ? el('div', { class: 'card', id: 'all-analysts' }, el('h2', {}, t('allAnalystsTitle', { n: state.social.analysts.length })), analystsTable()) : '',
@@ -2646,14 +2813,16 @@ function renderAccount() {
   markAccount();
 }
 function markAccount() { const b = $('#account-btn'); if (state.screen === 'analyst' && state.pageId === 'me') b?.setAttribute('aria-current', 'page'); else b?.removeAttribute('aria-current'); }
-function setX(handle, pass, picture) {
+function setX(handle, pass, picture, session, id) {
+  if (!handle && signedIn()) tell({ do: 'signout' }, { quiet: true });
   if (!handle && state.x?.pass) fetch(`${API}/api/x/forget`, { headers: { 'x-pass': state.x.pass } }).catch(() => {});
-  state.x = handle ? { handle, ...(pass ? { pass } : {}), ...(picture ? { picture } : {}) } : null;
+  state.x = handle ? { handle, ...(pass ? { pass } : {}), ...(picture ? { picture } : {}), ...(session ? { session, id } : {}) } : null;
   store.set('x', state.x);
+  if (!state.x) { state.care = null; applyShared(); }
   renderAccount(); closeSheet(); go(myTab() ?? state.screen, { id: state.pageId, scroll: false });
 }
 async function openSignIn() {
-  if (state.x) { go('settings'); return; }
+  if (signedIn()) { go('settings'); return; }
   // X shows its sign-in page only for an app registered with it. Until then, say so plainly.
   const ready = await fetch(`${API}/api/x/status`).then((r) => r.json()).then((j) => j.ready === true, () => false);
   if (ready) { location.href = `${API}/api/x/start`; return; }
@@ -2666,16 +2835,16 @@ async function returnFromX() {
   history.replaceState(null, '', `${location.pathname}${location.hash}`);
   if (error) { toast(t(`signInError.${['declined', 'expired', 'notready'].includes(error) ? error : 'failed'}`)); return; }
   const p = await fetch(`${API}/api/x/result?ticket=${encodeURIComponent(ticket)}`).then((r) => (r.ok ? r.json() : null), () => null);
-  if (p?.handle) { setX(p.handle, p.pass, p.picture); toast(t('signedInAs', { handle: p.handle })); } else toast(t('signInError.failed'));
+  if (p?.handle) { setX(p.handle, p.pass, p.picture, p.session, p.id); toast(t('signedInAs', { handle: p.handle })); return true; } else toast(t('signInError.failed'));
 }
 // Your own analysis as a post on X (decision 097): a post is proposed, you change it as you like, then X's own page opens with the text
 // ready and you press Post there.
 function shareText(v, r) {
-  const c = state.companies[v.company], range = rangeOfValues(r, v.scenarios), g = c.marketPrice ? priceGap(c.marketPrice, r.perShare) : null;
+  const c = state.companies[v.company], range = rangeOfValues(r, v.scenarios), g = c.marketPrice ? marketGap(c.marketPrice, r.perShare) : null;
   const head = t('postHead', { name: c.name, ticker: c.ticker, value: money(r.perShare), range: range && !range.single ? t('postRange', { range: rangeText(range) }) : '' })
-    + (g == null ? '' : ` ${Math.abs(g) < 0.005 ? t('postAt') : t('postGap', { gap: gapWords(g) })}`);
-  // A company opened by search is on this browser only: the link then leads to the site.
-  return fitPost(head, v.summary ?? '', t('postTail', { link: `https://deanalyst.org/${c.id.startsWith('cik-') ? '' : `#stock/${c.id}`}` }));
+    + (g == null ? '' : ` ${Math.abs(g) < 0.005 ? t('postAt') : t('postGap', { gap: gapTextOf(g) })}`);
+  // A company opened by search is on this browser only: the link then leads to its stock page, which looks its ticker up.
+  return fitPost(head, v.summary ?? '', t('postTail', { link: `https://deanalyst.org/${v.sent && !c.id.startsWith('cik-') ? `#analysis/${v.id}` : `#stock/${stockName(c)}`}` }));
 }
 /** The proposed post, to change before X opens. `fresh`: the analysis has just been published. */
 function openPost(v, fresh = false) {
@@ -2703,6 +2872,165 @@ function shareOnX(v) {
 // DeAnalyst's own account on X: at the foot of every page, and in About.
 const ourXLink = () => el('a', { class: 'our-x', href: 'https://x.com/deanalystorg', target: '_blank', rel: 'noopener noreferrer' }, xWords('ourX'));
 
+// ---------- The shared place (decision 103) ----------
+// Published analyses, chats, likes, stars and follows are on the server, under each person's X name. Anyone reads; writing asks for the
+// session given at the sign-in. Private analyses and drafts stay in this browser and are never sent.
+let aiOnly = { analysts: [], valuations: [] };
+const signedIn = () => !!state.x?.session;
+const keepPublished = () => store.set('published2', state.published);
+const COLOURS = ['#2B3F73', '#2F6DB5', '#6B4E9B', '#1F7A6B', '#9C3B2E', '#8A5A1C', '#4B6B2F', '#7A3560'];
+const likesOf = (id) => Math.max(0, (state.shared?.likes[id] ?? 0) - (signedIn() && state.likes.has(id) ? 1 : 0)); // one's own is added where it is shown
+/** Puts what the server gave beside the AI analysts. One's own work there is one's own here, on every device. */
+function applyShared(d = state.shared) {
+  if (!d || !state.social) return;
+  state.shared = d;
+  const me = signedIn() ? state.x.id : null, here = new Set(state.published.filter((v) => v.sent).map((v) => v.id));
+  const persons = d.people.filter((p) => p.id !== me).map((p) => ({ id: p.id, name: `@${p.handle}`, realName: p.name, handle: p.handle, x: p.handle, initials: p.handle.slice(0, 2).toUpperCase(), colour: COLOURS[Number(p.id.slice(-3).replace(/\D/g, '')) % COLOURS.length], since: p.since, picture: p.picture, bio: '', followers: d.followers[p.id] ?? 0 }));
+  const works = d.works.filter((v) => v.analyst !== me && !here.has(v.id)), writers = new Set(d.works.map((v) => v.analyst));
+  const rated = (v) => { const [total, n] = d.stars[v.id] ?? [0, 0], own = signedIn() ? state.ratings[v.id] ?? 0 : 0, count = n - (own && n ? 1 : 0); return { ...v, ratings: { count, average: count ? (total - own) / count : 0 } }; };
+  state.social.analysts = [...aiOnly.analysts.map((p) => ({ ...p, followers: d.followers[p.id] ?? 0 })), ...persons.filter((p) => writers.has(p.id))];
+  state.social.readers = persons.filter((p) => !writers.has(p.id));
+  state.social.valuations = [...aiOnly.valuations, ...works].map(rated);
+  state.social.posts = d.posts.map((x) => ({ ...x, who: x.who === me && me ? 'me' : x.who, shared: true, likes: likesOf(x.id) }));
+  if (me) {
+    const mine = d.works.filter((v) => v.analyst === me).map((v) => rated({ ...v, analyst: 'me', shared: true, sent: true })), ids = new Set(mine.map((v) => v.id));
+    // Taken back on another device, or hidden: here it is one's own only.
+    const rest = state.published.filter((v) => !ids.has(v.id)).map((v) => (v.sent ? { ...v, sent: false, shared: false } : v));
+    const when = (v) => v.at ?? `${v.date}T00:00:00.000Z`;
+    state.published = [...mine, ...rest].sort((a, b) => when(b).localeCompare(when(a)));
+    keepPublished();
+  }
+}
+/** Reads what everyone shared; the page is drawn again only when something changed and nothing is being written. */
+async function readShared({ draw = true } = {}) {
+  const since = state.shared?.version, d = await fetch(`${API}/api/shared${since ? `?since=${encodeURIComponent(since)}` : ''}`).then((r) => (r.ok ? r.json() : null), () => null);
+  state.sharedDown = !d;
+  if (!d || d.same) return;
+  applyShared(d);
+  if (draw) drawShared();
+}
+function drawShared() {
+  const at = document.activeElement, busy = [...document.querySelectorAll('main textarea, main input')].some((x) => x === at || (x.tagName === 'TEXTAREA' && x.value));
+  if (!state.social || busy || myTab() || !$('#sheet').hidden || !['home', 'stock', 'analysis', 'analyst', 'mine'].includes(state.screen)) return;
+  renderPage(); renderStrip();
+}
+/** What only the person sees of their own: likes, stars, follows. A session that has ended is said, and they are signed out here. */
+async function readMine() {
+  if (!state.x) return;
+  // Signed in before there was a shared place: X has to be asked once more. Without the server, nothing is changed.
+  if (!signedIn()) { if (state.shared) { state.x = null; store.set('x', null); renderAccount(); toast(t('signInOnceMore')); } return; }
+  const r = await fetch(`${API}/api/shared/mine`, { headers: { 'x-session': state.x.session } }).catch(() => null);
+  if (r?.status === 401) { state.x = null; store.set('x', null); renderAccount(); applyShared(); toast(t('sessionOver')); return; }
+  const m = r?.ok ? await r.json() : null;
+  if (!m) return;
+  state.likes = new Set(m.likes); state.ratings = m.stars; state.follows = new Set(m.follows);
+  store.set('likes', m.likes); store.set('analysisRatings', m.stars); store.set('follows', m.follows);
+  state.care = m.moderator ? m : null;
+  if (m.stopped) toast(t('tellError.stopped'));
+  applyShared();
+}
+/** Just signed in: what was marked in this browser before goes along, then everything is read again. */
+async function firstSteps() {
+  if (!signedIn()) return;
+  const known = new Set(state.social.valuations.map((v) => v.id)), stars = Object.fromEntries(Object.entries(state.ratings).filter(([id]) => known.has(id)));
+  const likes = [...state.likes].filter((id) => /^(a-|p-)/.test(id)), follows = [...state.follows].filter((id) => analyst(id));
+  if (likes.length || follows.length || Object.keys(stars).length) await tell({ do: 'marks', likes, stars, follows }, { quiet: true });
+  if (myPictureUse() === 'none' && state.picture.use === 'none') await tell({ do: 'picture', on: false }, { quiet: true });
+  await readShared({ draw: false });
+  await readMine();
+}
+/** Sends one writing. Gives the server's answer, or null once the reason has been said. */
+async function tell(what, { quiet = false } = {}) {
+  if (!signedIn()) return null;
+  let r = null, body = null;
+  try { r = await fetch(`${API}/api/shared/do`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': state.x.session }, body: JSON.stringify(what) }); body = await r.json(); } catch { /* said below */ }
+  if (r?.ok) { if (!['signout', 'leave'].includes(what.do)) readShared({ draw: false }); return body; }
+  if (!quiet) toast(t(`tellError.${['signin', 'slow', 'full', 'gone', 'stopped', 'own'].includes(body?.error) ? body.error : body ? 'refused' : 'network'}`));
+  return null;
+}
+async function sendPost(text, { re = null, to = null } = {}) {
+  const r = await tell({ do: 'post', text, re, to });
+  if (r && !state.social.posts.some((x) => x.id === r.post.id)) state.social.posts.push({ ...r.post, who: 'me', shared: true, likes: 0 });
+  return !!r;
+}
+/** Publishes an analysis: the server dates it and names it. The private one it was is replaced. */
+async function sendWork(v) {
+  const r = await tell({ do: 'work', work: v });
+  if (!r) return null;
+  const done = { ...r.work, analyst: 'me', shared: true, sent: true }, old = rootOf(v), root = rootOf(done);
+  state.published = [done, ...state.published.filter((x) => x.id !== v.id && x.id !== done.id).map((x) => (rootOf(x) === old && !x.sent ? { ...x, root } : x))];
+  keepPublished();
+  return done;
+}
+async function publishKept(v) {
+  if (!v.summary) { openSummary(v); return; }
+  if (!signedIn()) { store.set('publishAfter', v.id); askSignIn('signInToPublish'); return; }
+  const done = await sendWork(v);
+  if (!done) return;
+  toast(t('publishDone')); go('analysis', { id: done.id }); openPost(done, true);
+}
+/** An analysis kept without a word about it gets one before it is published. */
+function openSummary(v) {
+  const box = el('textarea', { rows: 3, maxlength: '500', placeholder: t('summaryPlaceholder'), 'aria-label': t('summaryLabel') });
+  openSheet(el('div', { id: 'add-summary' }, el('h2', {}, t('summaryLabel')), el('p', { class: 'small muted' }, t('summaryFirst')), box,
+    el('div', { class: 'row' }, el('button', { class: 'btn', onclick: () => { v.summary = box.value.trim(); if (!v.summary) { box.focus(); return; } keepPublished(); closeSheet(); publishKept(v); } }, t('publishIt')))));
+  box.focus();
+}
+/** The analysis one chose to publish before signing in, once back from X. */
+async function publishWaiting() {
+  const id = store.get('publishAfter', null), v = id && state.published.find((x) => x.id === id);
+  if (!id || !signedIn()) return;
+  store.set('publishAfter', null);
+  if (v && !v.sent) await publishKept(v);
+}
+/** Takes an analysis off the site, all versions of it; it stays in this browser. */
+async function takeBack(v) {
+  if (!window.confirm(t('takeBackAsk'))) return;
+  if (!signedIn()) { askSignIn('signInToMark'); return; }
+  if (!await tell({ do: 'remove', kind: 'work', id: v.id })) return;
+  state.published = state.published.map((x) => (rootOf(x) === rootOf(v) ? { ...x, sent: false, shared: false } : x));
+  keepPublished(); toast(t('takenBack')); renderPage();
+}
+function askSignIn(why) {
+  openSheet(el('div', { id: 'sign-in' }, el('h2', {}, t('signInX')), el('p', {}, t(why)), el('p', { class: 'small muted' }, t('signInKept')),
+    el('button', { class: 'btn x-btn', onclick: openSignIn }, xWords('signInX'))));
+}
+/** Under a post or an analysis: take back one's own, report another's; a moderator may hide it. `local`: written before the shared place, here only. */
+function careActs(kind, id, p, local = false) {
+  if (p.id === 'me') return kind === 'post' ? el('button', { class: 'act', 'data-remove': id, onclick: async () => {
+    if (!window.confirm(t('removeAsk'))) return;
+    if (local) { state.posts = state.posts.filter((x) => x.id !== id); store.set('posts', state.posts); } else { if (!await tell({ do: 'remove', kind, id })) return; await readShared({ draw: false }); }
+    renderPage();
+  } }, t('remove')) : null;
+  return [el('button', { class: 'act', 'data-report': id, onclick: () => (signedIn() ? openReport(kind, id) : askSignIn('signInToMark')) }, t('report')),
+    state.care ? el('button', { class: 'act', 'data-hide': id, onclick: () => careDo({ do: 'hide', kind, id }) }, t('hide')) : null];
+}
+function openReport(kind, id) {
+  openSheet(el('div', { id: 'report' }, el('h2', {}, t('reportTitle')), el('p', { class: 'small muted' }, t('reportText')),
+    el('div', { class: 'row' }, ['spam', 'abuse', 'false', 'other'].map((why) => el('button', { class: 'btn small ghost', 'data-why': why, onclick: async () => { if (await tell({ do: 'report', kind, id, why })) { closeSheet(); toast(t('reported')); } } }, t(`reportWhy.${why}`))))));
+}
+async function careDo(what) { if (!await tell(what)) return; await readShared({ draw: false }); await readMine(); renderPage(); }
+/** For those who look after the place: what was reported, what is hidden, who is stopped. */
+function careCard() {
+  const m = state.care;
+  if (!m) return null;
+  const line = (words, ...acts) => el('div', { class: 'hyp' }, words, el('div', { class: 'acts' }, acts)), act = (words, what) => el('button', { class: 'act', onclick: () => careDo(what) }, t(words));
+  return el('div', { class: 'card', id: 'care' }, el('h2', {}, t('careTitle')), m.reports.length ? null : el('p', { class: 'muted' }, t('careNone')),
+    m.reports.map((r) => line([el('div', { class: 'small muted' }, t('careLine', { by: r.by, who: r.who ?? '–', why: t(`reportWhy.${r.why}`) })), el('div', {}, r.text || '–')],
+      r.who ? [act('hide', { do: 'hide', kind: r.kind, id: r.id }), act('careStop', { do: 'ban', id: r.whoId })] : null, act('careSettled', { do: 'settled', id: r.id }))),
+    m.hidden.length ? [el('h3', {}, t('careHidden')), m.hidden.map((id) => line(el('span', { class: 'small' }, id), act('careShow', { do: 'hide', kind: id.startsWith('p-') ? 'post' : 'work', id, on: false })))] : null,
+    m.banned.length ? [el('h3', {}, t('careStopped')), m.banned.map((p) => line(`@${p.handle}`, act('careAllow', { do: 'ban', id: p.id, on: false })))] : null);
+}
+/** Settings: delete everything one has on the server. */
+function leaveCard() {
+  return el('div', { class: 'card', id: 'leave-card' }, el('h2', {}, t('leaveTitle')), el('p', { class: 'small muted' }, t('leaveText')),
+    el('button', { class: 'btn small ghost', id: 'leave', onclick: async () => {
+      if (!window.confirm(t('leaveAsk')) || !await tell({ do: 'leave' })) return;
+      state.published = state.published.map((v) => ({ ...v, sent: false, shared: false })); keepPublished();
+      state.x = { ...state.x, session: undefined }; await readShared({ draw: false }); setX(null); go('home'); toast(t('leaveDone'));
+    } }, t('leaveDo')));
+}
+
 // ---------- About ----------
 // What the site is, who its analysts are and until when, then where every figure comes from: said once here, not under each box.
 const toAbout = (id) => { go('about'); $(`#${id}`)?.scrollIntoView({ block: 'start' }); };
@@ -2716,7 +3044,7 @@ function renderAbout() {
   const thinks = (p) => { go('analyst', { id: p.id }); $('[data-person="how"]')?.click(); };
   $('#screen-about').replaceChildren(
     pair(el('section', { class: 'card about-card', id: 'about' }, el('h1', {}, t('aboutTitle')), paras(t('about.what')),
-      el('div', { class: 'about-jumps' }, ['analysts', 'join', 'method', 'figures', 'you'].map((k) => el('button', { class: 'link-btn', 'data-jump': k, onclick: () => (k === 'method' ? go('method') : $(`#about-${k}`)?.scrollIntoView({ block: 'start' })) }, t(`about.jumps.${k}`))))),
+      el('div', { class: 'about-jumps' }, ['analysts', 'join', 'method', 'figures', 'rules', 'you'].map((k) => el('button', { class: 'link-btn', 'data-jump': k, onclick: () => (k === 'method' ? go('method') : $(`#about-${k}`)?.scrollIntoView({ block: 'start' })) }, t(`about.jumps.${k}`))))),
       card('about-retire', t('about.retireTitle'), paras(t('about.retire')))),
     ai.length ? card('about-analysts', t('about.whoTitle'),
       paras([t('about.who', { n: ai.length, model: ai[0].model, works: new Set(works.map((v) => `${v.analyst} ${v.company}`)).size, stocks: new Set(works.map((v) => v.company)).size })]),
@@ -2731,7 +3059,9 @@ function renderAbout() {
       part(t('about.pricesTitle'), t('about.prices', { provider: provider.name }), t('keyNote', { provider: provider.name })),
       part(t('about.marketTitle'), t('about.market'),
         live ? t('about.marketLive', { provider: provider.name, time: quoteTime() }) : [t('about.marketSample'), ' ', el('button', { class: 'link-btn', onclick: toPrices }, t('addKey'))]))),
+    card('about-rules', t('about.rulesTitle'), paras([t('about.rules')]), list(t('about.ruleList')), paras([t('about.ruleCare')])),
     card('about-you', t('about.youTitle'), el('div', { class: 'about' },
+      part(t('about.sharedTitle'), ...t('about.shared')),
       part(t('about.keptTitle'), t('about.kept')),
       part(t('about.xTitle'), t('about.x')))));
   renderLesson();
@@ -2747,7 +3077,7 @@ function renderMine() {
   const rows = ids.map((id) => {
     const c = state.companies[id], k = consensus(id), draft = drafts[id], done = state.published.find((v) => v.company === id);
     const r = draft ? weightedOf(c, state.models[id]) : done ? valuationOf(done) : null;
-    return { id, c, k, draft, done, value: r?.ok ? r.perShare : null, last: reviewChange(k), gap: k.value != null && c.marketPrice ? priceGap(c.marketPrice, k.value) : null };
+    return { id, c, k, draft, done, value: r?.ok ? r.perShare : null, last: reviewChange(k), gap: k.value != null && c.marketPrice ? marketGap(c.marketPrice, k.value) : null };
   });
   const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
   const star = (x) => { const on = state.myStocks.includes(x.id); return el('button', { class: 'star-btn', 'data-star': x.id, 'aria-pressed': String(on), title: t(on ? 'unfollowStock' : 'followStock', { name: x.c.name }), 'aria-label': t(on ? 'unfollowStock' : 'followStock', { name: x.c.name }), onclick: stop(() => (on ? removeStock(x.id) : addStock(x.id))) }, on ? '★' : '☆'); };
@@ -2759,6 +3089,7 @@ function renderMine() {
       x.draft ? el('button', { class: 'link-btn small', onclick: stop(() => { if (window.confirm(t('dropDraftAsk', { name: x.c.name }))) { dropDraft(x.id); renderMine(); } }) }, t('workDrop')) : null));
   const others = state.order.filter((id) => !ids.includes(id));
   $('#screen-mine').replaceChildren(el('div', { class: 'card', id: 'my-stocks' }, el('h1', {}, t('myStocksTitle')), el('p', { class: 'muted' }, t('myStocksLead')),
+    rows.length ? priceCall() : null,
     rows.length ? sortTable('my-stocks-table', [
       { key: 'name', label: t('rankStock'), text: true, by: (x) => x.c.name, cell: (x) => el('div', { class: 'star-name' }, star(x), el('div', {}, el('strong', {}, x.c.name), el('div', { class: 'small muted' }, x.c.ticker))) },
       { key: 'price', label: t('resMarket'), by: (x) => changeOf(x.c), cell: (x) => (x.c.marketPrice ? [money(x.c.marketPrice), el('div', { class: 'small' }, changeTag(x.c))] : '–') },
@@ -2766,7 +3097,7 @@ function renderMine() {
       { key: 'gap', label: t('rankGap'), wide: true, by: (x) => x.gap, cell: (x) => gapMeter(x.gap, x.c, x.k.value) },
       { key: 'last', label: t('lastReview'), wide: true, left: true, by: (x) => x.last?.date, cell: (x) => (x.last ? [`${x.last.who.name}, ${dayMonth(x.last.date)}`, el('div', { class: 'small muted' }, x.last.change == null ? t('firstReview') : t('movedAverage', { d: pctSigned(x.last.change, 1) }))] : '–') },
       { key: 'work', label: t('myAnalysisCol'), by: (x) => x.draft?.at ?? x.done?.date, cell: work },
-    ], rows, { sort: { key: 'name', dir: 1 }, open: (x) => openCompany(x.id) }) : el('p', {}, t('myStocksEmpty')),
+    ].filter((k) => rows.some((x) => x.c.marketPrice) || !['price', 'gap'].includes(k.key)), rows, { sort: { key: 'name', dir: 1 }, open: (x) => openCompany(x.id) }) : el('p', {}, t('myStocksEmpty')),
     others.length ? [el('h3', { class: 'sl-more' }, t('myStocksMore')), el('div', { class: 'row' }, others.map((id) => el('button', { class: 'btn small ghost', 'data-add': id, 'aria-label': t('addStockNamed', { name: state.companies[id].name }), onclick: () => addStock(id) }, `+ ${state.companies[id].name}`)))] : null,
     el('p', { class: 'small', style: 'margin:14px 0 0' }, el('button', { class: 'link-btn', onclick: () => $('#company-search')?.focus() }, t('findStock')))));
 }
@@ -2846,7 +3177,7 @@ function settingsCards() {
         el('div', { class: 'row' }, el('a', { class: 'btn small ghost', href: `https://x.com/${encodeURIComponent(state.x.handle)}`, target: '_blank', rel: 'noopener noreferrer' }, xWords('profileOnX')))]
       : [el('p', { class: 'muted' }, t('profileSignedOut')), el('button', { class: 'btn small x-btn', onclick: openSignIn }, xWords('signInX'))]);
   // Two columns on a wide screen: who one is, then the prices.
-  return [el('div', {}, account, pictureCard(), state.x ? tryFollowCard() : null), el('div', {}, keyCard())];
+  return [el('div', {}, account, pictureCard(), state.x ? tryFollowCard() : null, signedIn() ? leaveCard() : null), el('div', {}, keyCard())];
 }
 /** The Alerts tab of one's own page: what has come, and what one wants to be told. */
 function alertsCards() {
@@ -2856,7 +3187,7 @@ function alertsCards() {
     el('h3', { style: 'margin-top:12px' }, t('channel')),
     el('div', { class: 'channel' }, icon('alerts'), t('channelName')),
     el('p', { class: 'small muted', style: 'margin-top:8px' }, t('channelNote')));
-  return [el('div', { class: 'card', id: 'alerts-card' }, el('h2', {}, t('alertsTitle')), el('p', { class: 'muted' }, t('alertsNone'))), prefs];
+  return [careCard(), el('div', { class: 'card', id: 'alerts-card' }, el('h2', {}, t('alertsTitle')), el('p', { class: 'muted' }, t('alertsNone'))), prefs].filter(Boolean);
 }
 
 // ---------- Support ----------
@@ -2931,12 +3262,22 @@ async function init() {
   // Nobody is invented (decision 100): the AI analysts, and the reader. `readers` and `posts` wait for a store shared between visitors.
   state.social = { analysts: [], readers: [], valuations: [], posts: [] };
   addAiAnalysts(await later.ai);
+  aiOnly = { analysts: state.social.analysts, valuations: state.social.valuations };
   applyQuotes();
-  await returnFromX();
-  const route = () => { const [screen, id] = pageAt(location.hash); go(screen, { id, scroll: false, replace: true }); }; // an old address gives way to the new one, so Back does not return to it
+  const back = await returnFromX();
+  // What people shared is waited for a little; an address that leads to it waits until it is there.
+  const first = readShared({ draw: false }).then(() => (back ? firstSteps() : readMine()));
+  await (/^#(analysis\/w-|people\/x-)/.test(location.hash) ? first : Promise.race([first, new Promise((r) => { setTimeout(r, 2500); })]));
+  const route = () => {
+    const [screen, name] = pageAt(location.hash), stock = STOCK_PAGES.includes(screen) && name ? stockAt(state.companies, name) : null;
+    if (STOCK_PAGES.includes(screen) && name && !stock) openTyped(screen, name);
+    else go(screen, { id: stock ?? name, scroll: false, replace: true });
+  }; // an old address gives way to the new one, so Back does not return to it
   route();
   refreshQuotes();
   startAutoRefresh();
+  first.then(() => { drawShared(); return publishWaiting(); });
+  setInterval(() => { if (!document.hidden) readShared(); }, REFRESH_MS);
   window.addEventListener('hashchange', () => { closeSheet(); route(); });
 }
 init().catch((e) => { document.body.prepend(el('pre', { style: 'color:#9C3B2E;padding:12px' }, `${t('couldNotStart')} ${e.message}`)); });

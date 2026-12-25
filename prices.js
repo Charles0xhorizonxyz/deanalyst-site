@@ -20,8 +20,8 @@ export const FUNDS = [
 /** The day's change of a quote, as a share of the previous close; null when it cannot be said. */
 export const dayChange = (q) => (q && q.prev > 0 && q.price > 0 ? q.price / q.prev - 1 : null);
 
-/** How far the price stands from a value, as a share of the value: -0.2 is "20% below the value". */
-export const priceGap = (price, value) => (price > 0 && value > 0 ? price / value - 1 : null);
+/** How far a value stands from the market price, as a share of the price: -0.2 is "20% below the market price" (decision 105). */
+export const marketGap = (price, value) => (price > 0 && value > 0 ? value / price - 1 : null);
 
 /**
  * How many boxes, and how many lines in each, fill `room` without passing it (decision 095). lines: how many each box could show;
@@ -45,14 +45,14 @@ export function fitBoxes(room, lines, head, line, min = 3) {
 }
 
 /**
- * The companies with a price and a community value, split in two lists: price below the value (furthest first),
- * and price above it (furthest first). A gap under half a percent is in neither.
+ * The companies with a price and a community value, split in two lists: undervalued, the value above the price (furthest first),
+ * and overvalued, the value below it (furthest first). A gap under half a percent is in neither.
  */
 export function rankGaps(rows, max = 5) {
-  const xs = rows.map((r) => ({ ...r, gap: priceGap(r.price, r.value) })).filter((r) => r.gap != null && Math.abs(r.gap) >= 0.005);
+  const xs = rows.map((r) => ({ ...r, gap: marketGap(r.price, r.value) })).filter((r) => r.gap != null && Math.abs(r.gap) >= 0.005);
   return {
-    below: xs.filter((r) => r.gap < 0).sort((a, b) => a.gap - b.gap).slice(0, max),
-    above: xs.filter((r) => r.gap > 0).sort((a, b) => b.gap - a.gap).slice(0, max),
+    under: xs.filter((r) => r.gap > 0).sort((a, b) => b.gap - a.gap).slice(0, max),
+    over: xs.filter((r) => r.gap < 0).sort((a, b) => a.gap - b.gap).slice(0, max),
   };
 }
 

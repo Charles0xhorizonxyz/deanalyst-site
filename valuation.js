@@ -5,7 +5,8 @@
 //   margin  free cash flow margin: free cash flow = sales x margin (decision 061; `netIncome` in the results is that flow)
 //   ret     required return, a yearly rate: each quarter is discounted by (1 + ret)^(1/4)
 // The value of a share is the present value of all future free cash flow, divided by the shares. That flow is
-// already after interest, tax and investments, so no cash or debt is added: it is what belongs to shareholders.
+// already after interest, tax and investments, so debt is not taken off again. Cash at hand can be added, as one
+// amount of today (`cash` in the base, decision 108), and so can other amounts, above or below zero (`other`, 109): they are not in any future flow.
 // The value is that of today: base.elapsed is the part of a year gone since the last reported quarter ended.
 // The horizon is up to 124 quarters (30 years and the first of the long term). After it, the last quarter's growth, margin and return continue
 // forever (Gordon growth on the last four quarters, so the seasonal pattern carries on).
@@ -156,13 +157,15 @@ export function valueScenario(base, path) {
   }
   const terminalValue = nextYear * (1 + rT) / (rT - gT);
   const pvTerminal = terminalValue * discount;
-  const equity = pvSum + pvTerminal;
+  const cash = Number.isFinite(base.cash) ? base.cash : 0;
+  const other = Number.isFinite(base.other) ? base.other : 0;
+  const equity = pvSum + pvTerminal + cash + other;
   const perShare = equity / base.shares;
   if (!Number.isFinite(perShare)) return err('overflow', 'These inputs give a value too large to compute. Bring the numbers closer to reality.');
   return {
     ok: true, quarters, pvForecast: pvSum,
     terminal: { growth: gT, margin: mT, ret: rT, nextYearProfit, value: terminalValue, discount, pv: pvTerminal },
-    equity, shares: base.shares, perShare,
+    cash, other, equity, shares: base.shares, perShare,
     terminalShare: equity !== 0 ? pvTerminal / equity : 0,
   };
 }

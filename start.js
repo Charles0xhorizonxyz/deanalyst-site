@@ -42,6 +42,23 @@ export function moneyEarns({ profit, equity, debt = 0 }) {
   const capital = equity == null ? NaN : equity + (debt ?? 0);
   return profit > 0 && capital > 0 ? profit / capital : null;
 }
+/**
+ * The cash of a company that can be added to the value of its future cash flows (decision 108). It is its cash and securities less
+ * its debt, less what it has used since that date, less today's worth of the interest that cash earns, which is already in its free cash flow.
+ * o: { cash, debt, used: the free cash flow since then when below zero, tax, rate: the government's, finance: a bank, an insurer or a regulated utility }
+ * Returns { n, net, used, interest, why }: n is what counts, never below zero; why is 'finance', 'unknown' or 'debt' when nothing does.
+ */
+export function spareCash({ cash, debt, used = 0, tax = null, rate, finance = false }) {
+  const none = (why, net = null) => ({ n: 0, net, used: 0, interest: 0, why });
+  if (finance) return none('finance');
+  if (!Number.isFinite(cash) || !Number.isFinite(debt)) return none('unknown');
+  const net = cash - debt, gone = Math.min(0, used || 0), left = net + gone;
+  if (!(left > 0)) return { ...none('debt', net), used: gone };
+  // A tax rate that is missing or odd, as after a one-off gain, is taken as the usual 21%.
+  // Interest for ever at the government's rate, after tax, at today's worth with the usual return.
+  const interest = (left * rate * (1 - (tax >= 0 && tax <= 0.35 && tax != null ? tax : 0.21))) / (rate + USUAL_SPREAD);
+  return { n: Math.round(left - interest), net, used: gone, interest, why: null };
+}
 /** The profit of a quarter that belongs to the common shares. A bank's preferred dividends are already set apart in its free cash flow. */
 export const ownProfit = (x) => x.netIncome - (x.kept == null ? x.preferred ?? 0 : 0);
 export const RAMP_YEARS = 10, TURN_YEARS = 5; // a company with losses reaches its margin in year 5
