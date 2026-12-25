@@ -491,6 +491,7 @@ export const STRINGS = {
     priceNeedsKey: 'The price of every stock comes with your own free data key.',
     priceKeyLink: 'Add my free key',
     priceNone: 'No price found for this stock.',
+    priceMissing: 'Missing',
     // The invitation where a price is missing (decision 110)
     priceCall: { none: 'Market prices are missing.', paused: 'Market prices are switched off.', problem: 'Market prices do not come.' },
     priceCallText: { none: 'Add your own free data key, once, to see each price and how far the analysts’ value stands from it. It takes about two minutes.', paused: 'Your key is kept: switch the prices on to see each price again.' },

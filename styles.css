@@ -459,6 +459,7 @@ a.btn { text-decoration: none; }
 #start-prices { border-color: var(--indigo); }
 .price-call { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 10px 0 14px; padding: 12px 14px; border: 1px solid #A8792B; border-radius: 10px; background: #FBF5E9; }
 .price-call > div { flex: 1 1 260px; }
+.no-price { color: #8A5A12; font-style: italic; white-space: nowrap; }
 .needs-prices { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .tiles { display: flex; flex: 1; flex-wrap: wrap; justify-content: space-between; gap: 4px 28px; }
 .tile { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }

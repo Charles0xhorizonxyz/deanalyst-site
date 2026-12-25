@@ -2189,12 +2189,12 @@ function lineOf(v) {
 }
 const viewCols = () => [
   { key: 'value', label: t('colValue'), by: (x) => x.value, cell: (x) => (x.value == null ? t('noValue') : [el('strong', {}, money(x.value)), x.range && !x.range.single ? el('div', { class: 'small muted' }, rangeText(x.range)) : null]) },
-  { key: 'gap', label: t('rankGap'), by: (x) => x.gap, cell: (x) => gapMeter(x.gap, x.c, x.value), priced: true },
+  { key: 'gap', label: t('rankGap'), by: (x) => x.gap, cell: (x) => (x.c.marketPrice ? gapMeter(x.gap, x.c, x.value) : noPrice()) },
   { key: 'growth', label: t('colGrowth'), wide: true, by: (x) => x.view.growth, cell: (x) => signedPct(x.view.growth) },
   { key: 'margin', label: t('compareCash'), wide: true, by: (x) => x.view.margin, cell: (x) => signedPct(x.view.margin) },
   { key: 'spread', label: t('colReturn'), wide: true, by: (x) => x.view.spread, cell: (x) => signedPct(x.view.spread) },
   { key: 'date', label: t('colUpdated'), wide: true, by: (x) => x.v.date, cell: (x) => shortDate(x.v.date) },
-].filter((k) => !k.priced || state.order.some((id) => state.companies[id].marketPrice));
+];
 /** The graphs of an analysis, to read: the same as where one works, without the controls. */
 function stillGraphs(c, m, { title, mine, implies = true, notes = [] }) {
   const chart = el('div', { class: 'chart' }), split = el('div', { class: 'value-split' }), bar = el('div', { class: 'period-bar' }), strips = el('div', { class: 'strips still' }), figures = el('div', { class: 'calc-wrap' });
@@ -2242,7 +2242,6 @@ function stocksCard() {
   const f = state.stocksFilter ??= { group: '' }, redraw = () => card.replaceWith(stocksCard());
   const all = state.order.map((id) => { const c = state.companies[id], k = consensus(id), top = [...k.xs].sort((a, b) => analystWeight(votesOn(b.v)) - analystWeight(votesOn(a.v))); return { id, c, k, top, last: reviewChange(k), cap: capOf(c), group: levelsOf(c)?.[1]?.name ?? null, gap: k.value != null && c.marketPrice ? marketGap(c.marketPrice, k.value) : null }; })
     .filter((x) => x.k.n).sort((a, b) => (b.cap ?? -1) - (a.cap ?? -1) || yearSales(b.c) - yearSales(a.c)).map((x, i) => ({ ...x, rank: i + 1 }));
-  // Without prices, the columns that need one are left out rather than shown empty.
   const some = all.some((x) => x.c.marketPrice);
   const rows = all.filter((x) => !f.group || x.group === f.group);
   const to = (v) => (e) => { e.stopPropagation(); openValuation(v); };
@@ -2254,13 +2253,13 @@ function stocksCard() {
     rows.length ? sortTable('stocks-table', [
       { key: 'rank', label: '#', text: true, wide: true, by: (x) => x.rank, cell: (x) => el('span', { class: 'muted' }, String(x.rank)) },
       { key: 'name', label: t('rankStock'), text: true, left: true, by: (x) => x.c.name, cell: (x) => [el('strong', {}, x.c.name), el('div', { class: 'small muted' }, x.c.ticker)] },
-      { key: 'price', label: t('colPrice'), by: (x) => x.c.marketPrice, cell: (x) => (x.c.marketPrice ? [money(x.c.marketPrice), el('div', { class: 'small' }, changeTag(x.c))] : '–') },
+      { key: 'price', label: t('colPrice'), by: (x) => x.c.marketPrice, cell: (x) => (x.c.marketPrice ? [money(x.c.marketPrice), el('div', { class: 'small' }, changeTag(x.c))] : noPrice()) },
       { key: 'cap', label: t('colCap'), wide: true, by: (x) => x.cap, cell: (x) => (x.cap == null ? '–' : bigMoney(x.cap)) },
       { key: 'value', label: t('communityValue'), wide: some, by: (x) => x.k.value, cell: (x) => (x.k.value == null ? '–' : [el('strong', {}, money(x.k.value)), el('div', { class: 'small muted' }, nAnalysts(x.k.n))]) },
-      { key: 'gap', label: t('rankGap'), by: (x) => x.gap, cell: (x) => [gapMeter(x.gap, x.c, x.k.value), el('div', { class: 'small muted' }, gapMoveWords(gapMove(x.c, x.k.value)))] },
-      { key: 'top', label: t('colTop'), text: true, left: true, by: (x) => analystWeight(votesOn(x.top[0].v)), cell: (x) => el('div', { class: 'faces' }, x.top.slice(0, votesOn(x.top[0].v).count ? 3 : 5).map(face), !votesOn(x.top[0].v).count ? null : el('span', { class: 'wide' }, el('button', { class: 'link-btn plain', onclick: to(x.top[0].v) }, analyst(x.top[0].v.analyst).name), el('div', { class: 'small muted' }, `★ ${votesOn(x.top[0].v).average.toFixed(1)}`))) },
+      { key: 'gap', label: t('rankGap'), by: (x) => x.gap, cell: (x) => (!x.c.marketPrice ? noPrice() : [gapMeter(x.gap, x.c, x.k.value), el('div', { class: 'small muted' }, gapMoveWords(gapMove(x.c, x.k.value)))]) },
+      { key: 'top', label: t('colTop'), text: true, left: true, wide: !some, by: (x) => analystWeight(votesOn(x.top[0].v)), cell: (x) => el('div', { class: 'faces' }, x.top.slice(0, votesOn(x.top[0].v).count ? 3 : 5).map(face), !votesOn(x.top[0].v).count ? null : el('span', { class: 'wide' }, el('button', { class: 'link-btn plain', onclick: to(x.top[0].v) }, analyst(x.top[0].v.analyst).name), el('div', { class: 'small muted' }, `★ ${votesOn(x.top[0].v).average.toFixed(1)}`))) },
       { key: 'last', label: t('lastReview'), wide: true, left: true, by: (x) => x.last?.date, cell: (x) => (x.last ? [`${x.last.who.name}, ${dayMonth(x.last.date)}`, el('div', { class: 'small muted' }, x.last.change == null ? t('firstReview') : t('movedAverage', { d: pctSigned(x.last.change, 1) }))] : '–') },
-    ].filter((k) => some || !['price', 'cap', 'gap'].includes(k.key)), rows, { sort: { key: some ? 'cap' : 'rank', dir: some ? -1 : 1 }, open: (x) => openCompany(x.id) }) : el('p', { class: 'muted' }, t('rankNone')));
+    ].filter((k) => some || k.key !== 'cap'), rows, { sort: { key: some ? 'cap' : 'rank', dir: some ? -1 : 1 }, open: (x) => openCompany(x.id) }) : el('p', { class: 'muted' }, t('rankNone')));
   return card;
 }
 
@@ -2615,6 +2614,8 @@ function shortBox(id, title, rows, note = null) {
 /** Said wherever real prices are needed and do not come: what they would show, and the way to set them. */
 /** Why no price shows, and the way to have one (decision 110): no key yet, prices switched off, or a key that does not answer. Null when prices come, or are on their way. */
 const whyNoPrice = () => (!priced() ? (state.feedKey ? 'paused' : 'none') : state.quoteError ? 'problem' : null);
+/** In a table, in place of a price or of a distance to it: said to be missing, or a dash while prices are on their way (decision 111). */
+const noPrice = () => (whyNoPrice() ? el('span', { class: 'no-price' }, t('priceMissing')) : '–');
 /** The invitation to set the prices, where a table or a figure needs them. Nothing when there are prices. */
 function priceCall() {
   const why = state.order.some((id) => state.companies[id].marketPrice) ? null : whyNoPrice();
@@ -3092,12 +3093,12 @@ function renderMine() {
     rows.length ? priceCall() : null,
     rows.length ? sortTable('my-stocks-table', [
       { key: 'name', label: t('rankStock'), text: true, by: (x) => x.c.name, cell: (x) => el('div', { class: 'star-name' }, star(x), el('div', {}, el('strong', {}, x.c.name), el('div', { class: 'small muted' }, x.c.ticker))) },
-      { key: 'price', label: t('resMarket'), by: (x) => changeOf(x.c), cell: (x) => (x.c.marketPrice ? [money(x.c.marketPrice), el('div', { class: 'small' }, changeTag(x.c))] : '–') },
+      { key: 'price', label: t('resMarket'), by: (x) => changeOf(x.c), cell: (x) => (x.c.marketPrice ? [money(x.c.marketPrice), el('div', { class: 'small' }, changeTag(x.c))] : noPrice()) },
       { key: 'avg', label: t('communityValue'), wide: true, by: (x) => x.k.value, cell: (x) => (x.k.value == null ? '–' : [money(x.k.value), el('div', { class: 'small muted' }, nAnalysts(x.k.n))]) },
-      { key: 'gap', label: t('rankGap'), wide: true, by: (x) => x.gap, cell: (x) => gapMeter(x.gap, x.c, x.k.value) },
+      { key: 'gap', label: t('rankGap'), wide: true, by: (x) => x.gap, cell: (x) => (x.c.marketPrice ? gapMeter(x.gap, x.c, x.k.value) : noPrice()) },
       { key: 'last', label: t('lastReview'), wide: true, left: true, by: (x) => x.last?.date, cell: (x) => (x.last ? [`${x.last.who.name}, ${dayMonth(x.last.date)}`, el('div', { class: 'small muted' }, x.last.change == null ? t('firstReview') : t('movedAverage', { d: pctSigned(x.last.change, 1) }))] : '–') },
       { key: 'work', label: t('myAnalysisCol'), by: (x) => x.draft?.at ?? x.done?.date, cell: work },
-    ].filter((k) => rows.some((x) => x.c.marketPrice) || !['price', 'gap'].includes(k.key)), rows, { sort: { key: 'name', dir: 1 }, open: (x) => openCompany(x.id) }) : el('p', {}, t('myStocksEmpty')),
+    ], rows, { sort: { key: 'name', dir: 1 }, open: (x) => openCompany(x.id) }) : el('p', {}, t('myStocksEmpty')),
     others.length ? [el('h3', { class: 'sl-more' }, t('myStocksMore')), el('div', { class: 'row' }, others.map((id) => el('button', { class: 'btn small ghost', 'data-add': id, 'aria-label': t('addStockNamed', { name: state.companies[id].name }), onclick: () => addStock(id) }, `+ ${state.companies[id].name}`)))] : null,
     el('p', { class: 'small', style: 'margin:14px 0 0' }, el('button', { class: 'link-btn', onclick: () => $('#company-search')?.focus() }, t('findStock')))));
 }
