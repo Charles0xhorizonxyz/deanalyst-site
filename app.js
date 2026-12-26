@@ -10,6 +10,7 @@ import { daysBetween, expectedRelease, fetchCalendar, orderResults, salesAhead, 
 import { SECTORS, SIZES, findStocks, sectorOf, sizeOf } from './groups.js';
 import { analystsMiddle, analystWeight, freshWorks, latestOfEach, varied, workKey } from './community.js';
 import { VERSION } from './version.js';
+import { historyOf } from './history.js';
 import { summaryOf, differences, checks, rootOf, versionsOf } from './review.js';
 import { factSheet, cashOver, returnBeside } from './factsheet.js';
 import { threads, pieces, stocksOf, inOrder } from './talk.js';
@@ -391,6 +392,18 @@ function openSheet(content) {
   s.scrollTop = 0;
 }
 function closeSheet() { $('#sheet').hidden = true; $('#sheet-backdrop').hidden = true; }
+/** A question in the site's own style, in place of the browser's box (decision 139). Gives null when the answer is no, else { on }, the state of the option if there is one. */
+function ask({ title, text, yes, option = null }) {
+  return new Promise((done) => {
+    const box = option ? el('input', { type: 'checkbox', id: 'ask-option', checked: option.on }) : null;
+    const d = el('dialog', { class: 'ask', 'aria-labelledby': 'ask-title' }, el('h2', { id: 'ask-title' }, title), el('p', {}, text), box ? el('label', { class: 'ask-option' }, box, option.label) : null,
+      el('div', { class: 'row' }, el('button', { class: 'btn ghost', id: 'ask-no', onclick: () => d.close('') }, t('cancelKey')), el('button', { class: 'btn', id: 'ask-yes', onclick: () => d.close('yes') }, yes)));
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(''); });
+    d.addEventListener('close', () => { const said = d.returnValue === 'yes'; d.remove(); done(said ? { on: box?.checked ?? true } : null); });
+    document.body.append(d);
+    d.showModal();
+  });
+}
 const ICONS = {
   pin: '<path d="M9 3h6l-1 7 4 4H6l4-4z"/><path d="M12 14v7"/>',
   mine: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h7"/>',
@@ -541,7 +554,8 @@ function renderValue() {
         el('span', {}, el('i', { style: 'background:var(--down)' }), t('lower')),
         el('span', {}, el('i', { style: 'background:var(--up)' }), t('higher')))),
     el('div', { class: 'card' }, el('details', { class: 'calc', id: 'calc' }, el('summary', {}, t('seeCalculation')), el('div', { id: 'calc-body' }))),
-    el('button', { class: 'btn block', onclick: () => go('publish') }, t('writeHypotheses')));
+    el('button', { class: 'btn block', onclick: () => go('publish') }, t('writeHypotheses')),
+    logCard(c.id));
   renderScenarios();
   renderGuidance(c, $('#guidance-card'));
   renderPeriods();
@@ -2046,9 +2060,10 @@ function renderPublish() {
         choice('curve-follows', 'curve', false, t('curveFollowsTitle'), t('curveFollowsNote'), redraw),
         over.length < m.scenarios.length ? el('p', { class: 'small muted' }, t('curveSomeAbs')) : null,
       ] : el('p', { class: 'small muted' }, t('curveAbs'))),
-    el('div', { class: 'field', role: 'radiogroup', 'aria-label': t('shareChoice'), onchange: () => { $('#publish-btn').textContent = t($('#share-no').checked ? 'keepButton' : 'publishButton'); } },
+    el('div', { class: 'field', role: 'radiogroup', 'aria-label': t('shareChoice'), onchange: () => { $('#publish-btn').textContent = t($('#share-no').checked ? 'keepButton' : 'publishButton'); if ($('#chat-choice')) $('#chat-choice').hidden = $('#share-no').checked; } },
       el('div', { class: 'choice-head' }, t('shareChoice')),
       el('label', { class: 'choice' }, el('input', { type: 'radio', name: 'share', id: 'share-yes', checked: true }), el('span', {}, el('strong', {}, t('shareYes')), el('span', { class: 'small muted' }, ` ${t('shareYesNote')}${signedIn() ? '' : ` ${t('shareNeedsX')}`}${c.id.startsWith('cik-') ? ` ${t('shareFound')}` : ''}`))),
+      chatChoice() ? el('label', { class: 'choice', id: 'chat-choice' }, el('input', { type: 'checkbox', id: 'share-chat', checked: state.published.find((v) => v.company === c.id)?.talk !== false }), el('span', {}, el('strong', {}, t('shareChat')), el('span', { class: 'small muted' }, ` ${t('shareChatNote')}`))) : null,
       el('label', { class: 'choice' }, el('input', { type: 'radio', name: 'share', id: 'share-no' }), el('span', {}, el('strong', {}, t('shareNo')), el('span', { class: 'small muted' }, ` ${t('shareNoNote')}`)))),
     el('button', {
       class: 'btn block', id: 'publish-btn', disabled: !res.ok,
@@ -2065,11 +2080,11 @@ function renderPublish() {
           base: { recent: c.quarters.slice(-4).map((x) => x.revenue), end: c.quarters.at(-1).end },
           id: `mine-${Date.now()}`, analyst: 'me', company: c.id, date: new Date().toISOString().slice(0, 10), at: new Date().toISOString(),
           lengths: [...m.lengths], shares: c.entered && m.shares.basis !== 'own' ? { basis: 'own', n: c.latest.shares } : { ...m.shares }, cash: { ...m.cash }, other: otherKept(m), scenarios: asPublished(follows()),
-          why, summary: fields.summary.value.trim(), shared: false, from: m.from,
+          why, summary: fields.summary.value.trim(), shared: false, from: m.from, ...($('#share-chat')?.checked === false ? { talk: false } : {}),
         };
         let done = null;
         if (wanted && signedIn()) { btn.disabled = true; done = await sendWork(kept); btn.disabled = false; if (!done) return; } // why it failed has been said; the form stays
-        else { state.published.unshift(kept); keepPublished(); }
+        else { state.published.unshift(kept); keepPublished(); noteEvent(c.id, 'kept', { id: kept.id, value: kept.value, price: kept.price }); }
         noteStart(c.id); addStock(c.id);
         toast(t(done ? 'publishDone' : 'savedPrivate'));
         dropDraft(c.id);
@@ -2143,7 +2158,7 @@ function pictureCard() {
         pick('own', use === 'own', t('pictureOwn'), () => (own && use !== 'own' ? setPicture({ use: 'own' }) : file.click())),
         pick('none', use === 'none', t('pictureNone'), () => setPicture({ use: 'none' }))),
       el('p', { class: 'small muted' }, t(state.x?.picture ? 'pictureTextX' : state.x ? 'pictureXAgain' : 'pictureTextOut')),
-      own ? el('div', { class: 'row small' }, el('button', { class: 'link-btn', id: 'picture-change', onclick: () => file.click() }, t('pictureChange')), el('button', { class: 'link-btn', id: 'picture-remove', onclick: () => { if (window.confirm(t('pictureRemoveAsk'))) setPicture({ use: undefined, own: undefined }); } }, t('pictureRemove'))) : null, file)));
+      own ? el('div', { class: 'row small' }, el('button', { class: 'link-btn', id: 'picture-change', onclick: () => file.click() }, t('pictureChange')), el('button', { class: 'link-btn', id: 'picture-remove', onclick: async () => { if (await ask({ title: t('pictureRemoveAsk'), text: t('pictureRemoveText'), yes: t('pictureRemove') })) setPicture({ use: undefined, own: undefined }); } }, t('pictureRemove'))) : null, file)));
 }
 // Following is done on X (decision 033). A real analyst's button opens their profile on X, where the person confirms;
 // an AI analyst has none, so that follow is only kept in this browser.
@@ -2236,7 +2251,7 @@ function valuationCard(v, { compact = false, stockFirst = false } = {}) {
   const r = valuationOf(v);
   const g = r.ok && c.marketPrice ? gap(r.perShare, c.marketPrice) : null;
   return el('div', { class: compact ? 'hyp' : 'card' },
-    compact || stockFirst ? null : el('div', { class: 'person' }, avatar(p), el('div', { style: 'flex:1' }, el('div', { class: 'name' }, analystLink(p)), el('div', { class: 'small muted' }, t('updated', { date: shortDate(v.date) }))), followBtn(p.id)),
+    compact || stockFirst ? null : el('div', { class: 'person' }, faceLink(p), el('div', { style: 'flex:1' }, el('div', { class: 'name' }, analystLink(p)), el('div', { class: 'small muted' }, t('updated', { date: shortDate(v.date) }))), followBtn(p.id)),
     el('div', { class: 'vrow' }, el('strong', {}, stockFirst ? el('button', { class: 'link-btn stock-name', onclick: () => openCompany(c.id) }, c.name) : stockLink(c), el('span', { class: 'muted small' }, ` ${c.ticker}`), v.shared === false ? el('span', { class: 'tag' }, t('privateTag')) : null),
       el('span', {}, el('span', { class: 'v num' }, rangeOrNone(r, v.scenarios)),
         g != null ? el('span', { class: 'small muted num' }, ` ${t('weightedVs', { v: money(r.perShare), gap: pctSigned(g, 0), price: priceWords(c) })}`) : null)),
@@ -2273,7 +2288,9 @@ function sortTable(id, cols, rows, { sort, open, first = [], most = Infinity }) 
 }
 
 // ---------- What the pages share ----------
-const analystLink = (p) => (p.id === 'me' ? p.name : el('button', { class: 'link-btn plain', onclick: (e) => { e.stopPropagation(); go('analyst', { id: p.id }); } }, p.name));
+/** The picture of a person, leading to their page. Beside a name that leads there too, the keyboard passes over it. */
+const faceLink = (p, alone = false) => el('button', { class: 'face-link', tabindex: alone ? null : '-1', title: t('seeProfile', { name: p.name }), 'aria-label': t('seeProfile', { name: p.name }), onclick: (e) => { e.stopPropagation(); go('analyst', { id: p.id }); } }, avatar(p));
+const analystLink = (p) => (el('button', { class: 'link-btn plain', onclick: (e) => { e.stopPropagation(); go('analyst', { id: p.id }); } }, p.name));
 const aiTag = (p) => (p.ai ? el('span', { class: 'tag' }, t('aiTag')) : null);
 const starsText = (r) => { return r.count ? [`${r.average.toFixed(1)} ★`, el('div', { class: 'small muted' }, t('votes', { n: r.count.toLocaleString('en-US') }))] : '–'; };
 const stockLink = (c) => el('button', { class: 'link-btn plain', onclick: () => openCompany(c.id) }, c.name);
@@ -2469,7 +2486,7 @@ function renderStock() {
     el('div', { class: 'card', id: 'analysts-card' },
       el('div', { class: 'card-head' }, el('h2', {}, t('reviewsTitle', { name: c.name })), null),
       lines.length ? [priceCall(), sortTable('stock-analysts', [
-        { key: 'name', label: t('colAnalyst'), text: true, by: (x) => x.p.name, cell: (x) => [el('strong', {}, x.p.name), el('div', { class: 'under-tag' }, aiTag(x.p))] },
+        { key: 'name', label: t('colAnalyst'), text: true, by: (x) => x.p.name, cell: (x) => el('div', { class: 'person' }, avatar(x.p), el('div', {}, el('strong', {}, x.p.name), el('div', { class: 'under-tag' }, aiTag(x.p)))) },
         { key: 'popular', label: t('colPopular'), by: (x) => analystWeight(votesOn(x.v)), cell: (x) => starsText(votesOn(x.v)) },
         ...viewCols()], others, { sort: { key: 'popular', dir: -1 }, open: (x) => openValuation(x.v), first: lines.filter((x) => x.p.id === 'me') }),
       el('p', { class: 'small muted', style: 'margin-top:8px' }, t('analystsNote'))] : el('p', { class: 'muted' }, t('reviewsEmpty', { name: c.name }))),
@@ -2497,6 +2514,7 @@ function makeMine(v) {
   m.from = v.analyst === 'me' ? v.from : { id: v.id, name: analyst(v.analyst).name, date: v.date };
   state.models[c.id] = m;
   keepDraft(c, m);
+  if (v.analyst !== 'me') noteEvent(c.id, 'based', { from: m.from });
   go('value', { id: c.id });
   toast(t(changed ? 'madeMineUndo' : 'madeMine'));
 }
@@ -2534,6 +2552,7 @@ function importForecast(c, x) {
   m.from = x.v ? { id: x.v.id, name: x.v.analyst === 'me' ? analyst('me').name : x.by, date: x.date, stock: x.c.name } : { name: t('myDraft'), date: x.date, stock: x.c.name };
   state.models[c.id] = m;
   keepDraft(c, m);
+  noteEvent(c.id, 'based', { from: m.from });
   closeSheet(); go('value', { id: c.id });
   toast(t('imported', { stock: x.c.name, by: x.by }));
 }
@@ -2560,6 +2579,7 @@ function fillsUnder(c) {
     const m = model(), over = path;
     m.scenarios = fillLevels(m.scenarios, m.active, k, m.scenarios.map((s) => (k === 'ret' && s.retMode !== 'spread' ? over.map((x, q) => x + curveOf(s)[q]) : over)), m.periods, m.together);
     redrawAll();
+    noteEvent(c.id, 'filled', { label: t(`inputs.${k}.label`), who }); drawWorkFacts();
     toast(t('filled', { label: t(`inputs.${k}.label`), who }));
   };
   const chip = (k, path, key) => (path ? el('button', { class: 'btn small ghost', 'data-fill': `${k}-${key}`, onclick: () => put(k, path, t(`fillWho.${key}`)) }, t(`fillWith.${key}`), ' ', el('strong', { class: 'num' }, shown(k, path))) : null);
@@ -2620,7 +2640,7 @@ const postsOn = (v) => talks().filter((g) => g.root.re === `analysis:${rootOf(v)
 /** A published analysis stands in the chats as a post of its own. */
 function analysisPosts() {
   const now = new Date().toISOString();
-  return sharedAnalyses().map((v) => { const at = v.at ?? `${v.date}T12:00:00.000Z`, root = { id: `a-${v.id}`, who: v.analyst, at: at > now ? now : at, re: `analysis:${rootOf(v)}`, v, likes: likesOf(`a-${v.id}`) }; return { root, replies: [], last: root.at }; });
+  return sharedAnalyses().filter((v) => v.talk !== false).map((v) => { const at = v.at ?? `${v.date}T12:00:00.000Z`, root = { id: `a-${v.id}`, who: v.analyst, at: at > now ? now : at, re: `analysis:${rootOf(v)}`, v, likes: likesOf(`a-${v.id}`) }; return { root, replies: [], last: root.at }; });
 }
 /** The conversations of a room: { kind: 'all' | 'stock' | 'analysis', id }. */
 function roomTalks(room, only = 'all') {
@@ -2662,12 +2682,12 @@ function writeBox(label, where, after, { small = false } = {}) {
   const go = async () => { const text = box.value.trim(); if (!text || box.disabled) return; box.disabled = button.disabled = true; const ok = await sendPost(text, where); box.disabled = button.disabled = false; if (ok) { box.value = ''; after(); } else box.focus(); };
   const button = el('button', { class: 'btn small', onclick: go }, t(small ? 'reply' : 'post'));
   box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) go(); });
-  return el('div', { class: 'write' }, avatar(analyst('me')), box, button);
+  return el('div', { class: 'write' }, faceLink(analyst('me'), true), box, button);
 }
 function postView(post, { room = null, extra = null, context = null } = {}) {
   if (post.gone) return el('div', { class: 'post gone', 'data-post': post.id }, el('p', { class: 'small muted' }, t('postGone')));
   const p = analyst(post.who), v = post.v, place = placeOf(post, room), x = v && lineOf(v), mv = v && moveOf(v, x.value);
-  return el('div', { class: 'post', 'data-post': post.id }, avatar(p), el('div', { class: 'post-body' },
+  return el('div', { class: 'post', 'data-post': post.id }, faceLink(p), el('div', { class: 'post-body' },
     el('div', { class: 'post-head' }, el('strong', {}, analystLink(p)), ' ', aiTag(p), isReader(p) || p.ai || p.id === 'me' ? null : el('span', { class: 'tag' }, t('colAnalyst')),
       el('span', { class: 'small muted' }, place, place ? ' · ' : '', sinceWords(post.at)), !v && !post.shared ? el('span', { class: 'tag' }, t('privateTag')) : null),
     context,
@@ -2675,7 +2695,7 @@ function postView(post, { room = null, extra = null, context = null } = {}) {
       el('div', { class: 'num' }, t(`did.${mv.key}`), ' ', stockLink(x.c), mv.change == null ? (x.value == null ? '' : [' ', el('strong', {}, money(x.value))]) : [` ${t('fromTo', { a: money(v.was), b: money(x.value) })} `, el('strong', {}, pctSigned(mv.change, 0))]),
       v.summary ? el('p', { class: 'quote' }, v.summary) : null, x.gap == null ? null : el('div', { class: 'row' }, el('span', { class: 'small muted' }, t('rankGap')), gapMeter(x.gap, x.c, x.value)))
       : el('p', {}, marked(post.text)),
-    el('div', { class: 'acts' }, likeBtn(post), v ? [el('button', { class: 'act', onclick: () => openValuation(v) }, t('readIt')), room?.kind === 'analysis' ? null : el('button', { class: 'act', onclick: () => openValuation(v, true) }, `${t('discuss')} (${postsOn(v).length})`)] : null, extra, v ? null : careActs('post', post.id, p, !post.shared))));
+    el('div', { class: 'acts' }, likeBtn(post), v ? [el('button', { class: 'act', onclick: () => openValuation(v) }, t('readIt')), room?.kind === 'analysis' ? null : el('button', { class: 'act', onclick: () => openValuation(v, true) }, `${t('discuss')} (${postsOn(v).length})`)] : null, extra, v ? (p.id === 'me' && chatChoice() ? el('button', { class: 'act', 'data-remove': post.id, onclick: () => leaveChat(v) }, t('remove')) : null) : careActs('post', post.id, p, !post.shared))));
 }
 /** One conversation: the first post, the last answers, and the box to answer. */
 function threadView(g, room, again) {
@@ -2733,7 +2753,7 @@ function renderAnalysis() {
       me && v.shared !== false && r.ok ? shareOnX(v) : '',
       me && latest.id === v.id ? (v.shared === false ? el('button', { class: 'btn small ghost', id: 'publish-it', onclick: () => publishKept(v) }, t('publishIt')) : el('button', { class: 'btn small ghost', id: 'take-back', onclick: () => takeBack(v) }, t('takeBack'))) : ''),
     el('div', { class: 'card' },
-      el('div', { class: 'person' }, avatar(p), el('div', { style: 'flex:1' }, el('div', { class: 'name' }, analystLink(p), ' ', aiTag(p), v.shared === false ? el('span', { class: 'tag' }, t('privateTag')) : null), el('div', { class: 'small muted' }, t('updated', { date: shortDate(v.date) }), ' ', startedFrom(v.from))),
+      el('div', { class: 'person' }, faceLink(p), el('div', { style: 'flex:1' }, el('div', { class: 'name' }, analystLink(p), ' ', aiTag(p), v.shared === false ? el('span', { class: 'tag' }, t('privateTag')) : null), el('div', { class: 'small muted' }, t('updated', { date: shortDate(v.date) }), ' ', startedFrom(v.from))),
         followBtn(p.id, () => renderAnalysis())),
       me ? null : stars(v),
       v.summary ? el('p', { class: 'quote', style: 'margin-top:10px' }, v.summary) : null,
@@ -2753,7 +2773,7 @@ function renderAnalysis() {
         el('table', { class: 'calc' }, el('tbody', {}, m.scenarios.map((s, i) => el('tr', {}, el('td', {}, s.name), el('td', { class: 'num' }, `${s.weight}%`), el('td', { class: 'num' }, r.ok && r.items[i]?.ok ? money(r.items[i].perShare) : t('noValue')))))),
         el('p', { class: 'small muted', style: 'margin-top:8px' }, curveWords(m.scenarios), ' ', sharesWords(c, v), ' ', t(v.cash?.n > 0 ? 'cashCounted' : 'cashNotCounted', { v: money((v.cash?.n ?? 0) / shares) }), v.other?.length ? ` ${t('otherCounted', { list: v.other.map((x) => `${otherName(x)} ${signedMoney(x.n / shares)}`).join(', ') })}` : '')),
       v.market ? el('div', { class: 'card' }, disagreeView(v.market, summaryOf(m.scenarios, curveOf))) : '',
-      versionsCard(v) ?? '', compare]), v.shared === false ? '' : talkCard({ kind: 'analysis', id: rootOf(v) }));
+      versionsCard(v) ?? '', compare]), v.shared === false ? '' : talkCard({ kind: 'analysis', id: rootOf(v) }), me ? logCard(c.id) : '');
   graphs?.draw();
   if (!locked) renderCompare(c, m, compare, t('compareThis'));
 }
@@ -2776,7 +2796,7 @@ function renderAnalyst() {
     works: () => (me ? myWorkIds().length ? [priceCall() ?? '', ...myWorkIds().map(myWorkCard), xNote()] : [el('p', { class: 'muted' }, t('noWorks'))] : lines.length ? [priceCall() ?? '', sortTable('analyst-stocks', [{ key: 'name', label: t('rankStock'), text: true, by: (x) => x.c.name, cell: (x) => [el('strong', {}, x.c.name), el('div', { class: 'small muted' }, x.c.ticker)] }, { key: 'popular', label: t('colPopular'), wide: true, by: (x) => analystWeight(votesOn(x.v)), cell: (x) => starsText(votesOn(x.v)) }, ...viewCols()], lines, { sort: { key: 'date', dir: -1 }, open: (x) => openValuation(x.v) })] : el('p', { class: 'muted' }, t('noValuations'))),
   };
   const follows = (me ? [...state.follows] : p.follows ?? []).map(analyst).filter(Boolean);
-  views.follows = () => (follows.length ? follows.map((x) => el('div', { class: 'post' }, avatar(x), el('div', { class: 'post-body' }, el('div', { class: 'post-head' }, el('strong', {}, analystLink(x)), aiTag(x), isReader(x) || x.ai ? null : el('span', { class: 'tag' }, t('colAnalyst')), el('span', { class: 'small muted num' }, t('followers', { n: x.followers.toLocaleString('en-US') }))), el('p', { class: 'small' }, x.bio)), followBtn(x.id))) : el('p', { class: 'muted' }, t('noFollows')));
+  views.follows = () => (follows.length ? follows.map((x) => el('div', { class: 'post' }, faceLink(x), el('div', { class: 'post-body' }, el('div', { class: 'post-head' }, el('strong', {}, analystLink(x)), aiTag(x), isReader(x) || x.ai ? null : el('span', { class: 'tag' }, t('colAnalyst')), el('span', { class: 'small muted num' }, t('followers', { n: x.followers.toLocaleString('en-US') }))), el('p', { class: 'small' }, x.bio)), followBtn(x.id))) : el('p', { class: 'muted' }, t('noFollows')));
   if (me && followedWorks().length) { const them = views.follows; views.follows = () => [el('h3', {}, t('followedWorks')), ...followedWorks().map((v) => el('p', {}, el('button', { class: 'link-btn', onclick: () => openValuation(v) }, `${state.companies[v.company].name}, ${analyst(v.analyst).name}`), el('span', { class: 'small muted' }, ` ${t('updated', { date: shortDate(v.date) })}`))), ...(follows.length ? them() : [])]; }
   // On one's own page, the stars given, which nobody else sees.
   const rated = state.social.valuations.filter((v) => state.ratings[v.id] && state.companies[v.company]);
@@ -2813,6 +2833,37 @@ const monthYear = (ym) => new Date(`${ym}-15T12:00:00Z`).toLocaleDateString('en-
 const workLog = (id) => store.get('workLog', {})[id] ?? {};
 const noteWork = (id, x) => store.set('workLog', { ...store.get('workLog', {}), [id]: { ...workLog(id), ...x } });
 const whenOf = (v) => v.at ?? v.date;
+/** One thing that happened to one's analysis of a stock, for its log. The same thing twice in a row is kept once, with the last time. */
+function noteEvent(id, what, more = {}) {
+  const e = { at: new Date().toISOString(), what, ...more }, xs = workLog(id).events ?? [], same = (a) => a && JSON.stringify({ ...a, at: 0 }) === JSON.stringify({ ...e, at: 0 });
+  noteWork(id, { events: [...(same(xs.at(-1)) ? xs.slice(0, -1) : xs), e].slice(-300) });
+}
+/** Keeps the publishing of every version now on the site, before anything can take it away. */
+function notePublished(id) {
+  const xs = workLog(id).events ?? [], known = new Set(xs.filter((e) => e.what === 'published').map((e) => e.id));
+  const add = state.published.filter((v) => v.company === id && v.sent && !known.has(v.id)).map((v) => ({ at: whenOf(v), what: 'published', id: v.id, value: v.value, price: v.price, chat: v.talk !== false }));
+  if (add.length) noteWork(id, { events: [...xs, ...add] });
+}
+/** The log at the foot of one's own analysis (decision 140). */
+function logCard(id) {
+  noteStart(id);
+  const versions = myVersions(id), v = versions[0], mineIds = new Set(versions.map((x) => x.id)), d = store.get('drafts', {})[id];
+  const xs = historyOf({ log: workLog(id), versions, draft: d && { ...d, from: d.from ?? state.models[id]?.from }, comments: v?.sent ? postsOn(v).filter((p) => !p.gone).map((p) => ({ at: p.at, who: p.who })) : [],
+    uses: state.social.valuations.filter((x) => mineIds.has(x.from?.id)).map((x) => ({ at: whenOf(x), who: x.analyst })) });
+  const figures = (e) => (e.value ? `: ${e.price ? t('valueThen', { value: money(e.value), price: money(e.price) }) : money(e.value)}` : '');
+  const words = (e) => {
+    if (e.what === 'based') return startedFrom(e.from);
+    if (e.what === 'comment' || e.what === 'used') { const p = analyst(e.who); return [p ? analystLink(p) : t('someone'), ` ${t(`logOf.${e.what}`)}`]; }
+    if (e.what === 'filled') return t('logOf.filled', { label: e.label, who: e.who });
+    if (e.what === 'published') return `${t(`logOf.${{ first: 'published', version: 'version', again: 'again' }[e.how]}`)}${figures(e)}. ${t(e.chat ? 'logOf.inChat' : 'logOf.notInChat')}`;
+    if (e.what === 'started') return t(e.before ? 'logOf.startedBefore' : 'logOf.started');
+    return `${t(`logOf.${e.what}`)}${e.what === 'kept' ? figures(e) : ''}`;
+  };
+  return el('div', { class: 'card', 'data-log-of': id }, el('h2', {}, t('logTitle')),
+    el('ol', { class: 'log' }, xs.map((e) => el('li', { 'data-log': e.what }, el('span', { class: 'small muted num' }, momentWords(e.at)), el('span', {}, words(e))))),
+    v?.sent && v.talk === false && chatChoice() ? el('p', {}, el('button', { class: 'link-btn', id: 'chat-show', onclick: () => setChat(v, true) }, t('chatShow'))) : null,
+    el('p', { class: 'small muted' }, t('logNote')));
+}
 const myVersions = (id) => state.published.filter((v) => v.company === id).sort((a, b) => whenOf(b).localeCompare(whenOf(a)));
 /** The start of an analysis, kept once. One begun before these dates were kept was started on its first known day, or before it. */
 function noteStart(id) {
@@ -2826,9 +2877,10 @@ function startWork(id) {
   if (c && !c.blank && !drafts[id]) { noteStart(id); store.set('drafts', { ...drafts, [id]: { at: new Date().toISOString(), plan: null } }); }
   go('value', { id });
 }
-function discard(id) {
-  if (!window.confirm(t('dropDraftAsk', { name: state.companies[id].name }))) return;
+async function discard(id) {
+  if (!await ask({ title: t('dropDraftTitle'), text: t('dropDraftAsk', { name: state.companies[id].name }), yes: t('workDrop') })) return;
   dropDraft(id);
+  noteEvent(id, 'dropped');
   if (!myVersions(id).length) { const log = store.get('workLog', {}); delete log[id]; store.set('workLog', log); }
   if (state.screen === 'value') openCompany(id); else renderPage();
   renderStrip();
@@ -2868,7 +2920,10 @@ function workFacts(id) {
     v ? line('price', v.price ? t('valueThen', { value: money(v.value ?? lineOf(v).value), price: money(v.price) }) : money(v.value ?? lineOf(v).value)) : null,
     from ? line('from', startedFrom(from)) : null);
 }
-function drawWorkFacts() { for (const n of document.querySelectorAll('[data-facts-of]')) n.replaceWith(workFacts(n.dataset.factsOf)); }
+function drawWorkFacts() {
+  for (const n of document.querySelectorAll('[data-log-of]')) n.replaceWith(logCard(n.dataset.logOf));
+  for (const n of document.querySelectorAll('[data-facts-of]')) n.replaceWith(workFacts(n.dataset.factsOf));
+}
 const xNote = () => el('p', { class: 'small muted' }, t('xNote'));
 const myWorkIds = () => { const drafts = store.get('drafts', {}), last = (id) => [drafts[id]?.at, ...myVersions(id).map(whenOf)].filter(Boolean).sort().at(-1); return [...new Set([...Object.keys(drafts), ...state.published.map((v) => v.company)])].filter((id) => state.companies[id] && !state.companies[id].blank).sort((a, b) => last(b).localeCompare(last(a))); };
 function myWorkCard(id) {
@@ -3237,7 +3292,7 @@ function toAllAnalysts() { state.allAnalysts = true; go('home'); $('#all-analyst
 function analystsCard() {
   const all = state.social.analysts, shared = sharedAnalyses();
   return el('aside', { class: 'card', id: 'our-analysts' }, el('h2', {}, t('ourAnalysts')),
-    [...all.filter((p) => !p.ai).slice(0, 4), ...all.filter((p) => p.ai)].map((p) => el('div', { class: 'rise', 'data-analyst': p.id }, avatar(p),
+    [...all.filter((p) => !p.ai).slice(0, 4), ...all.filter((p) => p.ai)].map((p) => el('div', { class: 'rise', 'data-analyst': p.id }, faceLink(p),
       el('div', { class: 'rise-who' }, el('div', {}, analystLink(p), ' ', aiTag(p)), el('div', { class: 'small' }, p.bio),
         el('div', { class: 'small muted' }, [t('stocksCovered', { n: shared.filter((v) => v.analyst === p.id).length }), closerWords(closerToday(p.id))].filter(Boolean).join(' · '))), followBtn(p.id))),
     el('button', { class: 'link-btn', id: 'see-analysts', onclick: () => { if (state.allAnalysts) { state.allAnalysts = false; $('#all-analysts')?.remove(); } else toAllAnalysts(); } }, t('compareAnalysts')),
@@ -3258,7 +3313,7 @@ function topAnalysesCard(sector = null) {
     el('div', { class: 'works' }, (by === 'latest' ? varied(rows, 6) : rows.slice(0, 6)).map((v) => {
       const x = lineOf(v), r = votesOn(v), mv = moveOf(v, x.value);
       return el('div', { class: 'work-card', 'data-analysis': v.id },
-        el('div', { class: 'person' }, avatar(x.p), el('div', { style: 'flex:1' }, el('div', { class: 'name' }, analystLink(x.p), ' ', aiTag(x.p)), el('div', { class: 'small muted' }, r.count ? `★ ${r.average.toFixed(1)} · ${t('votesWeek', { n: weekVotes(v) })}` : t('noVotes')))),
+        el('div', { class: 'person' }, faceLink(x.p), el('div', { style: 'flex:1' }, el('div', { class: 'name' }, analystLink(x.p), ' ', aiTag(x.p)), el('div', { class: 'small muted' }, r.count ? `★ ${r.average.toFixed(1)} · ${t('votesWeek', { n: weekVotes(v) })}` : t('noVotes')))),
         el('div', { class: 'vrow' }, el('strong', {}, stockLink(x.c), el('span', { class: 'muted small' }, ` ${x.c.ticker}`)), el('span', { class: 'v num' }, x.value == null ? t('noValue') : money(x.value))),
         el('div', { class: 'small muted num' }, mv.change == null ? t('firstOn', { when: agoWords(v.date) }) : t('changedFrom', { did: t(`did.${mv.key}`), was: money(v.was), when: agoWords(v.date) })),
         x.gap == null ? null : el('div', { class: 'work-gap' }, el('span', { class: 'small muted' }, t('rankGap')), gapMeter(x.gap, x.c, x.value)),
@@ -3436,7 +3491,7 @@ function openPost(v, fresh = false) {
   const r = valuationOf(v);
   if (!r.ok) return;
   const box = el('textarea', { id: 'x-post', rows: 9, 'aria-label': t('postTitle') }), count = el('span', { class: 'small num', id: 'x-count', role: 'status' });
-  const go = el('a', { class: 'btn x-btn', id: 'x-open', target: '_blank', rel: 'noopener noreferrer', onclick: (e) => { if (box.value.trim()) { noteWork(v.company, { x: new Date().toISOString() }); closeSheet(); drawWorkFacts(); } else e.preventDefault(); } }, xWords('postOpen'));
+  const go = el('a', { class: 'btn x-btn', id: 'x-open', target: '_blank', rel: 'noopener noreferrer', onclick: (e) => { if (box.value.trim()) { noteWork(v.company, { x: new Date().toISOString() }); noteEvent(v.company, 'x'); closeSheet(); drawWorkFacts(); } else e.preventDefault(); } }, xWords('postOpen'));
   const look = () => {
     const n = postLength(box.value.trim()), over = n > X_LIMIT;
     count.textContent = over ? t('postOver', { n, max: X_LIMIT }) : t('postCount', { n, max: X_LIMIT });
@@ -3546,11 +3601,17 @@ async function sendWork(v) {
   state.published = [done, ...state.published.filter((x) => x.id !== v.id && x.id !== done.id).map((x) => (rootOf(x) === old && !x.sent ? { ...x, root } : x))];
   keepPublished();
   noteWork(done.company, { published: workLog(done.company).published ?? done.at });
+  notePublished(done.company);
   return done;
 }
-async function publishKept(v) {
+async function publishKept(v, { asked = false } = {}) {
   if (!v.summary) { openSummary(v); return; }
   if (!signedIn()) { store.set('publishAfter', v.id); askSignIn('signInToPublish'); return; }
+  if (!asked) {
+    const said = await ask({ title: t('publishKeptTitle'), text: t('publishKeptAsk'), yes: t('publishIt'), option: chatChoice() ? { label: t('shareChat'), on: v.talk !== false } : null });
+    if (!said) return;
+    v.talk = said.on ? undefined : false;
+  }
   const done = await sendWork(v);
   if (!done) return;
   toast(t('publishDone')); go('analysis', { id: done.id }); openPost(done, true);
@@ -3567,13 +3628,15 @@ async function publishWaiting() {
   const id = store.get('publishAfter', null), v = id && state.published.find((x) => x.id === id);
   if (!id || !signedIn()) return;
   store.set('publishAfter', null);
-  if (v && !v.sent) await publishKept(v);
+  if (v && !v.sent) await publishKept(v, { asked: true });
 }
 /** Takes an analysis off the site, all versions of it; it stays in this browser. */
 async function takeBack(v) {
-  if (!window.confirm(t('takeBackAsk'))) return;
   if (!signedIn()) { askSignIn('signInToMark'); return; }
+  if (!await ask({ title: t('takeBackTitle'), text: t('takeBackAsk'), yes: t('takeBack') })) return;
+  notePublished(v.company);
   if (!await tell({ do: 'remove', kind: 'work', id: v.id })) return;
+  noteEvent(v.company, 'takenBack');
   state.published = state.published.map((x) => (rootOf(x) === rootOf(v) ? { ...x, sent: false, shared: false } : x));
   keepPublished(); toast(t('takenBack')); renderPage();
 }
@@ -3581,10 +3644,20 @@ function askSignIn(why) {
   openSheet(el('div', { id: 'sign-in' }, el('h2', {}, t('signInX')), el('p', {}, t(why)), el('p', { class: 'small muted' }, t('signInKept')),
     el('button', { class: 'btn x-btn', onclick: openSignIn }, xWords('signInX'))));
 }
+/** Whether the server lets one choose if an analysis shows in the chats: one of before decision 139 does not. */
+const chatChoice = () => signedIn() && !!state.shared?.can?.includes('talk');
+/** Shows an analysis of one's own in the chats, or takes it out of them. It stays published. */
+async function setChat(v, on) {
+  if (!await tell({ do: 'talk', id: v.id, on })) return;
+  state.published = state.published.map((x) => (x.id === v.id ? { ...x, talk: on ? undefined : false } : x)); keepPublished();
+  noteEvent(v.company, on ? 'chatOn' : 'chatOff');
+  await readShared({ draw: false }); toast(t(on ? 'chatShown' : 'chatLeft')); renderPage();
+}
+async function leaveChat(v) { if (await ask({ title: t('chatLeaveTitle'), text: t('chatLeaveAsk'), yes: t('remove') })) await setChat(v, false); }
 /** Under a post or an analysis: take back one's own, report another's; a moderator may hide it. `local`: written before the shared place, here only. */
 function careActs(kind, id, p, local = false) {
   if (p.id === 'me') return kind === 'post' ? el('button', { class: 'act', 'data-remove': id, onclick: async () => {
-    if (!window.confirm(t('removeAsk'))) return;
+    if (!await ask({ title: t('removeTitle'), text: t('removeAsk'), yes: t('remove') })) return;
     if (local) { state.posts = state.posts.filter((x) => x.id !== id); store.set('posts', state.posts); } else { if (!await tell({ do: 'remove', kind, id })) return; await readShared({ draw: false }); }
     renderPage();
   } }, t('remove')) : null;
@@ -3611,7 +3684,11 @@ function careCard() {
 function leaveCard() {
   return el('div', { class: 'card', id: 'leave-card' }, el('h2', {}, t('leaveTitle')), el('p', { class: 'small muted' }, t('leaveText')),
     el('button', { class: 'btn small ghost', id: 'leave', onclick: async () => {
-      if (!window.confirm(t('leaveAsk')) || !await tell({ do: 'leave' })) return;
+      if (!await ask({ title: t('leaveTitle'), text: t('leaveAsk'), yes: t('leaveDo') })) return;
+      for (const id of new Set(state.published.map((v) => v.company))) notePublished(id);
+      const out = [...new Set(state.published.filter((v) => v.sent).map((v) => v.company))];
+      if (!await tell({ do: 'leave' })) return;
+      for (const id of out) noteEvent(id, 'takenBack');
       state.published = state.published.map((v) => ({ ...v, sent: false, shared: false })); keepPublished();
       state.x = { ...state.x, session: undefined }; await readShared({ draw: false }); setX(null); go('home'); toast(t('leaveDone'));
     } }, t('leaveDo')));
@@ -3634,7 +3711,7 @@ function renderAbout() {
       card('about-retire', t('about.retireTitle'), paras(t('about.retire')))),
     ai.length ? card('about-analysts', t('about.whoTitle'),
       paras([t('about.who', { n: ai.length, model: ai[0].model, works: new Set(works.map((v) => `${v.analyst} ${v.company}`)).size, stocks: new Set(works.map((v) => v.company)).size })]),
-      el('div', { class: 'about-people' }, ai.map((p) => el('div', { class: 'about-person', 'data-analyst': p.id }, avatar(p), el('div', {}, el('strong', {}, analystLink(p)), el('p', {}, p.bio), el('button', { class: 'link-btn small', onclick: () => thinks(p) }, t('about.thinks', { name: p.name })))))),
+      el('div', { class: 'about-people' }, ai.map((p) => el('div', { class: 'about-person', 'data-analyst': p.id }, faceLink(p), el('div', {}, el('strong', {}, analystLink(p)), el('p', {}, p.bio), el('button', { class: 'link-btn small', onclick: () => thinks(p) }, t('about.thinks', { name: p.name })))))),
       el('div', { class: 'about about-lists' }, el('div', {}, el('h3', {}, t('about.howTitle')), list(t('about.how'), 'ol')), el('div', {}, el('h3', {}, t('about.limitsTitle')), list(t('about.limits'))))) : '',
     pair(card('about-join', t('about.joinTitle'), paras([t('about.join')]), list(t('about.joinSteps'), 'ol'), paras([t('about.joinNow')]),
       el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: () => { window.scrollTo({ top: 0 }); $('#company-search')?.focus(); } }, t('inviteButton')))),
@@ -3835,7 +3912,7 @@ function keyCard() {
   const settings = el('div', { class: 'row small' },
     !API && !known && state.dataKey ? el('button', { class: 'link-btn', id: 'feed-start', onclick: () => tell({ key: state.dataKey }, 'feedStarted') }, t('feedMove')) : null,
     known || state.dataKey ? el('button', { class: 'link-btn', id: 'key-change', onclick: () => { changingKey = true; renderSettings(); $('#data-key').focus(); } }, t('keyChange')) : null,
-    known || state.dataKey ? el('button', { class: 'link-btn', id: 'key-remove', onclick: () => { if (window.confirm(t('keyRemoveAsk'))) forget(); } }, t('keyRemove')) : null);
+    known || state.dataKey ? el('button', { class: 'link-btn', id: 'key-remove', onclick: async () => { if (await ask({ title: t('keyRemoveTitle'), text: t('keyRemoveAsk'), yes: t('keyRemove') })) forget(); } }, t('keyRemove')) : null);
   return el('div', { class: `card price-box ${how}`, id: 'key-card' },
     el('div', { class: 'price-head' },
       el('h2', {}, t('feedTitle')),

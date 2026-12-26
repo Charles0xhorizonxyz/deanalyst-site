@@ -890,3 +890,21 @@ dl.how { margin: 0; } dl.how dt { font-weight: 700; margin-top: 12px; } dl.how d
   .stock-card .results-col .res-sub { font-size: 1rem; }
   .stock-card .results-col { grid-column: auto; border-top: 0; padding-top: 0; border-left: 1px solid rgba(255,255,255,.18); padding-left: 30px; }
 }
+/* On a phone the pictures in the table of analysts are smaller, so the figures keep their room */
+@media (max-width: 700px) { #analysts-card td .person { gap: 6px; } #analysts-card td .avatar { width: 26px; height: 26px; font-size: .6rem; } }
+/* A question in the site's own style (decision 139) */
+.ask { width: min(440px, calc(100vw - 32px)); padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: 0 18px 50px rgba(29,36,51,.3); }
+.ask::backdrop { background: rgba(29,36,51,.45); }
+.ask h2 { margin: 0 0 8px; }
+.ask .row { justify-content: flex-end; margin-top: 18px; }
+.ask-option { display: flex; align-items: flex-start; gap: 8px; }
+
+/* The log of one's own analysis (decision 140) */
+.log { list-style: none; margin: 8px 0 12px; padding: 0; }
+.log li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 2px 14px; padding: 7px 0; border-top: 1px solid var(--line); }
+.log li:first-child { border-top: 0; }
+@media (max-width: 600px) { .log li { grid-template-columns: 1fr; } }
+/* A picture that leads to the person's page */
+.face-link { flex: none; align-self: flex-start; padding: 0; border: 0; border-radius: 50%; background: none; font: inherit; }
+.person > .face-link { align-self: center; }
+.face-link:hover .avatar { box-shadow: 0 0 0 3px var(--indigo-soft); }
