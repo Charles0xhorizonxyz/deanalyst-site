@@ -4,7 +4,7 @@ import {
   KEYS, MAX_QUARTERS, SENSITIVITY_STEPS, MIN_SPREAD,
 } from './valuation.js';
 import { parAt, CURVE_QUARTERS, quarterRates } from './rates.js';
-import { startingPoint, spareCash, recentPace, returnStep, ownProfit, growthPoint, HARD_TO_VALUE, moneyEarns, cashBefore, NEW_MONEY_EARNS, startGrowth, START_LENGTHS, PLAN_LENGTHS, USUAL_SPREAD } from './start.js';
+import { startingPoint, spareCash, recentPace, returnStep, ownProfit, growthPoint, HARD_TO_VALUE, moneyEarns, cashBefore, cashWindow, NEW_MONEY_EARNS, startGrowth, START_LENGTHS, PLAN_LENGTHS, USUAL_SPREAD } from './start.js';
 import { t } from './strings.js';
 import { daysBetween, expectedRelease, fetchCalendar, orderResults, salesAhead, quarterBehind, ownQuarterName, stepQuarter } from './results.js';
 import { SECTORS, SIZES, findStocks, sectorOf, sizeOf } from './groups.js';
@@ -100,7 +100,7 @@ function periodShort(c, m, p) {
 
 // ---------- Company figures ----------
 const sum = (xs) => xs.reduce((s, x) => s + x, 0);
-const hasCash = (c) => c.quarters.slice(-4).every((x) => Number.isFinite(x.fcf));
+const hasCash = (c) => !!cashWindow(c.quarters);
 /** A reported quarter's free cash flow; its net profit for a company whose filings give no cash flow; null when only this quarter lacks it. */
 const flowOf = (c, x) => (hasCash(c) ? x.fcf ?? null : x.netIncome);
 /** Words about past figures: another version when they are the reader's own (decision 114). */
@@ -114,7 +114,7 @@ function facts(c) {
     ttm, ttmGrowth: ttm / prev - 1, pace: recentPace(q, c.years),
     ttmMargin: sum(q.slice(-4).map((x) => x.netIncome)) / ttm,
     // Free cash flow (decision 061): null when the filings do not give it for the last four quarters.
-    cashMargin: hasCash(c) ? sum(q.slice(-4).map((x) => x.fcf)) / ttm : null,
+    cashMargin: hasCash(c) ? sum(cashWindow(q).map((x) => x.fcf)) / sum(cashWindow(q).map((x) => x.revenue)) : null,
     cashUsual: cashOver(q)?.margin ?? null, // over up to three years
     lastGrowth: q.at(-1).revenue / q.at(-5).revenue - 1,
     medianMargin: usual,
@@ -773,7 +773,7 @@ function financialsCard(c) {
   const late = (Date.now() - Date.parse(last.end)) / 86400000 > 150;
   return el('div', { class: 'card', id: 'financials-card' },
     el('div', { class: 'card-head' }, el('h2', {}, t('finTitle', { name: c.name })), factsBtn(c)),
-    el('p', { class: 'small muted' }, t('finNote', { q: qName(c, last.end), date: shortDate(last.end) }), late ? ` ${t('finLate')}` : ''),
+    el('p', { class: 'small muted' }, t('finNote', { q: qName(c, last.end), date: shortDate(last.end) }), last.release ? ` ${t('finFromRelease', { qs: q.filter((x) => x.release).map((x) => qName(c, x.end)).join(', ') })}` : late ? ` ${t('finLate')}` : ''),
     el('h3', {}, t('finQuarters')),
     table(q.map((x) => qName(c, x.end)), [[t('chartSales'), q.map((x) => mill(x.revenue))], [t('finGrowth'), growth(q, 4)], [t('chartProfit'), q.map((x) => mill(x.netIncome))], [t('finMargin'), q.map((x) => pct(x.netIncome / x.revenue))],
       ...(hasCash(c) ? [q.some((x) => x.cfo != null) ? [t('finCfo'), q.map((x) => (x.cfo == null ? '' : mill(x.cfo)))] : null, q.some((x) => x.capex != null) ? [t('finCapex'), q.map((x) => (x.capex == null ? '' : mill(-x.capex)))] : null, q.some((x) => x.stockPay != null) ? [t('finStockPay'), q.map((x) => (x.stockPay == null ? '' : mill(-x.stockPay)))] : null, q.some((x) => x.kept != null) ? [t('finKept'), q.map((x) => (x.kept == null ? '' : mill(-x.kept)))] : null, q.some((x) => x.preferred > 0) ? [t('finPreferred'), q.map((x) => (x.preferred ? mill(-x.preferred) : ''))] : null,
@@ -1918,7 +1918,7 @@ function versionsCard(v) {
 const factsBtn = (c) => (c.entered ? null : el('button', { class: 'btn small ghost', 'data-facts': c.id, onclick: () => openFacts(c) }, t('factsBtn')));
 /** Everything the page knows of a company, as text to read or to copy. */
 function openFacts(c) {
-  const mv = marketView(c), paid = returnsPaid(), own = paid.find((x) => x.id === c.id), text = factSheet({ c, beside: own ? returnBeside(own, paid) : null, levels: levelsOf(c)?.map((l) => l.name).filter((x, i, a) => x && x !== a[i - 1]), bench: benchOf(c), peers: peersOf(c), guidance: state.guidance[c.id], curve: state.treasury, market: mv ? { ...mv, price: money(mv.price), live: !!c.livePrice } : c.marketPrice > 0 ? { unmet: true, price: money(c.marketPrice) } : null, facts: facts(c) });
+  const mv = marketView(c), paid = returnsPaid(), own = paid.find((x) => x.id === c.id), text = factSheet({ c, spare: cashOf(c), beside: own ? returnBeside(own, paid) : null, levels: levelsOf(c)?.map((l) => l.name).filter((x, i, a) => x && x !== a[i - 1]), bench: benchOf(c), peers: peersOf(c), guidance: state.guidance[c.id], curve: state.treasury, market: mv ? { ...mv, price: money(mv.price), live: !!c.livePrice } : c.marketPrice > 0 ? { unmet: true, price: money(c.marketPrice) } : null, facts: facts(c) });
   openSheet(el('div', { id: 'facts-sheet' }, el('h2', {}, t('factsTitle', { name: c.name })), el('p', { class: 'small muted' }, t('factsNote')),
     el('button', { class: 'btn small', onclick: () => navigator.clipboard.writeText(text).then(() => toast(t('factsCopied')), () => toast(t('factsNotCopied'))) }, t('factsCopy')), el('pre', { class: 'facts-text' }, text)));
 }
@@ -2471,7 +2471,7 @@ function renderStock() {
   const graphs = c.blank ? null : stillGraphs(c, m, { title: priced ? t('atPriceTitle') : say(c, 'atReturnTitle'), mine: 'stripHere', implies: false, notes: [say(c, 'atPriceNote')] });
   const guidance = el('div', { class: 'card', id: 'guidance-card' }), compare = el('div', { class: 'card', id: 'compare-card' });
   $('#screen-stock').replaceChildren(
-    el('div', { class: 'company-bar' }, el('h1', { class: 'stock-title' }, c.name, el('span', { class: 'muted' }, ` ${c.ticker}`)), stockBtn(c.id), myWorkBtn(c)),
+    el('div', { class: 'company-bar' }, el('h1', { class: 'stock-title' }, c.name, el('span', { class: 'muted' }, ` ${c.ticker}`)), stockBtn(c.id), stockFollowers(c.id), myWorkBtn(c)),
     classLine(c) ?? '',
     el('div', { class: 'card value-card stock-card' }, el('div', { class: 'res-cols' }, marketCol(c, c.latest.shares),
       el('div', { class: 'res-col yours' },
@@ -2739,7 +2739,7 @@ function renderAnalysis() {
   const v = analysisOf(state.pageId), c = state.companies[v.company], p = analyst(v.analyst), me = p.id === 'me', m = modelOf(v), x = lineOf(v);
   // Without following the analyst, a reader sees the value and the summary; the rest is for followers (decision 033). An AI analyst is open to everyone (048).
   const locked = !me && !p.ai && !state.follows.has(p.id), shares = sharesOf(c, v), r = valuationOf(v);
-  const reasons = ALL_REASONS.filter((k) => v.why?.[k]);
+  const reasons = ['changed', ...ALL_REASONS].filter((k) => v.why?.[k]);
   const graphs = locked ? null : stillGraphs(c, m, { title: t('analysisGraphs'), mine: 'stripHere' });
   const compare = el('div', { class: 'card' });
   const latest = allValuations().find((x) => rootOf(x) === rootOf(v));
@@ -2768,7 +2768,7 @@ function renderAnalysis() {
       !locked && c.marketPrice ? el('div', { class: 'res-growth' }, impliedWords(c, m)) : null),
     ...(locked ? [el('div', { class: 'locked', id: 'locked' }, el('p', {}, el('strong', {}, t('lockedTitle', { name: p.name }))), el('p', { class: 'small muted' }, t('lockedText')), followBtn(p.id, () => renderAnalysis()))] : [
       graphs.node,
-      reasons.length ? el('div', { class: 'card' }, el('h2', {}, t('hypotheses')), reasons.map((k) => el('div', { class: 'hyp' }, el('div', { class: 'k' }, k === 'weights' ? t('whyWeights') : k === 'mind' ? t('whyMind') : k === 'cash' ? t('cashAtHand') : k === 'other' ? t('otherTitle') : t(`inputs.${k}.label`)), el('div', {}, v.why[k])))) : '',
+      reasons.length ? el('div', { class: 'card' }, el('h2', {}, t('hypotheses')), reasons.map((k) => el('div', { class: 'hyp' }, el('div', { class: 'k' }, k === 'changed' ? t('whatChanged') : k === 'weights' ? t('whyWeights') : k === 'mind' ? t('whyMind') : k === 'cash' ? t('cashAtHand') : k === 'other' ? t('otherTitle') : t(`inputs.${k}.label`)), el('div', {}, v.why[k])))) : '',
       el('div', { class: 'card' }, el('h2', {}, t('scenariosTitle')),
         el('table', { class: 'calc' }, el('tbody', {}, m.scenarios.map((s, i) => el('tr', {}, el('td', {}, s.name), el('td', { class: 'num' }, `${s.weight}%`), el('td', { class: 'num' }, r.ok && r.items[i]?.ok ? money(r.items[i].perShare) : t('noValue')))))),
         el('p', { class: 'small muted', style: 'margin-top:8px' }, curveWords(m.scenarios), ' ', sharesWords(c, v), ' ', t(v.cash?.n > 0 ? 'cashCounted' : 'cashNotCounted', { v: money((v.cash?.n ?? 0) / shares) }), v.other?.length ? ` ${t('otherCounted', { list: v.other.map((x) => `${otherName(x)} ${signedMoney(x.n / shares)}`).join(', ') })}` : '')),
@@ -3078,7 +3078,7 @@ function resultsCards(sector = null) {
     if (!state.listed) readDirectory().then((d) => { if (d && !state.listed) { state.listed = new Map(d.rows.map((r) => [r[1], r])); redrawResults(); } });
     else for (const s of Object.keys(state.calendar.by)) { const r = state.listed.get(s.replace('.', '-')); if (r && !known.has(r[1]) && (!sector || sectorOf(r[3], r[0]) === sector)) others.push({ cik: r[0], ticker: r[1], name: r[2], sales: r[4], float: r[5] }); }
   }
-  const rowOf = (c, when) => { const x = when(c), big = c.quarters ? bigOf(c) : c.float || null; return x && { c, x, date: x.date, mine: ids.has(c.id), big: big ?? c.sales / 1e3, size: sizeOf(big) }; };
+  const rowOf = (c, when) => { const x = when(c), big = c.quarters ? bigOf(c) : c.float || null; return x && { c, x, date: x.date, mine: ids.has(c.id), followers: state.shared?.stockFollowers?.[c.id] ?? 0, big: big ?? c.sales / 1e3, size: sizeOf(big) }; };
   const coming = orderResults([...here, ...others].map((c) => rowOf(c, nextResults)).filter((r) => r && daysBetween(now, r.date) <= 35));
   const past = orderResults([...here, ...others].map((c) => rowOf(c, lastResults)).filter((r) => r && daysBetween(r.date, now) <= 45), { past: true });
   const lineOfResults = (r, day, figures) => el('div', { class: 'result-line', 'data-results': r.c.ticker },
@@ -3238,8 +3238,34 @@ function reviewChange(k) {
   const before = analystsMiddle(k.xs.filter((x) => x !== last).map((x) => ({ id: x.v.analyst, value: x.r.perShare, ratings: votesOn(x.v) })));
   return { who: analyst(last.v.analyst), date: last.v.date, change: before ? k.value / before.value - 1 : null };
 }
-function addStock(id) { if (!state.myStocks.includes(id)) { state.myStocks.push(id); store.set('myStocks', state.myStocks); } refreshStocks(); }
-function removeStock(id) { state.myStocks = state.myStocks.filter((x) => x !== id); store.set('myStocks', state.myStocks); refreshStocks(); }
+function addStock(id) { if (!state.myStocks.includes(id)) { state.myStocks.push(id); store.set('myStocks', state.myStocks); sendStock(id, true); } refreshStocks(); }
+function removeStock(id) { state.myStocks = state.myStocks.filter((x) => x !== id); store.set('myStocks', state.myStocks); sendStock(id, false); refreshStocks(); }
+// Signed in, My stocks is kept with the account too (decision 144): the same on every device, and counted. Others see how many follow a stock, never who.
+const stocksShared = () => signedIn() && !!state.shared?.can?.includes('stocks');
+async function sendStock(id, on) {
+  if (!stocksShared()) { if (signedIn()) store.set('stocksWith', null); return; }
+  // When it does not get through, the list here stays, and the next visit puts the two together again.
+  if (!await tell({ do: 'stock', id, on }, { quiet: true })) { store.set('stocksWith', null); return; }
+  await showFollowers();
+}
+async function showFollowers() {
+  await readShared({ draw: false });
+  for (const b of document.querySelectorAll('[data-followers]')) b.replaceWith(stockFollowers(b.dataset.followers));
+}
+/** Puts the account's list and this browser's together: the first time both, afterwards the account's. theirs: null when the account has none yet. */
+async function joinStocks(theirs) {
+  if (theirs === undefined) return; // a server of before decision 144
+  let ids = theirs ?? [];
+  if (theirs === null || store.get('stocksWith', null) !== state.x.id) {
+    const extra = state.myStocks.filter((id) => !ids.includes(id));
+    if (extra.length) { if (!await tell({ do: 'marks', stocks: extra }, { quiet: true })) return; ids = [...ids, ...extra]; await showFollowers(); }
+    store.set('stocksWith', state.x.id);
+  }
+  if (ids.join() === state.myStocks.join()) return;
+  state.myStocks = [...ids]; store.set('myStocks', state.myStocks); refreshStocks(); renderMine();
+}
+/** "3 people follow it", or nothing while nobody does. */
+const stockFollowers = (id) => { const n = state.shared?.stockFollowers?.[id] ?? 0; return el('span', { class: 'small muted', 'data-followers': id, hidden: !n }, n ? t('stockFollowers', { n }) : ''); };
 function refreshStocks() {
   renderStrip();
   if (state.screen === 'home') renderHome();
@@ -3447,7 +3473,7 @@ function openMenu() {
   const line = (id, name, words, act, here, ...more) => el('button', { id: `menu-${id}`, 'aria-current': here ? 'page' : null, onclick: () => { closeMenu(); act(); } }, icon(name), el('span', {}, words), ...more);
   $('#my-menu').replaceChildren(
     line('profile', 'analyst', t('profileTitle'), () => go('analyst', { id: 'me' }), me),
-    line('stocks', 'mine', t('nav.mine'), () => go('mine'), mineShown(), state.myStocks.length ? el('span', { class: 'nav-count num' }, String(state.myStocks.length)) : null),
+    line('stocks', 'mine', t('nav.mine'), () => go('mine'), mineShown(), mineCount() ? el('span', { class: 'nav-count num' }, String(mineCount())) : null),
     line('about', 'about', t('nav.about'), () => go('about'), state.screen === 'about'));
   $('#my-menu').hidden = false;
   $('#account-btn').setAttribute('aria-expanded', 'true');
@@ -3568,6 +3594,7 @@ async function readMine() {
   state.care = m.moderator ? m : null;
   if (m.stopped) toast(t('tellError.stopped'));
   applyShared();
+  await joinStocks(m.stocks);
 }
 /** Just signed in: what was marked in this browser before goes along, then everything is read again. */
 async function firstSteps() {
@@ -3796,6 +3823,7 @@ function sawWorks(id) {
 }
 const freshWords = (xs) => (xs.length === 1 ? t('freshOne', { name: analyst(xs[0].analyst).name }) : t('freshMany', { n: xs.length }));
 /** The stocks the panel lists: those followed, then those one works on. */
+const mineCount = () => state.myStocks.filter((id) => state.companies[id]).length; // a stock added on another device may not be read here yet
 const mineIds = () => [...new Set([...state.myStocks, ...Object.keys(store.get('drafts', {})), ...state.published.map((v) => v.company)])].filter((id) => state.companies[id]);
 function setPref(k, on) { state.prefs[k] = on; store.set('prefs', state.prefs); renderStrip(); }
 /** The field that adds a stock: any listed company, analysed here or not, by name or ticker. One of a kind, so what is typed stays when the list is drawn again. */
@@ -3859,6 +3887,7 @@ function renderMine() {
     addBox ??= mineAdder(),
     rows.length > 1 ? el('label', { class: 'mine-order small muted' }, t('mineOrder'), el('select', { id: 'mine-order', 'data-at': 'order', onchange: (e) => { mine.order = e.target.value; store.set('mineOrder', mine.order); renderMine(); } }, Object.keys(MINE_ORDERS).map((k) => el('option', { value: k, selected: k === mine.order }, t(`mineOrders.${k}`))))) : null,
     rows.length ? el('ul', { class: 'mine-list' }, rows.map(line)) : el('p', {}, t('myStocksEmpty')),
+    stocksShared() ? el('p', { class: 'small muted', id: 'mine-shared' }, t('myStocksKept')) : null,
     state.sectors.length ? el('div', { id: 'mine-sectors' }, el('h3', { class: 'small muted' }, t('mineSectors')), state.sectors.map((k) => el('button', { class: 'mine-sector', 'data-at': `sector-${k}`, onclick: () => { leaveMine(); go('sector', { id: k }); } }, el('strong', {}, sectorName(k)), priced() ? changeWords(sectorView(k).change) : null))) : null
   ].filter(Boolean));
   box.scrollTop = top;

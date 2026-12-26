@@ -45,12 +45,6 @@
   ],
   "quarters": [
     {
-      "end": "2023-11-30",
-      "revenue": 13388000000,
-      "netIncome": 1578000000,
-      "derived": false
-    },
-    {
       "end": "2024-02-29",
       "revenue": 12429000000,
       "netIncome": 1172000000,
@@ -159,6 +153,12 @@
       "cfo": 135000000,
       "capex": 199000000,
       "stockPay": 158000000
+    },
+    {
+      "end": "2026-11-30",
+      "revenue": 11023000000,
+      "netIncome": 543000000,
+      "release": true
     }
   ],
   "latest": {

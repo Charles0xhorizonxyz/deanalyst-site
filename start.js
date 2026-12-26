@@ -10,8 +10,8 @@
 //           its mature level (matureMargin below); in between it moves by the same step each year. So money invested today
 //           comes back later: a move in time between profit and cash
 //   spread  the return above the government curve at which the weighted value is the market price
-// When even a low return leaves the value under the price, the price counts on more growth than was reported: the
-// spread is then the usual one and the growth of the first 10 years is the one that meets the price. When it would take
+// When even the lowest return leaves the value under the price, the price counts on more growth than was reported: the
+// spread stays at its lowest and growth is raised, so that a small change of the figures never makes the start jump (decision 145). When it would take
 // a return nobody asks for, the price counts on less growth: the spread stays at its highest and growth is lowered.
 // No company is taken to lose money for ever (decisions 072 and 073, founder). When the usual profit is a loss, growth is what the price
 // decides: the margin reaches that of a good company of the industry by year 5, and the page looks for the sales growth, at the usual
@@ -23,7 +23,7 @@ export const START_LENGTHS = [20, 20, 84]; // 5 years, 5 years, then the rest
 // and 21 to 30, and the long term from year 31, which continues forever. Its edges include those above, so the levels fit it exactly.
 export const PLAN_LENGTHS = [...Array(12).fill(1), ...Array(7).fill(4), 20, 20, 40, 4];
 export const USUAL_SPREAD = 0.035; // the spread of the Average scenario when no price sets it
-export const LOWEST_SPREAD = 0.01; // under this the start asks for more growth instead of a lower return
+export const LOWEST_SPREAD = 0.01; // under this the start keeps it and asks for more growth
 export const HIGHEST_SPREAD = 0.1; // above this the start lowers growth instead
 export const FOREVER_GROWTH = 0.04;
 // Under 2% a year, about the pace of prices, a company would shrink for ever in real terms; one weak year does not say that (decision 076).
@@ -58,6 +58,16 @@ export function spareCash({ cash, debt, used = 0, tax = null, rate, finance = fa
   // Interest for ever at the government's rate, after tax, at today's worth with the usual return.
   const interest = (left * rate * (1 - (tax >= 0 && tax <= 0.35 && tax != null ? tax : 0.21))) / (rate + USUAL_SPREAD);
   return { n: Math.round(left - interest), net, used: gone, interest, why: null };
+}
+/**
+ * The four quarters the free cash flow margin of a year is read from: the last four. Quarters known only from a results release may not give it
+ * (decision 142); then the four before them. Null when the filings do not give it.
+ */
+export function cashWindow(quarters) {
+  let n = quarters.length;
+  while (n > 0 && quarters.length - n < 4 && quarters[n - 1].release && !Number.isFinite(quarters[n - 1].fcf)) n--;
+  const xs = quarters.slice(Math.max(0, n - 4), n);
+  return xs.length === 4 && xs.every((x) => Number.isFinite(x.fcf)) ? xs : null;
 }
 /** The profit of a quarter that belongs to the common shares. A bank's preferred dividends are already set apart in its free cash flow. */
 export const ownProfit = (x) => x.netIncome - (x.kept == null ? x.preferred ?? 0 : 0);
@@ -159,7 +169,8 @@ export function startingPoint({ base, growth, margin, industryGrowth = null, pri
     const r = impliedShift(base, usual, 'ret', price, MAX_QUARTERS);
     const spread = r.ok ? round(USUAL_SPREAD + r.delta, 0.0001) : null;
     if (spread != null && spread >= LOWEST_SPREAD && spread <= HIGHEST_SPREAD) return out('return', levels, spread);
-    const kept = spread > HIGHEST_SPREAD ? HIGHEST_SPREAD : USUAL_SPREAD;
+    // The return that meets the price is out of reach: the limit on the side of the price is kept.
+    const now = valueWeighted(base, usual), kept = now.ok ? (now.perShare < price ? LOWEST_SPREAD : HIGHEST_SPREAD) : USUAL_SPREAD;
     const g = impliedShift(base, valued(build(levels, kept)), 'growth', price, 40);
     if (g.ok && Math.abs(g.delta) <= 0.5) return out('growth', [levels[0] + g.delta, levels[1] + g.delta, levels[2]].map((x) => round(x, 0.0001)), kept);
   }

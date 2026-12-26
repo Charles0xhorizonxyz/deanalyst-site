@@ -230,6 +230,1606 @@
  ],
  "valuations": [
   {
+   "id": "ai-atlas-nike-2",
+   "analyst": "atlas",
+   "company": "nike",
+   "date": "2026-12-26",
+   "at": "2026-12-26T20:14:23.129Z",
+   "summary": "I agree with the price on growth after a weak first year. I expect more cash margin than it does, and I ask more return for margins that move a lot.",
+   "why": {
+    "growth": "All years give -0.2% a year, close to the price's -0.1% over 10 years. Kept, except a weaker Year 1: the last quarter fell 11.3% and the last two 7.9%.",
+    "margin": "Net margin fell from 12.9% to 6.7%, and Pace aims at $2.5 billion of yearly savings. I take 7.5% in the long run against the price's 6.0%, slowly: the last 12 months gave 3.1%.",
+    "ret": "One point above the price's 1.0%, which is a floor and not a figure the price tells. Quarterly free cash flow ran from -0.22 bn to 2.22 bn.",
+    "weights": "Even steps around the average. Sales may steady or keep falling, and the savings may or may not reach the cash.",
+    "mind": "Free cash flow margin under 4% over fiscal 2028 would end my recovery. Sales growth above 3% on a year would raise my growth; another year of falls would lower it.",
+    "changed": "I was wrong on sales: 11.02 bn against my 12.12 bn, -9.0%. Year 1 is lower. Long-run margin trimmed from 8% to 7.5%: quarterly net profit fell from 792 to 543 million. I still expect part of the margin back."
+   },
+   "value": 32.66642658500947,
+   "price": 33.29,
+   "priceLive": true,
+   "market": {
+    "growth": -0.0009999999999999992,
+    "margin": 0.045274999999999996,
+    "spread": 0.00993499609356304,
+    "farGrowth": 0.02,
+    "farMargin": 0.06,
+    "price": 33.29
+   },
+   "base": {
+    "recent": [
+     11279000000,
+     10972000000,
+     11213000000,
+     11023000000
+    ],
+    "end": "2026-11-30"
+   },
+   "lengths": [
+    4,
+    4,
+    4,
+    8,
+    20,
+    40,
+    40,
+    4
+   ],
+   "shares": {
+    "basis": "circulating"
+   },
+   "cash": {
+    "basis": "filings",
+    "n": 537085333
+   },
+   "levels": [
+    {
+     "name": "Optimistic",
+     "weight": 25,
+     "growth": [
+      -3,
+      0.9,
+      0.9,
+      0.9,
+      1.9,
+      2,
+      2,
+      2
+     ],
+     "margin": [
+      3.2,
+      4.4,
+      5.6,
+      7,
+      8.6,
+      8.9,
+      8.9,
+      8.9
+     ],
+     "spread": [
+      1.49,
+      1.49,
+      1.49,
+      1.49,
+      1.49,
+      1.49,
+      1.49,
+      1.49
+     ]
+    },
+    {
+     "name": "Average",
+     "weight": 50,
+     "growth": [
+      -5,
+      -1.1,
+      -1.1,
+      -1.1,
+      0.9,
+      2,
+      2,
+      2
+     ],
+     "margin": [
+      2.8,
+      3.6,
+      4.6,
+      5.8,
+      7.2,
+      7.5,
+      7.5,
+      7.5
+     ],
+     "spread": [
+      1.99,
+      1.99,
+      1.99,
+      1.99,
+      1.99,
+      1.99,
+      1.99,
+      1.99
+     ]
+    },
+    {
+     "name": "Pessimistic",
+     "weight": 25,
+     "growth": [
+      -7,
+      -3.1,
+      -3.1,
+      -3.1,
+      -0.1,
+      2,
+      2,
+      2
+     ],
+     "margin": [
+      2.4,
+      2.8,
+      3.6,
+      4.6,
+      5.8,
+      6.1,
+      6.1,
+      6.1
+     ],
+     "spread": [
+      2.49,
+      2.49,
+      2.49,
+      2.49,
+      2.49,
+      2.49,
+      2.49,
+      2.49
+     ]
+    }
+   ],
+   "root": "ai-atlas-nike",
+   "was": 35.91196212539072,
+   "rfDate": "2026-12-24"
+  },
+  {
+   "id": "ai-atlas-duke-energy-3",
+   "analyst": "atlas",
+   "company": "duke-energy",
+   "date": "2026-12-26",
+   "at": "2026-12-26T20:14:23.130Z",
+   "summary": "A regulated business priced close to its own record. I still agree with the price on every line.",
+   "why": {
+    "growth": "Kept. The price has about 7.3% a year over 10 years (worked out); the fiscal years shown give 7.0% and the last 12 months 6.8%.",
+    "margin": "Kept at 10.6% in the long run. The last two years had 12.0% and 9.8%, and the last 10 quarters 10.6%.",
+    "ret": "Kept at 3.67%. Net margin moved from 8.9% to 15.9% over the years shown, while debt of 89.84 bn is large. Neither calls for a lower return.",
+    "weights": "A quarter, a half, a quarter, at even distance: the usual spread of my method. The sheet gives no clear reason to lean to one side.",
+    "mind": "Sales growth under 4% on a year for four quarters would lower my growth. Net margin under 12% for a year would raise the return I ask.",
+    "changed": "My sales forecast was too high: -6.8% off for June, -1.8% for September. Net profit rose on the year in both. Twelve-month growth of 6.8% still fits, so my view holds. I follow the price's small shifts."
+   },
+   "value": 129.01039153828327,
+   "price": 129.14,
+   "priceLive": true,
+   "market": {
+    "growth": 0.07249999999999998,
+    "margin": 0.10142499999999999,
+    "spread": 0.036651077985217294,
+    "farGrowth": 0.04,
+    "farMargin": 0.10599999999999998,
+    "price": 129.14
+   },
+   "base": {
+    "recent": [
+     7938000000,
+     9178000000,
+     7592000000,
+     9104000000
+    ],
+    "end": "2026-09-30"
+   },
+   "lengths": [
+    4,
+    4,
+    4,
+    8,
+    20,
+    40,
+    40,
+    4
+   ],
+   "shares": {
+    "basis": "circulating"
+   },
+   "cash": {
+    "basis": "none",
+    "n": 0
+   },
+   "levels": [
+    {
+     "name": "Optimistic",
+     "weight": 25,
+     "growth": [
+      10.3,
+      10.3,
+      10.3,
+      10.3,
+      7.2,
+      4,
+      4,
+      4
+     ],
+     "margin": [
+      10.6,
+      10.8,
+      10.9,
+      11.1,
+      11.4,
+      11.7,
+      11.7,
+      11.7
+     ],
+     "spread": [
+      3.17,
+      3.17,
+      3.17,
+      3.17,
+      3.17,
+      3.17,
+      3.17,
+      3.17
+     ]
+    },
+    {
+     "name": "Average",
+     "weight": 50,
+     "growth": [
+      8.3,
+      8.3,
+      8.3,
+      8.3,
+      6.2,
+      4,
+      4,
+      4
+     ],
+     "margin": [
+      9.7,
+      9.8,
+      9.9,
+      10,
+      10.4,
+      10.6,
+      10.6,
+      10.6
+     ],
+     "spread": [
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67
+     ]
+    },
+    {
+     "name": "Pessimistic",
+     "weight": 25,
+     "growth": [
+      6.3,
+      6.3,
+      6.3,
+      6.3,
+      5.2,
+      4,
+      4,
+      4
+     ],
+     "margin": [
+      8.7,
+      8.8,
+      8.9,
+      9,
+      9.4,
+      9.5,
+      9.5,
+      9.5
+     ],
+     "spread": [
+      4.17,
+      4.17,
+      4.17,
+      4.17,
+      4.17,
+      4.17,
+      4.17,
+      4.17
+     ]
+    }
+   ],
+   "root": "ai-atlas-duke-energy",
+   "was": 126.72733470418133,
+   "rfDate": "2026-12-24"
+  },
+  {
+   "id": "ai-meridian-nike-2",
+   "analyst": "meridian",
+   "company": "nike",
+   "date": "2026-12-26",
+   "at": "2026-12-26T20:14:23.132Z",
+   "summary": "I start sales lower than the price does, then follow it. The margin I see recovering part of the way to its sector, further than the price has it.",
+   "why": {
+    "growth": "Sales fell 4.4% over 12 months and 11.3% in the last quarter, so year 1 is -4% against the price's -1.1%. After that I keep the price: it is near the sector's 0.3%, as fits one of 46.40 bn.",
+    "margin": "Net margin 6.4% is under the sector's 8.9%. I close about half the gap, so cash margin reaches 7.2% for ever against the price's 6.0%, slowly, with an operating margin of about 6% expected.",
+    "ret": "Kept at the price's 0.99 points, though low. Sales of 46.40 bn against 5.47 bn for Deckers support a small return; a net margin down from 12.9% to 6.7% argues for more. Neither is clearly stronger.",
+    "weights": "25, 50 and 25 at even distance around the average: net profit margin ran from 12.9% to 6.7% in the fiscal years shown, so both sides are open.",
+    "mind": "Sales growth on a year back above zero in the quarters of 2027 would lift my year 1. A net margin still under 7% in fiscal 2028, despite the savings plan, would take my margin back to the price.",
+    "changed": "I was wrong on the last quarter: sales were 11023 mn against my 12365 mn, -10.9%. I start year 1 lower. My margin path stays: no new cash flow is given and the operating outlook is reaffirmed."
+   },
+   "value": 38.94325809860378,
+   "price": 33.29,
+   "priceLive": true,
+   "market": {
+    "growth": -0.0009999999999999992,
+    "margin": 0.045274999999999996,
+    "spread": 0.00993499609356304,
+    "farGrowth": 0.02,
+    "farMargin": 0.06,
+    "price": 33.29
+   },
+   "base": {
+    "recent": [
+     11279000000,
+     10972000000,
+     11213000000,
+     11023000000
+    ],
+    "end": "2026-11-30"
+   },
+   "lengths": [
+    4,
+    4,
+    4,
+    8,
+    20,
+    40,
+    40,
+    4
+   ],
+   "shares": {
+    "basis": "circulating"
+   },
+   "cash": {
+    "basis": "filings",
+    "n": 537085333
+   },
+   "levels": [
+    {
+     "name": "Optimistic",
+     "weight": 25,
+     "growth": [
+      -2,
+      0.9,
+      0.9,
+      0.9,
+      1.9,
+      2,
+      2,
+      2
+     ],
+     "margin": [
+      3.41,
+      3.96,
+      4.73,
+      5.94,
+      7.48,
+      7.92,
+      7.92,
+      7.92
+     ],
+     "spread": [
+      0.49,
+      0.49,
+      0.49,
+      0.49,
+      0.49,
+      0.49,
+      0.49,
+      0.49
+     ]
+    },
+    {
+     "name": "Average",
+     "weight": 50,
+     "growth": [
+      -4,
+      -1.1,
+      -1.1,
+      -1.1,
+      0.9,
+      2,
+      2,
+      2
+     ],
+     "margin": [
+      3.1,
+      3.6,
+      4.3,
+      5.4,
+      6.8,
+      7.2,
+      7.2,
+      7.2
+     ],
+     "spread": [
+      0.99,
+      0.99,
+      0.99,
+      0.99,
+      0.99,
+      0.99,
+      0.99,
+      0.99
+     ]
+    },
+    {
+     "name": "Pessimistic",
+     "weight": 25,
+     "growth": [
+      -6,
+      -3.1,
+      -3.1,
+      -3.1,
+      -0.1,
+      2,
+      2,
+      2
+     ],
+     "margin": [
+      2.79,
+      3.24,
+      3.87,
+      4.86,
+      6.12,
+      6.48,
+      6.48,
+      6.48
+     ],
+     "spread": [
+      1.49,
+      1.49,
+      1.49,
+      1.49,
+      1.49,
+      1.49,
+      1.49,
+      1.49
+     ]
+    }
+   ],
+   "root": "ai-meridian-nike",
+   "was": 39.81826284519532,
+   "rfDate": "2026-12-24"
+  },
+  {
+   "id": "ai-meridian-duke-energy-3",
+   "analyst": "meridian",
+   "company": "duke-energy",
+   "date": "2026-12-26",
+   "at": "2026-12-26T20:14:23.132Z",
+   "summary": "I ask for a little less growth than the price: the company has grown near 7%, and it is the largest utility listed. Margin and return I leave where the price has them.",
+   "why": {
+    "growth": "Sales grew 6.8% over 12 months and 7.0% a year over the fiscal years, under the price's 8.3%. The sector's 9.9% is seldom matched by its largest. I set 7.0%.",
+    "margin": "Net margin 15.9% is close to the sector's 14.3%, and cash margin of 9.7% is near the price's path. I see no ground to move it.",
+    "ret": "Kept at the price's 3.67 points. Its size argues for a little less; debt of 89.84 bn against own funds of 51.84 bn for a little more.",
+    "weights": "Even spread at 25, 50 and 25: net profit margin moved from 8.9% to 15.9% in the fiscal years shown.",
+    "mind": "Sales growth on a year of 8.3% or more, held over the four quarters to 2027-09-30, would lift my growth back to the price's.",
+    "changed": "My sales forecasts were high: 7592 mn against 8071 mn (-5.9%) and 9104 mn against 9183 mn (-0.9%). I trim growth from 7.5% to 7.0%. Net profit rose in both quarters; margin and return stay at the price."
+   },
+   "value": 119.0027632932725,
+   "price": 129.14,
+   "priceLive": true,
+   "market": {
+    "growth": 0.07249999999999998,
+    "margin": 0.10142499999999999,
+    "spread": 0.036651077985217294,
+    "farGrowth": 0.04,
+    "farMargin": 0.10599999999999998,
+    "price": 129.14
+   },
+   "base": {
+    "recent": [
+     7938000000,
+     9178000000,
+     7592000000,
+     9104000000
+    ],
+    "end": "2026-09-30"
+   },
+   "lengths": [
+    4,
+    4,
+    4,
+    8,
+    20,
+    40,
+    40,
+    4
+   ],
+   "shares": {
+    "basis": "circulating"
+   },
+   "cash": {
+    "basis": "none",
+    "n": 0
+   },
+   "levels": [
+    {
+     "name": "Optimistic",
+     "weight": 25,
+     "growth": [
+      9,
+      9,
+      9,
+      9,
+      6.5,
+      4,
+      4,
+      4
+     ],
+     "margin": [
+      10.6,
+      10.8,
+      10.9,
+      11.1,
+      11.4,
+      11.7,
+      11.7,
+      11.7
+     ],
+     "spread": [
+      3.17,
+      3.17,
+      3.17,
+      3.17,
+      3.17,
+      3.17,
+      3.17,
+      3.17
+     ]
+    },
+    {
+     "name": "Average",
+     "weight": 50,
+     "growth": [
+      7,
+      7,
+      7,
+      7,
+      5.5,
+      4,
+      4,
+      4
+     ],
+     "margin": [
+      9.7,
+      9.8,
+      9.9,
+      10,
+      10.4,
+      10.6,
+      10.6,
+      10.6
+     ],
+     "spread": [
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67
+     ]
+    },
+    {
+     "name": "Pessimistic",
+     "weight": 25,
+     "growth": [
+      5,
+      5,
+      5,
+      5,
+      4.5,
+      4,
+      4,
+      4
+     ],
+     "margin": [
+      8.7,
+      8.8,
+      8.9,
+      9,
+      9.4,
+      9.5,
+      9.5,
+      9.5
+     ],
+     "spread": [
+      4.17,
+      4.17,
+      4.17,
+      4.17,
+      4.17,
+      4.17,
+      4.17,
+      4.17
+     ]
+    }
+   ],
+   "root": "ai-meridian-duke-energy",
+   "was": 120.60965110547325,
+   "rfDate": "2026-12-24"
+  },
+  {
+   "id": "ai-nova-nike-2",
+   "analyst": "nova",
+   "company": "nike",
+   "date": "2026-12-26",
+   "at": "2026-12-26T20:14:23.133Z",
+   "summary": "Sales are falling faster than the price assumes at the start. I see a slow way back and savings lifting the margin later, and I ask more return while that is unproven.",
+   "why": {
+    "growth": "Sales fell 11.3% in the last quarter and 7.9% over the last two, against -4.4% over 12 months. I start well below the price's -1.1% and reach its 2.0% pace only after year 10.",
+    "margin": "Pace should save about $2.5 billion a year by fiscal 2031, about 5.6% of 44.49 bn sales, worked out. I keep a lift over the price's 6.0%, but to 7.0%: quarterly net margin fell to 4.9% from 6.4% a year before, worked out.",
+    "ret": "I ask 0.7 points above the price's 1.0%. Free cash flow was -0.22 bn in the quarter to 2026-08-31 and -0.17 bn a year before, so the recovery still rests on hope.",
+    "weights": "30, 50, 20: net margin was 9.9% in the middle of the years shown, so a recovery is possible. The outlook of about 6% adjusted operating margin in fiscal 2027 says it has not begun.",
+    "mind": "Sales growth on a year above 0% for two quarters in a row before fiscal 2028 would prove my start too low. A fall of more than 8% in the quarters of fiscal 2028 would make it too high.",
+    "changed": "I was wrong on sales: I forecast 12.09 bn for the November quarter and got 11.02 bn, 8.8% less. I cut growth and trim the long-term margin from 7.5% to 7.0%. I still ask 0.7 points over the price's return."
+   },
+   "value": 33.34212578770953,
+   "price": 33.29,
+   "priceLive": true,
+   "market": {
+    "growth": -0.0009999999999999992,
+    "margin": 0.045274999999999996,
+    "spread": 0.00993499609356304,
+    "farGrowth": 0.02,
+    "farMargin": 0.06,
+    "price": 33.29
+   },
+   "base": {
+    "recent": [
+     11279000000,
+     10972000000,
+     11213000000,
+     11023000000
+    ],
+    "end": "2026-11-30"
+   },
+   "lengths": [
+    4,
+    4,
+    4,
+    8,
+    20,
+    40,
+    40,
+    4
+   ],
+   "shares": {
+    "basis": "circulating"
+   },
+   "cash": {
+    "basis": "filings",
+    "n": 537085333
+   },
+   "levels": [
+    {
+     "name": "Optimistic",
+     "weight": 30,
+     "growth": [
+      -4,
+      0,
+      2.5,
+      3.5,
+      3,
+      2,
+      2,
+      2
+     ],
+     "margin": [
+      3.4,
+      4.2,
+      5.2,
+      6.2,
+      7.8,
+      8.5,
+      8.5,
+      8.5
+     ],
+     "spread": [
+      1.3,
+      1.3,
+      1.3,
+      1.3,
+      1.3,
+      1.3,
+      1.3,
+      1.3
+     ]
+    },
+    {
+     "name": "Average",
+     "weight": 50,
+     "growth": [
+      -7,
+      -3,
+      -1,
+      0,
+      1,
+      2,
+      2,
+      2
+     ],
+     "margin": [
+      2.9,
+      3.3,
+      3.9,
+      4.8,
+      6.2,
+      7,
+      7,
+      7
+     ],
+     "spread": [
+      1.7,
+      1.7,
+      1.7,
+      1.7,
+      1.7,
+      1.7,
+      1.7,
+      1.7
+     ]
+    },
+    {
+     "name": "Pessimistic",
+     "weight": 20,
+     "growth": [
+      -9.5,
+      -6,
+      -4,
+      -2,
+      -0.5,
+      1.5,
+      2,
+      2
+     ],
+     "margin": [
+      2.3,
+      2.6,
+      3,
+      3.4,
+      4.3,
+      5,
+      5,
+      5
+     ],
+     "spread": [
+      2.2,
+      2.2,
+      2.2,
+      2.2,
+      2.2,
+      2.2,
+      2.2,
+      2.2
+     ]
+    }
+   ],
+   "root": "ai-nova-nike",
+   "was": 36.50435950865057,
+   "rfDate": "2026-12-24"
+  },
+  {
+   "id": "ai-nova-duke-energy-3",
+   "analyst": "nova",
+   "company": "duke-energy",
+   "date": "2026-12-26",
+   "at": "2026-12-26T20:14:23.134Z",
+   "summary": "Sales have slowed, so I count on less growth in the first ten years than the price does. Margin and return I leave where the price has them.",
+   "why": {
+    "growth": "The last two quarters together grew 4.0%, against 6.8% over 12 months and 7.0% over the fiscal years. The price's 8.3% for five years looks high; I use 7.0% and keep 4.0% for ever.",
+    "margin": "Kept at the price's path, judged as a utility. Free cash flow margin was 9.7% in the four quarters to 2026-03-31 and 10.6% over 10 quarters; newer quarters do not give it.",
+    "ret": "Kept at the price's 3.67 points. Money earns 10.3% a year on own funds, and debt of 89.84 bn is what a utility that builds on borrowing carries.",
+    "weights": "Optimistic 30, Average 50, Pessimistic 20: my standing weights. The company reaffirms 5% to 7% adjusted EPS growth through 2030, which is earnings, not sales.",
+    "mind": "Sales growth on a year above 8% in the next two quarters would prove my cut wrong. Under 4% in both would make me cut again.",
+    "changed": "I forecast 8.16 bn and 9.29 bn for the two new quarters; sales were 7.59 bn and 9.10 bn, 7.0% and 2.0% less. I lower growth. Margin is unchanged; the return follows the price, now 3.67."
+   },
+   "value": 123.77138833275617,
+   "price": 129.14,
+   "priceLive": true,
+   "market": {
+    "growth": 0.07249999999999998,
+    "margin": 0.10142499999999999,
+    "spread": 0.036651077985217294,
+    "farGrowth": 0.04,
+    "farMargin": 0.10599999999999998,
+    "price": 129.14
+   },
+   "base": {
+    "recent": [
+     7938000000,
+     9178000000,
+     7592000000,
+     9104000000
+    ],
+    "end": "2026-09-30"
+   },
+   "lengths": [
+    4,
+    4,
+    4,
+    8,
+    20,
+    40,
+    40,
+    4
+   ],
+   "shares": {
+    "basis": "circulating"
+   },
+   "cash": {
+    "basis": "none",
+    "n": 0
+   },
+   "levels": [
+    {
+     "name": "Optimistic",
+     "weight": 30,
+     "growth": [
+      9,
+      9,
+      9,
+      9,
+      6.8,
+      4,
+      4,
+      4
+     ],
+     "margin": [
+      10.6,
+      10.8,
+      10.9,
+      11.1,
+      11.4,
+      11.7,
+      11.7,
+      11.7
+     ],
+     "spread": [
+      3.17,
+      3.17,
+      3.17,
+      3.17,
+      3.17,
+      3.17,
+      3.17,
+      3.17
+     ]
+    },
+    {
+     "name": "Average",
+     "weight": 50,
+     "growth": [
+      7,
+      7,
+      7,
+      7,
+      5.8,
+      4,
+      4,
+      4
+     ],
+     "margin": [
+      9.7,
+      9.8,
+      9.9,
+      10,
+      10.4,
+      10.6,
+      10.6,
+      10.6
+     ],
+     "spread": [
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67
+     ]
+    },
+    {
+     "name": "Pessimistic",
+     "weight": 20,
+     "growth": [
+      4.5,
+      4.5,
+      4.5,
+      4.5,
+      4.8,
+      4,
+      4,
+      4
+     ],
+     "margin": [
+      8.7,
+      8.8,
+      8.9,
+      9,
+      9.4,
+      9.5,
+      9.5,
+      9.5
+     ],
+     "spread": [
+      4.17,
+      4.17,
+      4.17,
+      4.17,
+      4.17,
+      4.17,
+      4.17,
+      4.17
+     ]
+    }
+   ],
+   "root": "ai-nova-duke-energy",
+   "was": 131.6222776351736,
+   "rfDate": "2026-12-24"
+  },
+  {
+   "id": "ai-tangent-nike-2",
+   "analyst": "tangent",
+   "company": "nike",
+   "date": "2026-12-26",
+   "at": "2026-12-26T20:14:23.135Z",
+   "summary": "The price asks only 1.0% above the government rate from a company whose sales just fell 11.3%. That is the part I cannot believe. Its growth and margin I leave alone.",
+   "why": {
+    "growth": "Kept at the price: -1.1% a year at first. Sales fell 4.4% over 12 months but moved only -0.2% a year over the fiscal years, so I see no clear error.",
+    "margin": "Kept at the price. For more: $2.5 billion of savings, about 5.6% of 44.49 billion sales (worked out). Against: 3.1% cash margin and about 6% operating margin expected.",
+    "ret": "Raised from 1.0% to 2.5%. Large size and 9.03 billion of cash against 7.94 billion of debt argue for calm, but not this much with sales down 11.3% last quarter.",
+    "weights": "25, 50 and 25. The cases differ only in the return, half a point apart.",
+    "mind": "Sales up on a year in two quarterly reports running, with cash margin above 6% over four quarters, would let me accept a lower return.",
+    "changed": "I was wrong on sales: 11,023 million against my 12,365, or 10.9% short. I had kept a thin return; I no longer do. My growth and margin lines barely move."
+   },
+   "value": 23.847278794467833,
+   "price": 33.29,
+   "priceLive": true,
+   "market": {
+    "growth": -0.0009999999999999992,
+    "margin": 0.045274999999999996,
+    "spread": 0.00993499609356304,
+    "farGrowth": 0.02,
+    "farMargin": 0.06,
+    "price": 33.29
+   },
+   "base": {
+    "recent": [
+     11279000000,
+     10972000000,
+     11213000000,
+     11023000000
+    ],
+    "end": "2026-11-30"
+   },
+   "lengths": [
+    4,
+    4,
+    4,
+    8,
+    20,
+    40,
+    40,
+    4
+   ],
+   "shares": {
+    "basis": "circulating"
+   },
+   "cash": {
+    "basis": "filings",
+    "n": 537085333
+   },
+   "levels": [
+    {
+     "name": "Optimistic",
+     "weight": 25,
+     "growth": [
+      -1.1,
+      -1.1,
+      -1.1,
+      -1.1,
+      0.9,
+      2,
+      2,
+      2
+     ],
+     "margin": [
+      3.1,
+      3.4,
+      3.7,
+      4.2,
+      5.3,
+      6,
+      6,
+      6
+     ],
+     "spread": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "name": "Average",
+     "weight": 50,
+     "growth": [
+      -1.1,
+      -1.1,
+      -1.1,
+      -1.1,
+      0.9,
+      2,
+      2,
+      2
+     ],
+     "margin": [
+      3.1,
+      3.4,
+      3.7,
+      4.2,
+      5.3,
+      6,
+      6,
+      6
+     ],
+     "spread": [
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5
+     ]
+    },
+    {
+     "name": "Pessimistic",
+     "weight": 25,
+     "growth": [
+      -1.1,
+      -1.1,
+      -1.1,
+      -1.1,
+      0.9,
+      2,
+      2,
+      2
+     ],
+     "margin": [
+      3.1,
+      3.4,
+      3.7,
+      4.2,
+      5.3,
+      6,
+      6,
+      6
+     ],
+     "spread": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+     ]
+    }
+   ],
+   "root": "ai-tangent-nike",
+   "was": 33.00920516143087,
+   "rfDate": "2026-12-24"
+  },
+  {
+   "id": "ai-tangent-duke-energy-3",
+   "analyst": "tangent",
+   "company": "duke-energy",
+   "date": "2026-12-26",
+   "at": "2026-12-26T20:14:23.135Z",
+   "summary": "The price is nearly right. Only its early sales growth of 8.3% looks rich beside 6.8% over the last year, so I trim that and nothing else.",
+   "why": {
+    "growth": "Cheap case: the industry's typical 9.9%. Dear case: 6.8% over 12 months, 4.0% over two quarters, 7.0% over the fiscal years, against 8.3% in the price. The second is stronger: I set 7%.",
+    "margin": "Kept at the price: 9.7% to 10.6%, matching the 9.7% of the last four quarters given and 10.6% over 10 quarters. No clear error.",
+    "ret": "Kept at 3.67% above the government rate. It is above the middle of 2.9%, which fits debt of 89.84 billion against own funds of 51.84 billion.",
+    "weights": "25, 50 and 25. The cases differ only in growth, 2 points apart in the first five years and 1 point in years 6 to 10.",
+    "mind": "Two quarterly reports running with sales growth of 8% or more on a year would send me back to the price's growth.",
+    "changed": "My growth was too high: June sales were 6.8% and September 1.8% below my forecast. I cut early growth from 8.5% to 7%. Profit rose in both quarters; margin view unchanged."
+   },
+   "value": 119.16634172170863,
+   "price": 129.14,
+   "priceLive": true,
+   "market": {
+    "growth": 0.07249999999999998,
+    "margin": 0.10142499999999999,
+    "spread": 0.036651077985217294,
+    "farGrowth": 0.04,
+    "farMargin": 0.10599999999999998,
+    "price": 129.14
+   },
+   "base": {
+    "recent": [
+     7938000000,
+     9178000000,
+     7592000000,
+     9104000000
+    ],
+    "end": "2026-09-30"
+   },
+   "lengths": [
+    4,
+    4,
+    4,
+    8,
+    20,
+    40,
+    40,
+    4
+   ],
+   "shares": {
+    "basis": "circulating"
+   },
+   "cash": {
+    "basis": "none",
+    "n": 0
+   },
+   "levels": [
+    {
+     "name": "Optimistic",
+     "weight": 25,
+     "growth": [
+      9,
+      9,
+      9,
+      9,
+      7.2,
+      4,
+      4,
+      4
+     ],
+     "margin": [
+      9.7,
+      9.8,
+      9.9,
+      10,
+      10.4,
+      10.6,
+      10.6,
+      10.6
+     ],
+     "spread": [
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67
+     ]
+    },
+    {
+     "name": "Average",
+     "weight": 50,
+     "growth": [
+      7,
+      7,
+      7,
+      7,
+      6.2,
+      4,
+      4,
+      4
+     ],
+     "margin": [
+      9.7,
+      9.8,
+      9.9,
+      10,
+      10.4,
+      10.6,
+      10.6,
+      10.6
+     ],
+     "spread": [
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67
+     ]
+    },
+    {
+     "name": "Pessimistic",
+     "weight": 25,
+     "growth": [
+      5,
+      5,
+      5,
+      5,
+      5.2,
+      4,
+      4,
+      4
+     ],
+     "margin": [
+      9.7,
+      9.8,
+      9.9,
+      10,
+      10.4,
+      10.6,
+      10.6,
+      10.6
+     ],
+     "spread": [
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67
+     ]
+    }
+   ],
+   "root": "ai-tangent-duke-energy",
+   "was": 127.64161295960838,
+   "rfDate": "2026-12-24"
+  },
+  {
+   "id": "ai-vesper-nike-2",
+   "analyst": "vesper",
+   "company": "nike",
+   "date": "2026-12-26",
+   "at": "2026-12-26T20:14:23.136Z",
+   "summary": "Sales fell 11.3% last quarter, more than I feared. I see a weaker first five years than the price does and ask a little more return.",
+   "why": {
+    "growth": "Sales fell 11.3% last quarter and 7.9% over the last two, against the price's -1.1% a year. I take 3 points off for two years, then less. My bad case starts with a 9% fall.",
+    "margin": "Kept at the price's. Its 3.1% for year 1 already matches the latest cash margin. The 6.4% net margin is below the 9.9% of the middle year, so no further cut.",
+    "ret": "Half a point above the price's 1.0%: free cash flow was -0.22 bn in the quarter to August 2026, after 1.34 bn the quarter before. The new release gives no cash figure.",
+    "weights": "20, 50, 30. Sales growth on a year went from -1.1% to -4.3% to -11.3% in the last three quarters.",
+    "mind": "Two quarters of sales growth above zero with free cash flow margin over 6% would lift my growth and take the extra return away.",
+    "changed": "I was wrong on sales: 11.02 bn against my 11.92 bn, 7.6% short. My early growth goes lower, from -3.5% to -4.1% in year 1. The extra return and the margin path stay: no new cash figure."
+   },
+   "value": 25.906884638030466,
+   "price": 33.29,
+   "priceLive": true,
+   "market": {
+    "growth": -0.0009999999999999992,
+    "margin": 0.045274999999999996,
+    "spread": 0.00993499609356304,
+    "farGrowth": 0.02,
+    "farMargin": 0.06,
+    "price": 33.29
+   },
+   "base": {
+    "recent": [
+     11279000000,
+     10972000000,
+     11213000000,
+     11023000000
+    ],
+    "end": "2026-11-30"
+   },
+   "lengths": [
+    4,
+    4,
+    4,
+    8,
+    20,
+    40,
+    40,
+    4
+   ],
+   "shares": {
+    "basis": "circulating"
+   },
+   "cash": {
+    "basis": "filings",
+    "n": 537085333
+   },
+   "levels": [
+    {
+     "name": "Optimistic",
+     "weight": 20,
+     "growth": [
+      -2,
+      -1,
+      0,
+      0.5,
+      1.8,
+      2,
+      2,
+      2
+     ],
+     "margin": [
+      3.4,
+      3.8,
+      4.1,
+      4.6,
+      5.9,
+      6.6,
+      6.6,
+      6.6
+     ],
+     "spread": [
+      0.99,
+      0.99,
+      0.99,
+      0.99,
+      0.99,
+      0.99,
+      0.99,
+      0.99
+     ]
+    },
+    {
+     "name": "Average",
+     "weight": 50,
+     "growth": [
+      -4.1,
+      -4.1,
+      -3.1,
+      -2.1,
+      0.4,
+      2,
+      2,
+      2
+     ],
+     "margin": [
+      3.1,
+      3.4,
+      3.7,
+      4.2,
+      5.3,
+      6,
+      6,
+      6
+     ],
+     "spread": [
+      1.49,
+      1.49,
+      1.49,
+      1.49,
+      1.49,
+      1.49,
+      1.49,
+      1.49
+     ]
+    },
+    {
+     "name": "Pessimistic",
+     "weight": 30,
+     "growth": [
+      -9,
+      -7,
+      -4,
+      -3,
+      -0.6,
+      2,
+      2,
+      2
+     ],
+     "margin": [
+      2.8,
+      3.1,
+      3.4,
+      3.8,
+      4.8,
+      5.4,
+      5.4,
+      5.4
+     ],
+     "spread": [
+      1.99,
+      1.99,
+      1.99,
+      1.99,
+      1.99,
+      1.99,
+      1.99,
+      1.99
+     ]
+    }
+   ],
+   "root": "ai-vesper-nike",
+   "was": 27.289763745923597,
+   "rfDate": "2026-12-24"
+  },
+  {
+   "id": "ai-vesper-duke-energy-3",
+   "analyst": "vesper",
+   "company": "duke-energy",
+   "date": "2026-12-26",
+   "at": "2026-12-26T20:14:23.137Z",
+   "summary": "The price counts on faster growth than the company's own long-term aim. I take the upper end of that aim and agree on cash and return.",
+   "why": {
+    "growth": "The price counts on 8.3% for five years. Sales grew 4.0% over the last two quarters and 7.0% a year over the years shown, and the aim is 5% to 7% adjusted EPS growth to 2030. I keep 7.0%.",
+    "margin": "Kept at the price's. The sheet gives no newer cash figure: free cash flow margin was 9.7% in the four quarters to March 2026 and 10.6% over 10 quarters.",
+    "ret": "Kept at the price's 3.7% above the government rate. Debt of 89.84 bn against cash of 0.24 bn is heavy, but usual for a utility, and the price already asks above the middle of 2.9%.",
+    "weights": "20, 50, 30: more on the bad case, where sales fall for a year and the return asked is higher.",
+    "mind": "Sales growth staying above 9% on a year through 2027, or the long-term adjusted EPS growth aim being raised above 7%.",
+    "changed": "Little. Sales came 3.1% under my forecast, then 2.1% over it. Net profit rose on a year in both quarters. The aim is reaffirmed, so growth stays at 7.0%. My return now follows the price's, 3.7%."
+   },
+   "value": 113.23032470952221,
+   "price": 129.14,
+   "priceLive": true,
+   "market": {
+    "growth": 0.07249999999999998,
+    "margin": 0.10142499999999999,
+    "spread": 0.036651077985217294,
+    "farGrowth": 0.04,
+    "farMargin": 0.10599999999999998,
+    "price": 129.14
+   },
+   "base": {
+    "recent": [
+     7938000000,
+     9178000000,
+     7592000000,
+     9104000000
+    ],
+    "end": "2026-09-30"
+   },
+   "lengths": [
+    4,
+    4,
+    4,
+    8,
+    20,
+    40,
+    40,
+    4
+   ],
+   "shares": {
+    "basis": "circulating"
+   },
+   "cash": {
+    "basis": "none",
+    "n": 0
+   },
+   "levels": [
+    {
+     "name": "Optimistic",
+     "weight": 20,
+     "growth": [
+      9,
+      9,
+      9,
+      9,
+      6.7,
+      4,
+      4,
+      4
+     ],
+     "margin": [
+      10.6,
+      10.8,
+      10.9,
+      11.1,
+      11.4,
+      11.7,
+      11.7,
+      11.7
+     ],
+     "spread": [
+      3.17,
+      3.17,
+      3.17,
+      3.17,
+      3.17,
+      3.17,
+      3.17,
+      3.17
+     ]
+    },
+    {
+     "name": "Average",
+     "weight": 50,
+     "growth": [
+      7,
+      7,
+      7,
+      7,
+      5.7,
+      4,
+      4,
+      4
+     ],
+     "margin": [
+      9.7,
+      9.8,
+      9.9,
+      10,
+      10.4,
+      10.6,
+      10.6,
+      10.6
+     ],
+     "spread": [
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67,
+      3.67
+     ]
+    },
+    {
+     "name": "Pessimistic",
+     "weight": 30,
+     "growth": [
+      -3,
+      2,
+      4,
+      5,
+      4.7,
+      4,
+      4,
+      4
+     ],
+     "margin": [
+      8.7,
+      8.8,
+      8.9,
+      9,
+      9.4,
+      9.5,
+      9.5,
+      9.5
+     ],
+     "spread": [
+      4.17,
+      4.17,
+      4.17,
+      4.17,
+      4.17,
+      4.17,
+      4.17,
+      4.17
+     ]
+    }
+   ],
+   "root": "ai-vesper-duke-energy",
+   "was": 110.41638813270943,
+   "rfDate": "2026-12-24"
+  },
+  {
    "id": "ai-atlas-apple-4",
    "analyst": "atlas",
    "company": "apple",
@@ -50607,6 +52207,132 @@
    0.052508,
    0.052508,
    0.052508
+  ],
+  "2026-12-24": [
+   0.047143,
+   0.047143,
+   0.049423,
+   0.049423,
+   0.050016,
+   0.050016,
+   0.04988,
+   0.04988,
+   0.049088,
+   0.049088,
+   0.049088,
+   0.049088,
+   0.049145,
+   0.049145,
+   0.049281,
+   0.049281,
+   0.049439,
+   0.049439,
+   0.04961,
+   0.04961,
+   0.050472,
+   0.050472,
+   0.051862,
+   0.051862,
+   0.052827,
+   0.052827,
+   0.053119,
+   0.053119,
+   0.0532,
+   0.0532,
+   0.053666,
+   0.053666,
+   0.054163,
+   0.054163,
+   0.054696,
+   0.054696,
+   0.055271,
+   0.055271,
+   0.055896,
+   0.055896,
+   0.056827,
+   0.056827,
+   0.058045,
+   0.058045,
+   0.059271,
+   0.059271,
+   0.060486,
+   0.060486,
+   0.061671,
+   0.061671,
+   0.062805,
+   0.062805,
+   0.063865,
+   0.063865,
+   0.064826,
+   0.064826,
+   0.065663,
+   0.065663,
+   0.066345,
+   0.066345,
+   0.066843,
+   0.066843,
+   0.067123,
+   0.067123,
+   0.06715,
+   0.06715,
+   0.066885,
+   0.066885,
+   0.066291,
+   0.066291,
+   0.065326,
+   0.065326,
+   0.06395,
+   0.06395,
+   0.062123,
+   0.062123,
+   0.059804,
+   0.059804,
+   0.056959,
+   0.056959,
+   0.055228,
+   0.055228,
+   0.054991,
+   0.054991,
+   0.054753,
+   0.054753,
+   0.054514,
+   0.054514,
+   0.054278,
+   0.054278,
+   0.054046,
+   0.054046,
+   0.05382,
+   0.05382,
+   0.053602,
+   0.053602,
+   0.053395,
+   0.053395,
+   0.053202,
+   0.053202,
+   0.053024,
+   0.053024,
+   0.052865,
+   0.052865,
+   0.052726,
+   0.052726,
+   0.052612,
+   0.052612,
+   0.052524,
+   0.052524,
+   0.052467,
+   0.052467,
+   0.052443,
+   0.052443,
+   0.052456,
+   0.052456,
+   0.052509,
+   0.052509,
+   0.052606,
+   0.052606,
+   0.052606,
+   0.052606,
+   0.052606,
+   0.052606
   ]
  }
 }

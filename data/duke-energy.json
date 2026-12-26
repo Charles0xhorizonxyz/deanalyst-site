@@ -45,23 +45,6 @@
   ],
   "quarters": [
     {
-      "end": "2023-06-30",
-      "revenue": 6578000000,
-      "netIncome": -220000000,
-      "derived": false
-    },
-    {
-      "end": "2023-09-30",
-      "revenue": 7994000000,
-      "netIncome": 1252000000,
-      "derived": false,
-      "fcf": 772000000,
-      "kept": 441000000,
-      "preferred": 39000000,
-      "cfo": 3524000000,
-      "capex": 3045000000
-    },
-    {
       "end": "2023-12-31",
       "revenue": 7212000000,
       "netIncome": 996000000,
@@ -170,6 +153,18 @@
       "preferred": 14000000,
       "cfo": 1512000000,
       "capex": 4088000000
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 7592000000,
+      "netIncome": 1092000000,
+      "release": true
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 9104000000,
+      "netIncome": 1565000000,
+      "release": true
     }
   ],
   "latest": {
