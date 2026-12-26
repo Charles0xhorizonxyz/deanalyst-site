@@ -1,0 +1,302 @@
+{
+ "apple": {
+  "float": 3647099000000,
+  "floatDate": "2026-03-27",
+  "named": {
+   "end": "2026-09-26",
+   "quarter": 4,
+   "year": 2026
+  },
+  "released": [
+   "2026-11-02"
+  ]
+ },
+ "microsoft": {
+  "float": 3600000000000,
+  "floatDate": "2025-12-31",
+  "named": {
+   "end": "2026-09-30",
+   "quarter": 1,
+   "year": 2027
+  },
+  "released": [
+   "2026-10-28"
+  ]
+ },
+ "coca-cola": {
+  "float": 300552956545,
+  "floatDate": "2025-06-27",
+  "named": {
+   "end": "2026-10-02",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-10-27"
+  ]
+ },
+ "alphabet": {
+  "float": 1900000000000,
+  "floatDate": "2025-06-30",
+  "named": {
+   "end": "2026-09-30",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-10-28"
+  ]
+ },
+ "costco": {
+  "float": 451600000000,
+  "floatDate": "2026-02-15",
+  "named": {
+   "end": "2026-11-22",
+   "quarter": 1,
+   "year": 2027
+  },
+  "released": [
+   "2026-12-10"
+  ]
+ },
+ "us-bancorp": {
+  "float": 70500000000,
+  "floatDate": "2025-06-30",
+  "named": {
+   "end": "2026-09-30",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-10-15"
+  ]
+ },
+ "rivian": {
+  "float": 14300000000,
+  "floatDate": "2025-06-30",
+  "named": {
+   "end": "2026-09-30",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-10-29"
+  ]
+ },
+ "ups": {
+  "float": 74239665022,
+  "floatDate": "2025-06-30",
+  "named": {
+   "end": "2026-09-30",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-10-27"
+  ]
+ },
+ "verizon": {
+  "float": 182400000000,
+  "floatDate": "2025-06-30",
+  "named": {
+   "end": "2026-09-30",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-10-26"
+  ]
+ },
+ "yeti": {
+  "float": 2016715281,
+  "floatDate": "2025-06-27",
+  "named": {
+   "end": "2026-10-03",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-11-12"
+  ]
+ },
+ "chubb": {
+  "float": 115000000000,
+  "floatDate": "2025-06-30",
+  "named": {
+   "end": "2026-09-30",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-10-20"
+  ]
+ },
+ "duke-energy": {
+  "float": 91703190830,
+  "floatDate": "2025-06-30",
+  "named": {
+   "end": "2026-03-31",
+   "quarter": 1,
+   "year": 2026
+  },
+  "released": [
+   "2026-11-05"
+  ]
+ },
+ "delta": {
+  "float": 32100000000,
+  "floatDate": "2025-06-30",
+  "named": {
+   "end": "2026-09-30",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-10-09"
+  ]
+ },
+ "celsius": {
+  "float": 9700000000,
+  "floatDate": "2025-06-30",
+  "named": {
+   "end": "2026-09-30",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-11-05"
+  ]
+ },
+ "mcdonalds": {
+  "float": 208464334129,
+  "floatDate": "2025-06-30",
+  "named": {
+   "end": "2026-09-30",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-11-04"
+  ]
+ },
+ "synopsys": {
+  "float": 79400000000,
+  "floatDate": "2026-04-30",
+  "named": {
+   "end": "2026-10-31",
+   "quarter": 4,
+   "year": 2026
+  },
+  "released": [
+   "2026-12-08"
+  ]
+ },
+ "duolingo": {
+  "float": 13342902822,
+  "floatDate": "2025-06-28",
+  "named": {
+   "end": "2026-09-30",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-11-03"
+  ]
+ },
+ "home-depot": {
+  "float": 371800000000,
+  "floatDate": "2025-08-01",
+  "named": {
+   "end": "2026-11-01",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-11-17"
+  ]
+ },
+ "caterpillar": {
+  "float": 180900000000,
+  "floatDate": "2025-12-31",
+  "named": {
+   "end": "2026-09-30",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-10-29"
+  ]
+ },
+ "johnson-johnson": {
+  "float": 367000000000,
+  "floatDate": "2025-06-29",
+  "named": {
+   "end": "2026-09-27",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-10-13"
+  ]
+ },
+ "nvidia": {
+  "float": 4000000000000,
+  "floatDate": "2025-07-25",
+  "named": {
+   "end": "2026-10-25",
+   "quarter": 3,
+   "year": 2027
+  },
+  "released": [
+   "2026-11-17"
+  ]
+ },
+ "netflix": {
+  "float": 565657747980,
+  "floatDate": "2025-06-30",
+  "named": {
+   "end": "2026-09-30",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-10-20"
+  ]
+ },
+ "nike": {
+  "float": 80529120635,
+  "floatDate": "2025-11-28",
+  "named": {
+   "end": "2026-08-31",
+   "quarter": 1,
+   "year": 2027
+  },
+  "released": [
+   "2026-12-17"
+  ]
+ },
+ "union-pacific": {
+  "float": 136100000000,
+  "floatDate": "2025-06-30",
+  "named": {
+   "end": "2026-09-30",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-10-22"
+  ]
+ },
+ "chipotle": {
+  "float": 64000000000,
+  "floatDate": "2025-06-30",
+  "named": {
+   "end": "2026-09-30",
+   "quarter": 3,
+   "year": 2026
+  },
+  "released": [
+   "2026-10-28"
+  ]
+ }
+}

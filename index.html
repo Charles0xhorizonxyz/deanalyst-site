@@ -8,19 +8,19 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- One header on every page: the name, the menu, the search, the sign-in; under them, my stocks and the stocks
-       most recently reviewed. On a phone the menu sits at the foot of the screen. -->
+  <!-- One header on every page: the name, which leads to Home, the search, About, and the menu of all that is one's own;
+       under them, my stocks and the stocks most recently reviewed. On a phone About is in the menu. -->
   <header class="top" id="top">
     <div class="top-row">
       <a class="brand" id="brand" href="#home">
         <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 22l6-7 4 4 6-9"/></svg>
         <span class="brand-text"><span id="app-name"></span><span class="tagline" id="tagline"></span></span>
       </a>
-      <nav class="bottom" id="nav" aria-label="Screens"></nav>
       <div id="header-search"></div>
-      <div id="account"></div>
+      <button class="price-state" id="price-state" hidden></button>
+      <nav id="account"></nav>
     </div>
-    <div class="strip-row"><button class="price-state" id="price-state" hidden></button><div class="strip" id="strip"></div></div>
+    <div class="strip-row"><div class="strip" id="strip"></div></div>
   </header>
 
   <main id="main">
@@ -29,12 +29,17 @@
     <section id="screen-analysis" class="screen" data-screen="analysis" hidden></section>
     <section id="screen-analyst" class="screen" data-screen="analyst" hidden></section>
     <section id="screen-value" class="screen" data-screen="value" hidden></section>
-    <section id="screen-mine" class="screen" data-screen="mine" hidden></section>
+    <section id="screen-stocks" class="screen" data-screen="stocks" hidden></section>
+    <section id="screen-sector" class="screen" data-screen="sector" hidden></section>
     <section id="screen-about" class="screen" data-screen="about" hidden></section>
     <section id="screen-publish" class="screen" data-screen="publish" hidden></section>
     <p class="sample-note" id="sample-note"></p>
   </main>
 
+
+  <!-- My stocks: over the page, or pinned beside it -->
+  <div class="mine-backdrop" id="mine-backdrop" hidden></div>
+  <aside class="mine-panel" id="mine-panel" tabindex="-1" hidden></aside>
 
   <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>

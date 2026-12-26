@@ -51,3 +51,17 @@ export function latestOfEach(all, company) {
   for (const v of all) if (v.company === company && !(latest.get(v.analyst)?.date >= v.date)) latest.set(v.analyst, v);
   return [...latest.values()];
 }
+
+/** One name for an analysis as it stands: a new version of the same analysis has another. */
+export const workKey = (v) => `${v.id}@${v.at ?? v.date}`;
+
+/**
+ * The analyses of a stock that are new since the reader last looked at it (decision 121). seen: { keys, at }, what was there
+ * then; ours: is this analysis one of the site's own, always known in full? What people share comes a moment after the page, so it counts
+ * as new only when it is also dated after the last look.
+ */
+export function freshWorks(works, seen, { ours = () => false, wanted = () => true } = {}) {
+  if (!seen) return [];
+  const known = new Set(seen.keys);
+  return works.filter((v) => wanted(v) && !known.has(workKey(v)) && (ours(v) || (v.at ? v.at >= seen.at : v.date >= seen.at.slice(0, 10))));
+}
