@@ -773,6 +773,7 @@ table.sortable .left:nth-child(-n+2) { padding-left: 6px; }
 .icon-btn .badge { position: absolute; top: -5px; right: -5px; margin: 0; }
 #account { display: flex; align-items: center; gap: 10px; flex: none; }
 #account .brief { display: none; }
+#our-x-btn svg { width: 15px; height: 15px; fill: currentColor; stroke: none; }
 #about-btn { border: 0; background: none; padding: 8px 6px; font-size: .95rem; font-weight: 600; color: var(--muted); }
 #about-btn:hover, #about-btn[aria-current] { color: var(--indigo); }
 #about-btn[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
@@ -790,6 +791,17 @@ table.sortable .left:nth-child(-n+2) { padding-left: 6px; }
 #my-menu button:hover, #my-menu button[aria-current] { background: var(--indigo-soft); color: var(--indigo); }
 #my-menu .nav-count { margin-left: auto; }
 @media (max-width: 700px) { #about-btn { display: none; } #account-btn .handle { max-width: 110px; } }
+/* A phone: the whole right side stays on the line of the name (decision 160) */
+@media (max-width: 440px) {
+  .top { padding-inline: 10px; }
+  .top-row { column-gap: 6px; }
+  #account { gap: 6px; }
+  #our-x-btn { width: 32px; height: 32px; }
+  #sign-in-btn { padding-inline: 10px; }
+  #account-btn { padding: 0 4px; }
+  #account-btn > svg { margin-left: 4px; margin-right: 4px; }
+  #account-btn .open-mark, #account-btn .handle { display: none; }
+}
 @media (min-width: 701px) { #menu-about { display: none !important; } }
 .nav-count { font-size: .78rem; color: var(--muted); font-weight: 600; }
 @media (max-width: 700px) { #account .full { display: none; } #account .brief { display: inline; } }

@@ -1,0 +1,172 @@
+{
+  "id": "welltower",
+  "name": "Welltower",
+  "ticker": "WELL",
+  "cik": 766704,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000766704, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 4742115000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 374479000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 5860615000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 160568000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 6637995000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 358139000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 7991118000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 972857000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 10838034000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 961837000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 1749775000,
+      "netIncome": 88440000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 1859741000,
+      "netIncome": 131634000,
+      "derived": false,
+      "fcf": 352529000,
+      "paid": 352529000,
+      "cfo": 406806000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 1824884000,
+      "netIncome": 260670000,
+      "derived": false,
+      "fcf": 366182000,
+      "paid": 366182000,
+      "cfo": 605419000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 2055663000,
+      "netIncome": 456800000,
+      "derived": false,
+      "fcf": 409116000,
+      "paid": 409116000,
+      "cfo": 684984000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 2250830000,
+      "netIncome": 123753000,
+      "derived": true,
+      "fcf": 418464000,
+      "paid": 418464000,
+      "cfo": 559212000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 2423087000,
+      "netIncome": 257266000,
+      "derived": false,
+      "fcf": 431041000,
+      "paid": 431041000,
+      "cfo": 598958000
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 2548244000,
+      "netIncome": 304618000,
+      "derived": false,
+      "fcf": 439348000,
+      "paid": 439348000,
+      "cfo": 770034000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 2685692000,
+      "netIncome": 282186000,
+      "derived": false,
+      "fcf": 497192000,
+      "paid": 497192000,
+      "cfo": 858356000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 3181011000,
+      "netIncome": 117767000,
+      "derived": true,
+      "fcf": 509708000,
+      "paid": 509708000,
+      "cfo": 654329000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 3351926000,
+      "netIncome": 752324000,
+      "derived": false,
+      "fcf": 520347000,
+      "paid": 520347000,
+      "cfo": 670011000
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 3544586000,
+      "netIncome": 462975000,
+      "derived": false,
+      "fcf": 527023000,
+      "paid": 527023000,
+      "cfo": 1003628000
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 3715777000,
+      "netIncome": 414823000,
+      "derived": false,
+      "fcf": 614718000,
+      "paid": 614718000,
+      "cfo": 1003049000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 10838034000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "cash": 5033678000,
+    "debt": 19197302000,
+    "equity": 42129498000,
+    "netCash": -14163624000,
+    "shares": 733609863,
+    "sharesAsOf": "2026-10-23",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 754903000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": null,
+    "capex": null,
+    "depreciation": 2084868000,
+    "reinvestRateObserved": null
+  }
+}

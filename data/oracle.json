@@ -1,0 +1,187 @@
+{
+  "id": "oracle",
+  "name": "Oracle",
+  "ticker": "ORCL",
+  "cik": 1341439,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001341439, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2022-05-31",
+      "revenue": 42440000000,
+      "operatingIncome": 10926000000,
+      "operatingMargin": 0.2574458058435438,
+      "netIncome": 6717000000
+    },
+    {
+      "fiscalYearEnd": "2023-05-31",
+      "revenue": 49954000000,
+      "operatingIncome": 13093000000,
+      "operatingMargin": 0.262101133042399,
+      "netIncome": 8503000000
+    },
+    {
+      "fiscalYearEnd": "2024-05-31",
+      "revenue": 52961000000,
+      "operatingIncome": 15353000000,
+      "operatingMargin": 0.2898925624516153,
+      "netIncome": 10467000000
+    },
+    {
+      "fiscalYearEnd": "2025-05-31",
+      "revenue": 57399000000,
+      "operatingIncome": 17678000000,
+      "operatingMargin": 0.30798445965957594,
+      "netIncome": 12443000000
+    },
+    {
+      "fiscalYearEnd": "2026-05-31",
+      "revenue": 67357000000,
+      "operatingIncome": 20606000000,
+      "operatingMargin": 0.30592217586887777,
+      "netIncome": 17087000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2024-02-29",
+      "revenue": 13280000000,
+      "netIncome": 2401000000,
+      "derived": false
+    },
+    {
+      "end": "2024-05-31",
+      "revenue": 14287000000,
+      "netIncome": 3143000000,
+      "derived": true,
+      "fcf": 2236000000,
+      "cfo": 6081000000,
+      "capex": 2798000000,
+      "stockPay": 1047000000
+    },
+    {
+      "end": "2024-08-31",
+      "revenue": 13307000000,
+      "netIncome": 2929000000,
+      "derived": false,
+      "fcf": 4117000000,
+      "cfo": 7427000000,
+      "capex": 2303000000,
+      "stockPay": 1007000000
+    },
+    {
+      "end": "2024-11-30",
+      "revenue": 14059000000,
+      "netIncome": 3151000000,
+      "derived": false,
+      "fcf": -3836000000,
+      "cfo": 1304000000,
+      "capex": 3970000000,
+      "stockPay": 1170000000
+    },
+    {
+      "end": "2025-02-28",
+      "revenue": 14130000000,
+      "netIncome": 2936000000,
+      "derived": false,
+      "fcf": -1127000000,
+      "cfo": 5933000000,
+      "capex": 5862000000,
+      "stockPay": 1198000000
+    },
+    {
+      "end": "2025-05-31",
+      "revenue": 15903000000,
+      "netIncome": 3427000000,
+      "derived": true,
+      "fcf": -4223000000,
+      "cfo": 6157000000,
+      "capex": 9080000000,
+      "stockPay": 1300000000
+    },
+    {
+      "end": "2025-08-31",
+      "revenue": 14926000000,
+      "netIncome": 2927000000,
+      "derived": false,
+      "fcf": -1486000000,
+      "cfo": 8140000000,
+      "capex": 8502000000,
+      "stockPay": 1124000000
+    },
+    {
+      "end": "2025-11-30",
+      "revenue": 16058000000,
+      "netIncome": 6135000000,
+      "derived": false,
+      "fcf": -11123000000,
+      "cfo": 2066000000,
+      "capex": 12033000000,
+      "stockPay": 1156000000
+    },
+    {
+      "end": "2026-02-28",
+      "revenue": 17190000000,
+      "netIncome": 3721000000,
+      "derived": false,
+      "fcf": -12834000000,
+      "cfo": 7151000000,
+      "capex": 18635000000,
+      "stockPay": 1328000000,
+      "preferred": 22000000
+    },
+    {
+      "end": "2026-05-31",
+      "revenue": 19183000000,
+      "netIncome": 4304000000,
+      "derived": true,
+      "fcf": -3157000000,
+      "cfo": 14620000000,
+      "capex": 16493000000,
+      "stockPay": 1203000000,
+      "preferred": 81000000
+    },
+    {
+      "end": "2026-08-31",
+      "revenue": 19345000000,
+      "netIncome": 4760000000,
+      "derived": false,
+      "fcf": -6604000000,
+      "cfo": 23103000000,
+      "capex": 28499000000,
+      "stockPay": 1127000000,
+      "preferred": 81000000
+    },
+    {
+      "end": "2026-11-30",
+      "revenue": 22089000000,
+      "netIncome": 4958000000,
+      "derived": false,
+      "fcf": -25639000000,
+      "cfo": 6407000000,
+      "capex": 30825000000,
+      "stockPay": 1140000000,
+      "preferred": 81000000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2026-05-31",
+    "revenue": 67357000000,
+    "operatingIncome": 20606000000,
+    "operatingMargin": 0.30592217586887777,
+    "cash": 31894000000,
+    "debt": 129541000000,
+    "equity": 42508000000,
+    "netCash": -97647000000,
+    "shares": 3139447000,
+    "sharesAsOf": "2026-12-10",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 3092000000,
+    "sharesDilutedAsOf": "2026-11-30",
+    "effectiveTaxRate": null,
+    "capex": 55663000000,
+    "depreciation": 7623000000,
+    "reinvestRateObserved": 2.9510883520469027
+  }
+}

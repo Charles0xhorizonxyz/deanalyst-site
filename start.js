@@ -72,6 +72,15 @@ export function cashWindow(quarters) {
 }
 /** The profit of a quarter that belongs to the common shares. A bank's preferred dividends are already set apart in its free cash flow. */
 export const ownProfit = (x) => x.netIncome - (x.kept == null ? x.preferred ?? 0 : 0);
+/** A property company is read by the dividends it pays (decision 156): its quarters say so. */
+export const isProperty = (quarters) => quarters.some((x) => x.paid != null);
+/** The usual margin a start is built on: the usual net profit margin; for a property company its dividends, since wear of buildings hides its profit. */
+export const startMargin = (quarters, usual, cashUsual) => (isProperty(quarters) && cashUsual > 0 ? cashUsual : usual);
+/** What to say of a company whose usual profit is a loss: 'loss' over the last 12 months, 'cash' when it reports a profit but its cash goes down, 'lately' when both have turned. */
+export function lossKind(quarters) {
+  const last = quarters.slice(-4), total = (k) => last.reduce((s, q) => s + (q[k] ?? 0), 0);
+  return !(total('netIncome') > 0) ? 'loss' : total('fcf') < 0 ? 'cash' : 'lately';
+}
 export const RAMP_YEARS = 10, HELD_YEARS = 5, TURN_YEARS = 5; // the first margin is held 5 years, the mature one reached in year 10; a company with losses reaches its margin in year 5
 export const GOOD_MARGIN = 0.05; // stands in when its industry gives none
 /** The free cash flow margin once investment is back to what growth needs. Never under zero (a usual loss gives null: not known from the past). Never above the profit margin; that of the last years, if it is better (`cashUsual`: up to three years, so that one good year is not kept for ever, decision 066). */
@@ -104,15 +113,15 @@ export function growthPoint(base, scenarios) {
 export const SLOWED = 0.05;
 /**
  * The pace of sales a stock opens with. First the pace of today: that of the last 12 months, or of the last two quarters when sales have clearly slowed, as
- * after an acquisition that has been counted for a year, or of the last quarter when it is again as much slower than the two together. Then, when that is faster
- * than the yearly pace over the fiscal years given (three at least), halfway between the two: one fast year is not the pace of five (decision 088).
+ * after an acquisition that has been counted for a year, or of the last quarter when it is again as much slower than the two together. One softer
+ * quarter is not that: the last must grow twice as much less than the year (Micron, Morgan Stanley, 2026; decisions 159 and 164). Then, when the pace is faster than the yearly pace over the fiscal years given (three at least), halfway between the two: one fast year is not the pace of five (decision 088).
  * Returns { growth, now, from: 'year' | 'two' | 'last', ttm, two, last, years, slowed, eased }; growths of quarters on the same ones a year before;
  * `years` null when not known; `eased` when the years lowered it.
  */
 export function recentPace(quarters, fiscalYears = []) {
   const s = (a, b) => quarters.slice(a, b).reduce((t, x) => t + x.revenue, 0), n = quarters.length;
   const ttm = s(n - 4, n) / s(n - 8, n - 4) - 1, two = s(n - 2, n) / s(n - 6, n - 4) - 1, last = s(n - 1, n) / s(n - 5, n - 4) - 1;
-  const from = n >= 8 && two - last > SLOWED ? 'last' : n >= 8 && ttm - two > SLOWED ? 'two' : 'year', now = { year: ttm, two, last }[from];
+  const from = n >= 8 && two - last > SLOWED && ttm - last > 2 * SLOWED ? 'last' : n >= 8 && ttm - two > SLOWED ? 'two' : 'year', now = { year: ttm, two, last }[from];
   const ys = fiscalYears.map((y) => y.revenue), years = ys.length >= 3 && ys[0] > 0 && ys.at(-1) > 0 ? (ys.at(-1) / ys[0]) ** (1 / (ys.length - 1)) - 1 : null, eased = years != null && now > years;
   return { growth: eased ? (now + years) / 2 : now, now, from, ttm, two, last, years, slowed: from !== 'year', eased };
 }
@@ -144,28 +153,35 @@ export const startGrowth = (own) => growthLevels(nextGrowth(own));
  * stands for it); cashUsual: the same over up to three years; earns: from moneyEarns, or null; price: null when not known; curve: the government's rate of each quarter.
  * goodMargin: the net margin of a good company of its industry (classify.js), which a company with losses is taken to reach; null when not known.
  * Returns { by, spread, growth, margin, loss, scenarios: [{ id, weight, path }] } where path.ret is the spread and `by` says
- * what met the price: 'return', 'growth', or null (no price, or a price that nothing here can meet).
+ * what met the price: 'return', 'growth', 'margin' (a loss only; `good` is the margin it would have had), or null (no price, or a price that nothing here can meet).
  */
 export function startingPoint({ base, growth, margin, price = null, curve, cashMargin = null, cashUsual = cashMargin, earns = null, goodMargin = null }) {
   const levels = startGrowth(growth);
   const loss = !(margin > 0), near = clamp(cashMargin == null ? margin : loss ? cashMargin : nextMargin(cashMargin, cashUsual, margin), -0.8, 0.8);
   const m = clamp(loss ? goodMargin ?? GOOD_MARGIN : cashMargin == null ? margin : matureMargin(cashUsual ?? cashMargin, margin, levels[2], earns), 0, 0.8);
   // A loss moves to its margin from the first year on; any other company holds its first margin five years, then moves.
-  const marginAt = (q) => { const y = Math.floor(q / 4); return near + (m - near) * (loss ? Math.min(1, y / (TURN_YEARS - 1)) : clamp((y - HELD_YEARS + 1) / (RAMP_YEARS - HELD_YEARS), 0, 1)); };
-  const build = (gs, spread) => CASES.map((c) => ({
+  const marginAt = (q, to) => { const y = Math.floor(q / 4); return near + (to - near) * (loss ? Math.min(1, y / (TURN_YEARS - 1)) : clamp((y - HELD_YEARS + 1) / (RAMP_YEARS - HELD_YEARS), 0, 1)); };
+  const build = (gs, spread, to = m) => CASES.map((c) => ({
     id: c.id, weight: c.weight,
     path: {
       // The two outer cases differ by 2 points in the first 5 years, 1 point in the next 5, none after.
       growth: START_LENGTHS.flatMap((n, i) => Array(n).fill(round(gs[i] + c.growth * [1, 0.5, 0][i], 0.0001))),
-      margin: Array.from({ length: MAX_QUARTERS }, (_, q) => { const x = marginAt(q); return round(x + Math.abs(x) * c.margin, loss ? 0.0001 : 0.001); }),
+      margin: Array.from({ length: MAX_QUARTERS }, (_, q) => { const x = marginAt(q, to); return round(x + Math.abs(x) * c.margin, loss ? 0.0001 : 0.001); }),
       ret: Array(MAX_QUARTERS).fill(round(spread + c.spread, 0.0001)),
     },
   }));
   const valued = (scens) => scens.map((s) => ({ weight: s.weight, path: { ...s.path, ret: s.path.ret.map((x, q) => x + curve[q]) } }));
-  const out = (by, gs, spread) => ({ by, spread, growth: gs, margin: m, near, loss, scenarios: build(gs, spread) });
+  const out = (by, gs, spread, to = m) => ({ by, spread, growth: gs, margin: to, good: loss ? m : null, near, loss, scenarios: build(gs, spread, to) });
   if (price > 0 && loss) {
     // Years 6 to 10 stay midway between the first five and the years that continue forever.
     const at = (g) => [g, (g + levels[2]) / 2, levels[2]].map((x) => round(x, 0.0001)), worth = (g) => { const r = valueWeighted(base, valued(build(at(g), USUAL_SPREAD))); return r.ok ? r.perShare : NaN; };
+    // Worth more than its price already at its own pace: the price does not count on the margin of a good company, and the margin is lowered until the two meet (Intel, decision 159).
+    const atMargin = (x) => { const r = valueWeighted(base, valued(build(levels, USUAL_SPREAD, x))); return r.ok ? r.perShare : NaN; };
+    if (atMargin(m) > price && atMargin(0) <= price) {
+      let a = 0, b = m;
+      for (let i = 0; i < 40; i++) { const x = (a + b) / 2; if (atMargin(x) < price) a = x; else b = x; }
+      return out('margin', levels, USUAL_SPREAD, round(b, 0.0001));
+    }
     let lo = 0, hi = 1; // from no growth to doubling every year
     if (worth(hi) >= price && worth(lo) <= price) {
       for (let i = 0; i < 40; i++) { const g = (lo + hi) / 2; if (worth(g) < price) lo = g; else hi = g; }

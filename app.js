@@ -4,12 +4,13 @@ import {
   KEYS, MAX_QUARTERS, SENSITIVITY_STEPS, MIN_SPREAD,
 } from './valuation.js';
 import { parAt, CURVE_QUARTERS, quarterRates } from './rates.js';
-import { startingPoint, spareCash, recentPace, returnStep, ownProfit, growthPoint, HARD_TO_VALUE, moneyEarns, cashBefore, cashWindow, NEW_MONEY_EARNS, COMMON_GROWTH, startGrowth, START_LENGTHS, PLAN_LENGTHS, USUAL_SPREAD } from './start.js';
+import { startingPoint, startMargin, isProperty, spareCash, recentPace, returnStep, ownProfit, growthPoint, HARD_TO_VALUE, moneyEarns, cashBefore, cashWindow, NEW_MONEY_EARNS, COMMON_GROWTH, startGrowth, START_LENGTHS, PLAN_LENGTHS, USUAL_SPREAD, lossKind } from './start.js';
 import { t } from './strings.js';
 import { daysBetween, expectedRelease, fetchCalendar, orderResults, salesAhead, quarterBehind, ownQuarterName, stepQuarter } from './results.js';
 import { SECTORS, SIZES, findStocks, sectorOf, sizeOf } from './groups.js';
 import { analystsMiddle, analystWeight, freshWorks, latestOfEach, varied, workKey } from './community.js';
 import { VERSION } from './version.js';
+import { idNow, movedKeys, movedList, movedPosts, movedShared, movedWorks } from './moved.js';
 import { layOver, withReviews } from './fresh.js';
 import { historyOf } from './history.js';
 import { summaryOf, differences, checks, rootOf, versionsOf } from './review.js';
@@ -372,10 +373,10 @@ const goodOf = (c) => goodMargin(peersOf(c), c.cik);
 /** The starting point of a stock (start.js): what is reported, its industry, and the market price when there is one. */
 function startOf(c) {
   const f = facts(c), price = c.marketPrice > 0 ? c.marketPrice : null;
-  const p = startingPoint({ base: startBase(c), growth: f.pace.growth, margin: f.medianMargin, cashMargin: f.cashMargin, cashUsual: f.cashUsual, earns: f.earns, goodMargin: goodOf(c), price, curve: state.rf });
+  const p = startingPoint({ base: startBase(c), growth: f.pace.growth, margin: startMargin(c.quarters, f.medianMargin, f.cashUsual), cashMargin: f.cashMargin, cashUsual: f.cashUsual, earns: f.earns, goodMargin: goodOf(c), price, curve: state.rf });
   return {
     scenarios: p.scenarios.map((s) => ({ name: t(`defaultNames.${s.id}`), weight: s.weight, retMode: 'spread', path: s.path })),
-    start: { by: p.by, spread: p.spread, near: p.near, mature: p.margin, levels: p.loss ? p.growth : startGrowth(f.pace.growth), raised: p.growth[0] - startGrowth(f.pace.growth)[0], price, live: !!c.livePrice, loss: p.loss, cash: p.loss ? cashBefore(baseOf(c).recent, p.scenarios[1].path) : null },
+    start: { by: p.by, spread: p.spread, near: p.near, mature: p.margin, good: p.good, levels: p.loss ? p.growth : startGrowth(f.pace.growth), raised: p.growth[0] - startGrowth(f.pace.growth)[0], price, live: !!c.livePrice, loss: p.loss, cash: p.loss ? cashBefore(baseOf(c).recent, p.scenarios[1].path) : null },
   };
 }
 const startingScenarios = (c) => startOf(c).scenarios;
@@ -407,8 +408,8 @@ function startNote(c, m) {
       st.by ? t('startEnteredPrice', { price: money(st.price), s: points(st.spread) }) : t(st.price ? 'startByNone' : 'startNoPrice', { s: points(USUAL_SPREAD) })];
   }
   if (st.loss) return [
-    t('startLoss', { name: c.name, now: signedPct(st.near), m: signedPct(st.mature), from: t(goodOf(c) == null ? 'startLossStandIn' : 'startLossGood') }), ' ',
-    t(st.by ? 'startLossGrowth' : st.price ? 'startLossUnmet' : 'startLossNoPrice', { price: money(st.price), g1, g2, g3, own: signedPct(f.ttmGrowth), last: signedPct(f.lastGrowth), s: points(st.spread) }), ' ',
+    t('startLoss', { name: c.name, today: t({ loss: 'startLossToday', cash: 'startCashToday', lately: 'startLatelyToday' }[lossKind(c.quarters)]), now: signedPct(st.near), m: signedPct(st.mature), from: st.by === 'margin' ? t('startLossLower', { good: signedPct(st.good) }) : t(goodOf(c) == null ? 'startLossStandIn' : 'startLossGood') }), ' ',
+    t(st.by === 'margin' ? 'startLossMargin' : st.by ? 'startLossGrowth' : st.price ? 'startLossUnmet' : 'startLossNoPrice', { price: money(st.price), g1, g2, g3, own: signedPct(f.ttmGrowth), last: signedPct(f.lastGrowth), s: points(st.spread) }), ' ',
     st.cash ? t('startCash', { need: bigMoney(st.cash.need), year: String(st.cash.year), cash: c.latest.cash == null ? '–' : bigMoney(c.latest.cash), date: shortDate(c.latest.fiscalYearEnd) }) : '',
   ];
   return [
@@ -416,8 +417,8 @@ function startNote(c, m) {
     t(`startPace.${f.pace.from}`, { ttm: signedPct(f.pace.ttm), two: signedPct(f.pace.two), last: signedPct(f.pace.last) }), ' ',
     f.pace.eased ? `${t('startPaceYears', { years: signedPct(f.pace.years), own: signedPct(f.pace.growth) })} ` : '',
     t('startFadeNote', { own: signedPct(f.pace.growth), common: signedPct(COMMON_GROWTH) }), ' ',
-    t(f.cashMargin == null ? 'startMarginOnly' : 'startMarginNote', { last: signedPct(f.cashMargin ?? 0), now: signedPct(st.near), m: signedPct(st.mature), usual: signedPct(f.medianMargin), years: signedPct(f.cashUsual ?? f.cashMargin ?? 0) }), ' ',
-    f.cashMargin == null ? '' : `${t(f.earns == null ? 'startEarnsUnknown' : 'startEarnsNote', { r: pct(f.earns ?? NEW_MONEY_EARNS, 0), what: t(c.quarters.some((x) => x.kept != null) ? 'moneyOwn' : 'moneyAll') })} `,
+    t(f.cashMargin == null ? 'startMarginOnly' : isProperty(c.quarters) ? 'startPropertyNote' : 'startMarginNote', { last: signedPct(f.cashMargin ?? 0), now: signedPct(st.near), m: signedPct(st.mature), usual: signedPct(f.medianMargin), years: signedPct(f.cashUsual ?? f.cashMargin ?? 0) }), ' ',
+    f.cashMargin == null || isProperty(c.quarters) ? '' : `${t(f.earns == null ? 'startEarnsUnknown' : 'startEarnsNote', { r: pct(f.earns ?? NEW_MONEY_EARNS, 0), what: t(c.quarters.some((x) => x.kept != null) ? 'moneyOwn' : 'moneyAll') })} `,
     st.by === 'return' ? t('startByReturn', { s: points(st.spread), price: money(st.price) })
       : st.by === 'growth' ? t(st.raised > 0 ? 'startByGrowth' : 'startByLessGrowth', { d: points(Math.abs(st.raised)), s: points(st.spread), price: money(st.price) })
         : t(st.price ? 'startByNone' : 'startNoPrice', { s: points(USUAL_SPREAD) }),
@@ -582,6 +583,7 @@ function go(screen, { id = null, scroll = true, replace = false } = {}) {
   renderPage();
   markAccount();
   renderStrip();
+  priceAtOnce();
   const to = `${addressOf(screen, STOCK_PAGES.includes(screen) && state.companies[id] ? stockName(state.companies[id]) : id)}${mine ? `/${mine}` : method ? '/method' : ''}`;
   if (location.hash !== to) history[location.hash && !replace ? 'pushState' : 'replaceState'](null, '', to);
   if (method) $('#about-method').scrollIntoView({ block: 'start' });
@@ -683,6 +685,19 @@ function renderValue() {
 // ---------- Search any company ----------
 // The local server reads the SEC's list and the company's filings (tools/lookup.mjs). What it found is kept in this
 // browser, so a company already opened does not need it again.
+/** The id a company has now: one added by hand gets another when the site covers it (decision 157). */
+let nowId = (id) => id;
+function moveAdded() {
+  nowId = idNow(Object.values(state.companies));
+  const old = Object.keys(store.get('companies', {})).filter((id) => nowId(id) !== id);
+  if (![...old, ...state.myStocks, ...state.published.map((v) => v.company)].some((id) => nowId(id) !== id)) return;
+  store.set('companies', Object.fromEntries(Object.entries(store.get('companies', {})).filter(([id]) => nowId(id) === id)));
+  for (const k of ['drafts', 'reasons', 'workLog', 'seenWorks', 'prices']) store.set(k, movedKeys(store.get(k, {}), nowId));
+  state.prices = store.get('prices', {});
+  state.myStocks = movedList(state.myStocks, nowId); store.set('myStocks', state.myStocks);
+  state.published = movedWorks(state.published, nowId); keepPublished();
+  state.posts = movedPosts(state.posts, nowId); store.set('posts', state.posts);
+}
 function addCompany(c, guidance) {
   c.marketPrice ??= state.prices[c.id] ?? null;
   state.companies[c.id] = c;
@@ -887,7 +902,7 @@ function financialsCard(c) {
   const late = (Date.now() - Date.parse(last.end)) / 86400000 > 150;
   return el('div', { class: 'card', id: 'financials-card' },
     el('div', { class: 'card-head' }, el('h2', {}, t('finTitle', { name: c.name })), factsBtn(c)),
-    el('p', { class: 'small muted' }, t('finNote', { q: qName(c, last.end), date: shortDate(last.end) }), last.release ? ` ${t('finFromRelease', { qs: q.filter((x) => x.release).map((x) => qName(c, x.end)).join(', ') })}` : late ? ` ${t('finLate')}` : ''),
+    el('p', { class: 'small muted' }, t('finNote', { q: qName(c, last.end), date: shortDate(last.end) }), last.release ? ` ${t('finFromRelease', { qs: q.filter((x) => x.release).map((x) => qName(c, x.end)).join(', ') })}` : late ? ` ${t('finLate')}` : '', isProperty(q) ? ` ${t('finProperty')}` : ''),
     el('h3', {}, t('finQuarters')),
     table(q.map((x) => qName(c, x.end)), [[t('chartSales'), q.map((x) => mill(x.revenue))], [t('finGrowth'), growth(q, 4)], [t('chartProfit'), q.map((x) => mill(x.netIncome))], [t('finMargin'), q.map((x) => pct(x.netIncome / x.revenue))],
       ...(hasCash(c) ? [q.some((x) => x.cfo != null) ? [t('finCfo'), q.map((x) => (x.cfo == null ? '' : mill(x.cfo)))] : null, q.some((x) => x.capex != null) ? [t('finCapex'), q.map((x) => (x.capex == null ? '' : mill(-x.capex)))] : null, q.some((x) => x.stockPay != null) ? [t('finStockPay'), q.map((x) => (x.stockPay == null ? '' : mill(-x.stockPay)))] : null, q.some((x) => x.kept != null) ? [t('finKept'), q.map((x) => (x.kept == null ? '' : mill(-x.kept)))] : null, q.some((x) => x.preferred > 0) ? [t('finPreferred'), q.map((x) => (x.preferred ? mill(-x.preferred) : ''))] : null,
@@ -3123,16 +3138,21 @@ function showPrices({ quiet = false } = {}) {
 }
 /** Whose price to read now: what the reader looks at and their own stocks each time, the others in turn (decision 151). `only`: one stock just opened. */
 const askedAt = {};
-function symbolsNow(only) {
+const stockShown = () => (STOCK_PAGES.includes(state.screen) ? state.companyId : state.screen === 'analysis' ? allValuations().find((v) => v.id === state.pageId)?.company : null);
+/** However its page was reached, a stock that has no price yet gets one at once, without waiting for the next refresh. */
+function priceAtOnce() {
+  const tk = state.companies[stockShown()]?.ticker;
+  if (priced() && tk && !state.quotes.bySymbol[tk]) refreshQuotes({ quiet: state.screen !== 'analysis', only: tk });
+}
+function symbolsNow(only, whole) {
   if (only) return [only];
-  const tk = (id) => state.companies[id]?.ticker, shown = STOCK_PAGES.includes(state.screen) ? [state.companyId] : [];
+  const tk = (id) => state.companies[id]?.ticker, shown = [stockShown()];
   const first = [...FUNDS.map((f) => f.symbol), ...[...shown, ...mineIds()].map(tk)], all = [...first, ...state.order.map(tk)].filter(Boolean);
   // The server on this computer keeps its own turns: it is given all of them, the most wanted first.
-  return state.feed ? [...new Set(all)] : inTurns(all, (s) => Math.max(askedAt[s] ?? 0, state.quotes.bySymbol[s]?.at ?? 0), { first: Math.min(new Set(first.filter(Boolean)).size, 20), most: 45 });
+  return whole ? [...new Set(all)] : inTurns(all, (s) => Math.max(askedAt[s] ?? 0, state.quotes.bySymbol[s]?.at ?? 0), { first: Math.min(new Set(first.filter(Boolean)).size, 20), most: 45 });
 }
 async function refreshQuotes({ quiet = false, only = null } = {}) {
-  const symbols = symbolsNow(only);
-  const own = await serverQuotes(symbols);
+  const own = await serverQuotes(symbolsNow(only, true)), symbols = symbolsNow(only);
   state.feed = own?.ready === true;
   state.feedKey = own?.hasKey === true;
   store.set('feed', state.feed); store.set('feedKey', state.feedKey);
@@ -3330,9 +3350,6 @@ function keyStatus() {
 // analyses shared, the analysts most followed.
 const openCompany = (id) => {
   closeSheet(); go('stock', { id });
-  // With a data key, a stock that has no price yet gets one at once, without waiting for the next refresh.
-  const tk = state.companies[id]?.ticker;
-  if (priced() && tk && !state.quotes.bySymbol[tk]) refreshQuotes({ quiet: true, only: tk });
 };
 const lineTo = (id) => ({ class: 'go', tabindex: '0', 'data-open': id, onclick: () => openCompany(id), onkeydown: (e) => { if (e.key === 'Enter') openCompany(id); } });
 const gapWords = (g) => (g == null ? '–' : Math.abs(g) < 0.005 ? t('rankEqual') : t(g < 0 ? 'rankBelow' : 'rankAbove', { pct: pct(Math.abs(g), 0) }));
@@ -3389,7 +3406,9 @@ async function showFollowers() {
 /** Puts the account's list and this browser's together: the first time both, afterwards the account's. theirs: null when the account has none yet. */
 async function joinStocks(theirs) {
   if (theirs === undefined) return; // a server of before decision 144
-  let ids = theirs ?? [];
+  // A stock the site covers since: the account follows it under its new id (decision 157).
+  for (const id of theirs ?? []) if (nowId(id) !== id) { await tell({ do: 'stock', id: nowId(id), on: true }, { quiet: true }); await tell({ do: 'stock', id, on: false }, { quiet: true }); }
+  let ids = movedList(theirs ?? [], nowId);
   if (theirs === null || store.get('stocksWith', null) !== state.x.id) {
     const extra = state.myStocks.filter((id) => !ids.includes(id));
     if (extra.length) { if (!await tell({ do: 'marks', stocks: extra }, { quiet: true })) return; ids = [...ids, ...extra]; await showFollowers(); }
@@ -3593,6 +3612,7 @@ const xWords = (key) => [el('span', { 'aria-hidden': 'true' }, t(key).replace(/\
 /** The right of the header: About, the way to sign in, and one button, with the picture and the X name, that opens the menu of all that is one's own. */
 function renderAccount() {
   $('#account').replaceChildren(
+    el('a', { class: 'icon-btn', id: 'our-x-btn', href: OUR_X, target: '_blank', rel: 'noopener noreferrer', title: t('ourX'), 'aria-label': t('ourX') }, xIcon()),
     el('button', { id: 'about-btn', onclick: () => go('about') }, t('nav.about')),
     state.x ? '' : el('button', { class: 'btn small x-btn', id: 'sign-in-btn', onclick: openSignIn }, el('span', { class: 'full' }, xWords('signInX')), el('span', { class: 'brief' }, t('signInShort'))),
     el('div', { id: 'my-menu-box' },
@@ -3669,8 +3689,9 @@ function shareOnX(v) {
   return el('button', { class: 'btn small ghost', 'data-share-x': v.id, onclick: () => openPost(v) }, xWords('shareOnX'));
 }
 
-// DeAnalyst's own account on X: at the foot of every page, and in About.
-const ourXLink = () => el('a', { class: 'our-x', href: 'https://x.com/deanalystorg', target: '_blank', rel: 'noopener noreferrer' }, xWords('ourX'));
+// DeAnalyst's own account on X: in the header (decision 160), at the foot of every page, and in About.
+const OUR_X = 'https://x.com/deanalystorg';
+const ourXLink = () => el('a', { class: 'our-x', href: OUR_X, target: '_blank', rel: 'noopener noreferrer' }, xWords('ourX'));
 
 // ---------- The shared place (decision 103) ----------
 // Published analyses, chats, likes, stars and follows are on the server, under each person's X name. Anyone reads; writing asks for the
@@ -3681,9 +3702,9 @@ const keepPublished = () => store.set('published2', state.published);
 const COLOURS = ['#2B3F73', '#2F6DB5', '#6B4E9B', '#1F7A6B', '#9C3B2E', '#8A5A1C', '#4B6B2F', '#7A3560'];
 const likesOf = (id) => Math.max(0, (state.shared?.likes[id] ?? 0) - (signedIn() && state.likes.has(id) ? 1 : 0)); // one's own is added where it is shown
 /** Puts what the server gave beside the AI analysts. One's own work there is one's own here, on every device. */
-function applyShared(d = state.shared) {
-  if (!d || !state.social) return;
-  state.shared = d;
+function applyShared(shared = state.shared) {
+  if (!shared || !state.social) return;
+  const d = state.shared = movedShared(shared, nowId);
   const me = signedIn() ? state.x.id : null, here = new Set(state.published.filter((v) => v.sent).map((v) => v.id));
   const persons = d.people.filter((p) => p.id !== me).map((p) => ({ id: p.id, name: `@${p.handle}`, realName: p.name, handle: p.handle, x: p.handle, initials: p.handle.slice(0, 2).toUpperCase(), colour: COLOURS[Number(p.id.slice(-3).replace(/\D/g, '')) % COLOURS.length], since: p.since, picture: p.picture, bio: '', followers: d.followers[p.id] ?? 0 }));
   const works = d.works.filter((v) => v.analyst !== me && !here.has(v.id)), writers = new Set(d.works.map((v) => v.analyst));
@@ -4250,6 +4271,7 @@ async function init() {
     state.companies[id] = c;
     state.order.push(id);
   }
+  moveAdded();
   for (const x of Object.values(store.get('companies', {}))) { try { addCompany(x.company, x.guidance); } catch { /* kept by an older version */ } }
   // Nobody is invented (decision 100): the AI analysts, and the reader. `readers` and `posts` wait for a store shared between visitors.
   state.social = { analysts: [], readers: [], valuations: [], posts: [] };

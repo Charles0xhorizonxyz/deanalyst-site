@@ -1,0 +1,156 @@
+{
+  "id": "blackrock",
+  "name": "BlackRock",
+  "ticker": "BLK",
+  "cik": 2012383,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0002012383, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 17873000000,
+      "operatingIncome": 6385000000,
+      "operatingMargin": 0.3572427684216416,
+      "netIncome": 5178000000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 17859000000,
+      "operatingIncome": 6275000000,
+      "operatingMargin": 0.35136345820034715,
+      "netIncome": 5502000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 20407000000,
+      "operatingIncome": 7574000000,
+      "operatingMargin": 0.3711471553878571,
+      "netIncome": 6369000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 24216000000,
+      "operatingIncome": 7045000000,
+      "operatingMargin": 0.2909233564585398,
+      "netIncome": 5553000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2024-03-31",
+      "revenue": 4728000000,
+      "netIncome": 1573000000,
+      "derived": false
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 4805000000,
+      "netIncome": 1495000000,
+      "derived": false,
+      "fcf": 1119000000,
+      "kept": 376000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 5197000000,
+      "netIncome": 1631000000,
+      "derived": false,
+      "fcf": 724000000,
+      "kept": 907000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 5677000000,
+      "netIncome": 1670000000,
+      "derived": true,
+      "fcf": 935000000,
+      "kept": 735000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 5276000000,
+      "netIncome": 1510000000,
+      "derived": false,
+      "fcf": 1196000000,
+      "kept": 314000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 5423000000,
+      "netIncome": 1593000000,
+      "derived": false,
+      "fcf": 924000000,
+      "kept": 669000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 6509000000,
+      "netIncome": 1323000000,
+      "derived": false,
+      "fcf": 636000000,
+      "kept": 687000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 7008000000,
+      "netIncome": 1127000000,
+      "derived": true,
+      "fcf": 771000000,
+      "kept": 356000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 6698000000,
+      "netIncome": 2212000000,
+      "derived": false,
+      "fcf": 1279000000,
+      "kept": 933000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 7084000000,
+      "netIncome": 1914000000,
+      "derived": false,
+      "fcf": 1014000000,
+      "kept": 900000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 7752000000,
+      "netIncome": 1659000000,
+      "derived": false,
+      "fcf": 1114000000,
+      "kept": 545000000,
+      "preferred": 0
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 24216000000,
+    "operatingIncome": 7045000000,
+    "operatingMargin": 0.2909233564585398,
+    "cash": 11468000000,
+    "debt": 12768000000,
+    "equity": 55888000000,
+    "netCash": -1300000000,
+    "shares": 164500000,
+    "sharesAsOf": "2026-09-30",
+    "sharesSource": "diluted average, last 10-Q",
+    "sharesDiluted": 164500000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.22010762567266046,
+    "capex": 375000000,
+    "depreciation": 1126000000,
+    "reinvestRateObserved": -0.13668607277493652
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "id": "charles-schwab",
+  "name": "Charles Schwab",
+  "ticker": "SCHW",
+  "cik": 316709,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000316709, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 18520000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 5855000000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 20762000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 7183000000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 18837000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 5067000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 19606000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 5942000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 23921000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 8852000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 4459000000,
+      "netIncome": 1045000000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 4740000000,
+      "netIncome": 1362000000,
+      "derived": false,
+      "fcf": 463000000,
+      "kept": 899000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 4690000000,
+      "netIncome": 1332000000,
+      "derived": false,
+      "fcf": 431000000,
+      "kept": 901000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 4847000000,
+      "netIncome": 1408000000,
+      "derived": false,
+      "fcf": 464000000,
+      "kept": 944000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 5329000000,
+      "netIncome": 1840000000,
+      "derived": true,
+      "fcf": 450000000,
+      "kept": 1390000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 5599000000,
+      "netIncome": 1909000000,
+      "derived": false,
+      "fcf": 2000000000,
+      "kept": -91000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 5851000000,
+      "netIncome": 2126000000,
+      "derived": false,
+      "fcf": 869000000,
+      "kept": 1257000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 6135000000,
+      "netIncome": 2358000000,
+      "derived": false,
+      "fcf": 3218000000,
+      "kept": -860000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 6336000000,
+      "netIncome": 2459000000,
+      "derived": true,
+      "fcf": 3233000000,
+      "kept": -774000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 6482000000,
+      "netIncome": 2479000000,
+      "derived": false,
+      "fcf": 2896000000,
+      "kept": -417000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 7072000000,
+      "netIncome": 2800000000,
+      "derived": false,
+      "fcf": 2069000000,
+      "kept": 731000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 7171000000,
+      "netIncome": 2906000000,
+      "derived": false,
+      "fcf": 976000000,
+      "kept": 1930000000,
+      "preferred": 0
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 23921000000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "cash": 46030000000,
+    "debt": 31012000000,
+    "equity": 49425000000,
+    "netCash": 15018000000,
+    "shares": 1726007705,
+    "sharesAsOf": "2026-10-30",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 1733000000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.22750676324286587,
+    "capex": 548000000,
+    "depreciation": null,
+    "reinvestRateObserved": null
+  }
+}

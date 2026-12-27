@@ -1,0 +1,172 @@
+{
+  "id": "morgan-stanley",
+  "name": "Morgan Stanley",
+  "ticker": "MS",
+  "cik": 895421,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000895421, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 59755000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 15034000000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 53668000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 11029000000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 54143000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 9087000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 61761000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 13390000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 70645000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 16861000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 12896000000,
+      "netIncome": 1517000000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 15136000000,
+      "netIncome": 3412000000,
+      "derived": false,
+      "fcf": 2470000000,
+      "kept": 796000000,
+      "preferred": 146000000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 15019000000,
+      "netIncome": 3076000000,
+      "derived": false,
+      "fcf": 1723000000,
+      "kept": 1219000000,
+      "preferred": 134000000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 15383000000,
+      "netIncome": 3188000000,
+      "derived": false,
+      "fcf": 869000000,
+      "kept": 2159000000,
+      "preferred": 160000000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 16223000000,
+      "netIncome": 3714000000,
+      "derived": true,
+      "fcf": 1872000000,
+      "kept": 1692000000,
+      "preferred": 150000000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 17739000000,
+      "netIncome": 4315000000,
+      "derived": false,
+      "fcf": 2709000000,
+      "kept": 1448000000,
+      "preferred": 158000000
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 16792000000,
+      "netIncome": 3539000000,
+      "derived": false,
+      "fcf": 2068000000,
+      "kept": 1324000000,
+      "preferred": 147000000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 18224000000,
+      "netIncome": 4610000000,
+      "derived": false,
+      "fcf": 2239000000,
+      "kept": 2211000000,
+      "preferred": 160000000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 17890000000,
+      "netIncome": 4397000000,
+      "derived": true,
+      "fcf": 2641000000,
+      "kept": 1609000000,
+      "preferred": 147000000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 20580000000,
+      "netIncome": 5567000000,
+      "derived": false,
+      "fcf": 3536000000,
+      "kept": 1875000000,
+      "preferred": 156000000
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 21348000000,
+      "netIncome": 5581000000,
+      "derived": false,
+      "fcf": 2570000000,
+      "kept": 2866000000,
+      "preferred": 145000000
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 20338000000,
+      "netIncome": 4909000000,
+      "derived": false,
+      "fcf": 2745000000,
+      "kept": 2006000000,
+      "preferred": 158000000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 70645000000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "cash": 111695000000,
+    "debt": 348935000000,
+    "equity": 111632000000,
+    "netCash": -237240000000,
+    "shares": 1563043865,
+    "sharesAsOf": "2026-10-30",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 1566000000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.22451489477999453,
+    "capex": null,
+    "depreciation": 4658000000,
+    "reinvestRateObserved": null
+  }
+}

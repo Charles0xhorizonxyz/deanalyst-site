@@ -1,0 +1,183 @@
+{
+ "id": "sp-global",
+ "name": "S&P Global",
+ "ticker": "SPGI",
+ "cik": 64040,
+ "currency": "USD",
+ "source": "SEC EDGAR XBRL company facts, CIK0000064040, 10-K filings",
+ "extractedAt": "2026-12-27",
+ "years": [
+  {
+   "fiscalYearEnd": "2021-12-31",
+   "revenue": 8297000000,
+   "operatingIncome": 4221000000,
+   "operatingMargin": 0.5087380981077498,
+   "netIncome": 3024000000
+  },
+  {
+   "fiscalYearEnd": "2022-12-31",
+   "revenue": 11181000000,
+   "operatingIncome": 4944000000,
+   "operatingMargin": 0.4421786960021465,
+   "netIncome": 3248000000
+  },
+  {
+   "fiscalYearEnd": "2023-12-31",
+   "revenue": 12497000000,
+   "operatingIncome": 4020000000,
+   "operatingMargin": 0.3216772025286069,
+   "netIncome": 2626000000
+  },
+  {
+   "fiscalYearEnd": "2024-12-31",
+   "revenue": 14208000000,
+   "operatingIncome": 5580000000,
+   "operatingMargin": 0.3927364864864865,
+   "netIncome": 3852000000
+  },
+  {
+   "fiscalYearEnd": "2025-12-31",
+   "revenue": 15336000000,
+   "operatingIncome": 6478000000,
+   "operatingMargin": 0.42240479916536255,
+   "netIncome": 4471000000
+  }
+ ],
+ "quarters": [
+  {
+   "end": "2023-12-31",
+   "revenue": 3152000000,
+   "netIncome": 578000000,
+   "derived": true
+  },
+  {
+   "end": "2024-03-31",
+   "revenue": 3491000000,
+   "netIncome": 991000000,
+   "derived": false,
+   "fcf": 891000000,
+   "cfo": 948000000,
+   "capex": 24000000,
+   "stockPay": 33000000
+  },
+  {
+   "end": "2024-06-30",
+   "revenue": 3549000000,
+   "netIncome": 1011000000,
+   "derived": false,
+   "fcf": 1475000000,
+   "cfo": 1556000000,
+   "capex": 32000000,
+   "stockPay": 49000000
+  },
+  {
+   "end": "2024-09-30",
+   "revenue": 3575000000,
+   "netIncome": 971000000,
+   "derived": false,
+   "fcf": 1315000000,
+   "cfo": 1445000000,
+   "capex": 35000000,
+   "stockPay": 95000000
+  },
+  {
+   "end": "2024-12-31",
+   "revenue": 3593000000,
+   "netIncome": 879000000,
+   "derived": true,
+   "fcf": 1637000000,
+   "cfo": 1740000000,
+   "capex": 33000000,
+   "stockPay": 70000000
+  },
+  {
+   "end": "2025-03-31",
+   "revenue": 3346746946,
+   "netIncome": 1090000000,
+   "derived": false,
+   "fcf": 863000000,
+   "cfo": 953000000,
+   "capex": 43000000,
+   "stockPay": 47000000
+  },
+  {
+   "end": "2025-06-30",
+   "revenue": 3327253054,
+   "netIncome": 1072000000,
+   "derived": false,
+   "fcf": 1339000000,
+   "cfo": 1445000000,
+   "capex": 61000000,
+   "stockPay": 45000000
+  },
+  {
+   "end": "2025-09-30",
+   "revenue": 3443000000,
+   "netIncome": 1176000000,
+   "derived": false,
+   "fcf": 1413000000,
+   "cfo": 1505000000,
+   "capex": 29000000,
+   "stockPay": 63000000
+  },
+  {
+   "end": "2025-12-31",
+   "revenue": 3916000000,
+   "netIncome": 1133000000,
+   "derived": true,
+   "fcf": 1605000000,
+   "cfo": 1748000000,
+   "capex": 62000000,
+   "stockPay": 81000000
+  },
+  {
+   "end": "2026-03-31",
+   "revenue": 3709115787,
+   "netIncome": 1395000000,
+   "derived": false,
+   "fcf": 971000000,
+   "cfo": 1037000000,
+   "capex": 27000000,
+   "stockPay": 39000000
+  },
+  {
+   "end": "2026-06-30",
+   "revenue": 3686884213,
+   "netIncome": 1217000000,
+   "derived": false,
+   "fcf": 1345000000,
+   "cfo": 1439000000,
+   "capex": 38000000,
+   "stockPay": 56000000
+  },
+  {
+   "end": "2026-09-30",
+   "revenue": 3678000000,
+   "netIncome": 1240000000,
+   "derived": false,
+   "fcf": 1125000000,
+   "cfo": 1185000000,
+   "capex": 28000000,
+   "stockPay": 32000000
+  }
+ ],
+ "latest": {
+  "fiscalYearEnd": "2025-12-31",
+  "revenue": 15336000000,
+  "operatingIncome": 6478000000,
+  "operatingMargin": 0.42240479916536255,
+  "cash": 1801000000,
+  "debt": 13088000000,
+  "equity": 31127000000,
+  "netCash": -11287000000,
+  "shares": 289900000,
+  "sharesAsOf": "2026-10-23",
+  "sharesSource": "cover of the latest filing",
+  "sharesDiluted": 291600000,
+  "sharesDilutedAsOf": "2026-09-30",
+  "effectiveTaxRate": 0.22595150152561427,
+  "capex": null,
+  "depreciation": 1179000000,
+  "reinvestRateObserved": null
+ }
+}
