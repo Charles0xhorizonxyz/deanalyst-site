@@ -6,6 +6,12 @@ export function newer(site, found) {
   return b.end > a.end && Date.parse(b.end) - Date.parse(a.end) > 10 * 86400000 ? found : a.release && !b.release && Math.abs(Date.parse(b.end) - Date.parse(a.end)) <= 10 * 86400000 ? found : site;
 }
 export const newerGuidance = (site, found) => (found?.filed && !(site?.filed >= found.filed) ? found : site);
+/** The analyses of the AI analysts, with the reviews published on the server since. ai: { valuations, curves, … }; more: { valuations, curves } or nothing. */
+export function withReviews(ai, more) {
+  if (!ai || !more?.valuations?.length) return ai;
+  const had = new Set(ai.valuations.map((v) => v.id));
+  return { ...ai, curves: { ...ai.curves, ...more.curves }, valuations: [...more.valuations.filter((v) => !had.has(v.id)), ...ai.valuations] };
+}
 /** Lays it over what the page has just read. parts: { companies: [[id, company]], guidance, covered }; gives the same shape back. */
 export function layOver({ companies, guidance, covered }, fresh) {
   const by = fresh?.companies ?? {};

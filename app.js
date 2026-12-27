@@ -4,13 +4,13 @@ import {
   KEYS, MAX_QUARTERS, SENSITIVITY_STEPS, MIN_SPREAD,
 } from './valuation.js';
 import { parAt, CURVE_QUARTERS, quarterRates } from './rates.js';
-import { startingPoint, spareCash, recentPace, returnStep, ownProfit, growthPoint, HARD_TO_VALUE, moneyEarns, cashBefore, cashWindow, NEW_MONEY_EARNS, startGrowth, START_LENGTHS, PLAN_LENGTHS, USUAL_SPREAD } from './start.js';
+import { startingPoint, spareCash, recentPace, returnStep, ownProfit, growthPoint, HARD_TO_VALUE, moneyEarns, cashBefore, cashWindow, NEW_MONEY_EARNS, COMMON_GROWTH, startGrowth, START_LENGTHS, PLAN_LENGTHS, USUAL_SPREAD } from './start.js';
 import { t } from './strings.js';
 import { daysBetween, expectedRelease, fetchCalendar, orderResults, salesAhead, quarterBehind, ownQuarterName, stepQuarter } from './results.js';
 import { SECTORS, SIZES, findStocks, sectorOf, sizeOf } from './groups.js';
 import { analystsMiddle, analystWeight, freshWorks, latestOfEach, varied, workKey } from './community.js';
 import { VERSION } from './version.js';
-import { layOver } from './fresh.js';
+import { layOver, withReviews } from './fresh.js';
 import { historyOf } from './history.js';
 import { summaryOf, differences, checks, rootOf, versionsOf } from './review.js';
 import { factSheet, cashOver, returnBeside } from './factsheet.js';
@@ -19,8 +19,9 @@ import { fitPost, postLength, X_LIMIT } from './xpost.js';
 import { stockAt, stockName, tickerOf } from './address.js';
 import { averagePath, fillLevels, growthPath } from './fill.js';
 import { enteredCompany, enteredFacts, typedNumber, typicalOf, wrongFigures } from './entered.js';
-import { classify, benchmark, sameAt, goodMargin } from './classify.js';
-import { PROVIDERS, FUNDS, dayChange, marketGap, rankGaps, fitBoxes, fetchQuotes } from './prices.js';
+import { classify, benchmark, sameAt, goodMargin, DIVISIONS } from './classify.js';
+import { historyLevel, levelKey, byYear, usualOf, partAbove } from './industry.js';
+import { PROVIDERS, FUNDS, dayChange, marketGap, rankGaps, fitBoxes, fetchQuotes, inTurns } from './prices.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 // On the public site the pages are files and a small server answers the sign-in and the search (decision 040).
@@ -197,6 +198,113 @@ function compareTable(c, b, own, withCompany) {
       b.growthLong != null ? ` ${t('compareLong', { span: state.industries.span, g: pctSigned(b.growthLong) })}` : ''),
   ];
 }
+// ---------- The history of the industries (decision 153) ----------
+// Read when a page first needs it: what each industry's companies did since 2010, those bought or failed since included.
+let histories = null, drawRarity = null;
+const readHistories = () => (histories ??= fetch('data/history.json').then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).catch(() => { histories = null; return null; }));
+const HISTORY_KEYS = ['g', 'm', 'f'];
+const codeName = (code) => { if (code === 'all') return t('historyAll'); const l = classify(String(code).padEnd(4, '0'), state.sic?.names ?? {}); const x = /^[A-J]$/.test(code) ? DIVISIONS.find((d) => d.code === code) : l?.[String(code).length - 1]; return !x?.name ? t('classCode', { code }) : String(code).length > 2 ? tidyIndustry(x.name) : x.name; };
+/** One figure over the years: the middle company as a line, the middle half as a band, and the company itself when there is one. */
+function historyChart(k, h, data, own, name) {
+  const box = el('div', { class: 'history-chart' }), pts = byYear(h, k, data.from), mine = (own?.[k] ?? []).map((v, i) => (v == null ? null : { year: data.from + i, v: v / 1000 })).filter(Boolean);
+  const draw = () => {
+    const W = Math.max(240, Math.round(box.clientWidth || 320)), H = 170, L = 42, R = 8, T = 8, B = 20, n = data.to - data.from;
+    const inside = pts.flatMap((p) => [p.low, p.high]), span = Math.max(...inside) - Math.min(...inside);
+    // A wild year of the company alone does not flatten the industry: it is cut at the edge, and its figure stays in the tip and the table.
+    const lo = Math.min(0, ...inside, ...mine.map((p) => Math.max(p.v, Math.min(...inside) - span))), hi = Math.max(0, ...inside, ...mine.map((p) => Math.min(p.v, Math.max(...inside) + span)));
+    const x = (y) => L + ((y - data.from) / n) * (W - L - R), y = (v) => T + ((hi - clamp(v, lo, hi)) / (hi - lo || 1)) * (H - T - B), step = niceStep((hi - lo) / 4 || 0.01);
+    const sv = svg('svg', { class: 'hist-svg', viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': t('historyAria', { label: t(`historyKey.${k}`), a: data.from, b: data.to }) });
+    for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9; v += step) { sv.append(svg('line', { class: Math.abs(v) < 1e-9 ? 'base' : 'grid', x1: L, x2: W - R, y1: y(v), y2: y(v) })); svgText(sv, 'axis', L - 5, y(v) + 4, signedPct(v), 'end'); }
+    for (let yr = data.from; yr <= data.to; yr += 5) svgText(sv, 'axis', x(yr), H - 5, String(yr), yr === data.from ? 'start' : yr === data.to ? 'end' : 'middle');
+    // A year without enough companies breaks the line.
+    const runs = (xs) => xs.reduce((a, p) => { if (a.at(-1)?.at(-1)?.year === p.year - 1) a.at(-1).push(p); else a.push([p]); return a; }, []), line = (ps, f) => ps.map((p, i) => `${i ? 'L' : 'M'}${x(p.year).toFixed(1)},${y(f(p)).toFixed(1)}`).join('');
+    for (const r of runs(pts)) sv.append(svg('path', { class: 'h-band', d: `${line(r, (p) => p.high)}${line([...r].reverse(), (p) => p.low).replace('M', 'L')}Z` }), svg('path', { class: 'h-mid', d: line(r, (p) => p.mid) }));
+    for (const r of runs(mine)) sv.append(svg('path', { class: 'h-own', d: line(r, (p) => p.v) }));
+    for (const p of [...mine.filter((q) => !mine.some((o) => Math.abs(o.year - q.year) === 1))]) sv.append(svg('circle', { class: 'h-dot', cx: x(p.year), cy: y(p.v), r: 3 }));
+    for (let yr = data.from; yr <= data.to; yr++) {
+      const p = pts.find((q) => q.year === yr), o = mine.find((q) => q.year === yr);
+      if (!p && !o) continue;
+      sv.append(withTip(svg('rect', { class: 'hit', x: x(yr) - (W - L - R) / n / 2, y: T, width: (W - L - R) / n, height: H - T - B }), [yr, p ? t('historyTip', { mid: signedPct(p.mid), low: signedPct(p.low), high: signedPct(p.high) }) : null, o ? `${name}: ${signedPct(o.v)}` : null].filter(Boolean).join(' · ')));
+    }
+    box.replaceChildren(sv);
+  };
+  new ResizeObserver((es) => { const w = Math.round(es[0].contentRect.width); if (w && w !== box.drawn) { box.drawn = w; draw(); } }).observe(box);
+  return el('div', {}, el('h3', {}, t(`historyKey.${k}`)), box);
+}
+/** What scenarios say of the first five years, by their weights: growth a year and the free cash flow margin. */
+function firstFive(scens) {
+  const total = sum(scens.map((s) => s.weight)), w = (s) => (total > 0 ? s.weight / total : 1 / scens.length), over = (k) => sum(scens.map((s) => w(s) * mean(s.path[k].slice(0, 20))));
+  return { g: over('growth'), f: over('margin') };
+}
+const partWords = (p) => (p == null ? '–' : t(p <= 0.05 ? 'historyFew' : p >= 0.95 ? 'historyMost' : 'historyPart', { p: pct(Math.round(p * 20) / 20, 0) }));
+/** How five years went for the companies of a level; with a forecast beside it when there is one. view: { head, five } or null. */
+function fiveTable(h, view) {
+  const f = h.five, row = (k) => f[k] && el('tr', { 'data-five': k }, el('td', {}, t(`historyFive.${k}`)), [0, 4, 8].map((i) => el('td', { class: 'num' }, signedPct(f[k][i] / 1000))),
+    view ? [el('td', { class: 'num strong' }, view.five[k] == null ? '–' : signedPct(view.five[k])), el('td', { class: 'num' }, view.five[k] == null ? '–' : partWords(partAbove(f[k], view.five[k])))] : null);
+  return el('div', { class: 'calc-wrap' }, el('table', { class: 'calc five-table' }, el('thead', {}, el('tr', {}, el('th', {}), ['historyLow', 'historyMid', 'historyHigh'].map((k) => el('th', { class: 'num' }, t(k))), view ? [el('th', { class: 'num' }, view.head), el('th', { class: 'num' }, t('historyBetter'))] : null)), el('tbody', {}, HISTORY_KEYS.map(row).filter(Boolean))));
+}
+/** Every figure of the graphs, as a table: for reading, copying, and for those who do not see the graphs. */
+function yearsTable(h, data, own) {
+  const cell = (k, i) => { const x = h[k]?.[i]; return el('td', { class: 'num' }, x ? signedPct(x[1] / 1000) : '–', x ? el('div', { class: 'small muted' }, t('to', { a: signedPct(x[0] / 1000), b: signedPct(x[2] / 1000) })) : null); }, one = (k, i) => el('td', { class: 'num' }, own?.[k]?.[i] == null ? '–' : signedPct(own[k][i] / 1000));
+  const years = Array.from({ length: data.to - data.from + 1 }, (_, i) => i).reverse(), keys = HISTORY_KEYS.filter((k) => h[k]);
+  return el('details', { class: 'years-table' }, el('summary', {}, t('historyTable')), el('div', { class: 'calc-wrap' }, el('table', { class: 'calc' },
+    el('thead', {}, el('tr', {}, el('th', {}, t('historyYear')), el('th', { class: 'num' }, t('historyCount')), keys.map((k) => [el('th', { class: 'num' }, t(`historyKey.${k}`)), own ? el('th', { class: 'num' }, t('historyOwn')) : null]))),
+    el('tbody', {}, years.map((i) => el('tr', {}, el('td', {}, String(data.from + i)), el('td', { class: 'num' }, String(h.n[i])), keys.map((k) => [cell(k, i), own ? one(k, i) : null])))))));
+}
+function historyBody(h, data, { own = null, name = '', view = null } = {}) {
+  const keys = HISTORY_KEYS.filter((k) => h[k]?.some(Boolean));
+  return [
+    el('div', { class: 'legend' }, el('span', {}, el('i', { class: 'ln h-mid-key' }), t('historyMidKey')), el('span', {}, el('i', { class: 'sw h-band-key' }), t('historyBandKey')), own ? el('span', {}, el('i', { class: 'ln h-own-key' }), name) : null),
+    el('div', { class: 'history-charts' }, keys.map((k) => historyChart(k, h, data, own, name))),
+    h.five ? [el('h3', { style: 'margin-top:14px' }, t('historyFiveTitle')), el('div', { class: 'five-box' }, fiveTable(h, view?.())), el('p', { class: 'small muted', style: 'margin-top:8px' }, t('historyFiveNote', { n: h.five.n.toLocaleString('en-US'), c: h.five.companies }), view ? ` ${t('historyRare')}` : '')] : null,
+    yearsTable(h, data, own),
+    el('p', { class: 'small muted', style: 'margin-top:8px' }, t('historyNote'))];
+}
+/** The card on the pages of a stock. view(): the forecast shown there, { head, five }, or null. */
+function historyCard(c, view) {
+  const card = el('div', { class: 'card', id: 'history-card', hidden: true });
+  drawRarity = null;
+  readHistories().then((data) => {
+    const l = data && historyLevel(codeOf(c), data, state.sic?.names ?? {});
+    if (!l || !card.isConnected) return;
+    const own = data.own?.[Number(c.cik)] ?? null;
+    card.hidden = false;
+    card.replaceChildren(el('div', { class: 'card-head' }, el('h2', {}, t('historyTitle', { from: data.from })), el('button', { class: 'link-btn small', onclick: () => go('industries', { id: l.code }) }, t('historyMore'))),
+      el('p', { class: 'small muted' }, t(l.code === 'all' ? 'historyLevelAll' : 'historyLevel', { level: codeName(l.code), n: l.h.n.at(-1) })), ...historyBody(l.h, data, { own, name: c.name, view }).flat().filter(Boolean));
+    drawRarity = () => { if (card.isConnected && l.h.five) card.querySelector('.five-box')?.replaceChildren(fiveTable(l.h, view())); };
+  });
+  return card;
+}
+const industriesFilter = { q: '', level: 'majorGroup' };
+/** Industries: the table of a level, to be searched and sorted; then the page of one of them. */
+function renderIndustries() {
+  const root = $('#screen-industries'), code = state.pageId, f = industriesFilter;
+  root.replaceChildren(el('div', { class: 'card' }, el('p', { class: 'muted' }, t('stocksLoading'))));
+  const mine = root.firstChild;
+  readHistories().then((data) => {
+    if (!mine.isConnected) return;
+    if (!data) { root.replaceChildren(el('div', { class: 'card' }, el('p', { class: 'muted' }, t('stocksFailed')))); return; }
+    const h = code && data.levels[levelKey(code)];
+    if (h) {
+      const here = state.order.map((id) => state.companies[id]).filter((c) => !c.blank && (code === 'all' || classify(codeOf(c))?.some((l) => l.code === code)));
+      root.replaceChildren(el('button', { class: 'link-btn back', onclick: () => go('industries') }, `‹ ${t('industriesTitle')}`), el('div', { class: 'company-bar' }, el('h1', { class: 'stock-title' }, codeName(code))),
+        el('div', { class: 'card', id: 'industry-page' }, el('h2', {}, t('historyTitlePage', { from: data.from, to: data.to })), el('p', { class: 'small muted' }, t('historyCompanies', { n: h.n.at(-1), to: data.to })), ...historyBody(h, data).flat().filter(Boolean)),
+        here.length ? el('div', { class: 'card' }, el('h2', {}, t('industryStocks')), here.slice(0, 50).map((c) => el('button', { class: 'short-line', onclick: () => openCompany(c.id) }, el('span', {}, el('strong', {}, c.name), el('span', { class: 'small muted' }, ` ${c.ticker}`)), el('span', { class: 'num' }, c.marketPrice ? money(c.marketPrice) : '')))) : '');
+      return;
+    }
+    const list = el('div'), draw = () => {
+      const q = f.q.trim().toLowerCase(), rows = Object.entries(data.levels).filter(([k]) => k === 'all' || k.startsWith(`${f.level}:`)).map(([k, x]) => { const id = k === 'all' ? 'all' : k.split(':')[1]; return { id, name: codeName(id), n: x.n.at(-1), g: usualOf(x, 'g'), m: usualOf(x, 'm'), f: usualOf(x, 'f'), mid: x.five ? x.five.g[4] / 1000 : null, high: x.five ? x.five.g[8] / 1000 : null }; });
+      const all = rows.find((r) => r.id === 'all'), some = rows.filter((r) => r !== all && r.name.toLowerCase().includes(q)), figure = (k) => ({ key: k, label: t(`industriesCol.${k}`), by: (r) => r[k], cell: (r) => (r[k] == null ? '–' : signedPct(r[k])) });
+      list.replaceChildren(some.length ? sortTable('industries-table', [{ key: 'name', label: t('industriesCol.name'), text: true, left: true, by: (r) => r.name, cell: (r) => el('strong', {}, r.name) }, { ...figure('n'), wide: true, cell: (r) => String(r.n) }, figure('g'), figure('m'), { ...figure('f'), wide: true }, { ...figure('mid'), wide: true }, { ...figure('high'), wide: true }], some, { sort: { key: 'n', dir: -1 }, open: (r) => go('industries', { id: r.id }), first: q || !all ? [] : [all] }) : el('p', { class: 'muted' }, t('industriesNone')));
+    };
+    root.replaceChildren(el('div', { class: 'card', id: 'industries-page' }, el('h1', {}, t('industriesTitle')), el('p', { class: 'small muted' }, t('industriesText', { n: data.companies.toLocaleString('en-US'), from: data.from, to: data.to })),
+      el('div', { class: 'filters stocks-filters' }, el('input', { type: 'search', id: 'industries-search', value: f.q, placeholder: t('industriesSearch'), 'aria-label': t('industriesSearch'), autocomplete: 'off', oninput: (e) => { f.q = e.target.value; draw(); } }),
+        el('select', { 'aria-label': t('industriesLevel'), onchange: (e) => { f.level = e.target.value; draw(); } }, ['division', 'majorGroup', 'group', 'industry'].map((k) => el('option', { value: k, selected: k === f.level }, t(`industriesLevels.${k}`))))),
+      list, el('p', { class: 'small muted', style: 'margin-top:8px' }, t('industriesNote'), ' ', t('historyNote'))));
+    draw();
+  });
+}
+
 function renderCompare(c, m, card = $('#compare-card'), head = null) {
   if (!card) return;
   const code = codeOf(c), ind = state.industries;
@@ -263,11 +371,11 @@ const peersOf = (c) => state.industries?.levels?.[`industry:${classify(c.sic?.co
 const goodOf = (c) => goodMargin(peersOf(c), c.cik);
 /** The starting point of a stock (start.js): what is reported, its industry, and the market price when there is one. */
 function startOf(c) {
-  const f = facts(c), industryGrowth = benchOf(c)?.growth ?? null, price = c.marketPrice > 0 ? c.marketPrice : null;
-  const p = startingPoint({ base: startBase(c), growth: f.pace.growth, slowed: f.pace.slowed, margin: f.medianMargin, cashMargin: f.cashMargin, cashUsual: f.cashUsual, earns: f.earns, industryGrowth, goodMargin: goodOf(c), price, curve: state.rf });
+  const f = facts(c), price = c.marketPrice > 0 ? c.marketPrice : null;
+  const p = startingPoint({ base: startBase(c), growth: f.pace.growth, margin: f.medianMargin, cashMargin: f.cashMargin, cashUsual: f.cashUsual, earns: f.earns, goodMargin: goodOf(c), price, curve: state.rf });
   return {
     scenarios: p.scenarios.map((s) => ({ name: t(`defaultNames.${s.id}`), weight: s.weight, retMode: 'spread', path: s.path })),
-    start: { by: p.by, spread: p.spread, near: p.near, mature: p.margin, levels: p.loss ? p.growth : startGrowth(f.pace.growth, industryGrowth), raised: p.growth[0] - startGrowth(f.pace.growth, industryGrowth)[0], industryGrowth, price, live: !!c.livePrice, loss: p.loss, cash: p.loss ? cashBefore(baseOf(c).recent, p.scenarios[1].path) : null },
+    start: { by: p.by, spread: p.spread, near: p.near, mature: p.margin, levels: p.loss ? p.growth : startGrowth(f.pace.growth), raised: p.growth[0] - startGrowth(f.pace.growth)[0], price, live: !!c.livePrice, loss: p.loss, cash: p.loss ? cashBefore(baseOf(c).recent, p.scenarios[1].path) : null },
   };
 }
 const startingScenarios = (c) => startOf(c).scenarios;
@@ -295,7 +403,7 @@ function startNote(c, m) {
     const up = st.loss ? 0 : st.raised, e = c.entered, [a, b] = st.levels.map((x) => signedPct(x + up));
     return [t('startEntered', { g1: a, g2: b, g3, now: signedPct(st.near), m: signedPct(st.mature) }), ' ',
       e.growth == null ? `${t('startTypicalGrowth', { g: signedPct(e.g) })} ` : '', e.margin == null ? `${t('startTypicalMargin', { m: signedPct(e.m) })} ` : '',
-      st.loss ? `${t('startEnteredLoss', { m: signedPct(st.mature) })} ` : e.g > 0.3 ? `${t('startEnteredHeld', { g: signedPct(e.g), h: pct(0.3) })} ` : '',
+      st.loss ? `${t('startEnteredLoss', { m: signedPct(st.mature) })} ` : `${t('startFadeNote', { own: signedPct(e.g), common: signedPct(COMMON_GROWTH) })} `,
       st.by ? t('startEnteredPrice', { price: money(st.price), s: points(st.spread) }) : t(st.price ? 'startByNone' : 'startNoPrice', { s: points(USUAL_SPREAD) })];
   }
   if (st.loss) return [
@@ -307,8 +415,8 @@ function startNote(c, m) {
     t('startGrowthNote', { g1, g2, g3 }), ' ',
     t(`startPace.${f.pace.from}`, { ttm: signedPct(f.pace.ttm), two: signedPct(f.pace.two), last: signedPct(f.pace.last) }), ' ',
     f.pace.eased ? `${t('startPaceYears', { years: signedPct(f.pace.years), own: signedPct(f.pace.growth) })} ` : '',
-    t(`${st.industryGrowth == null ? 'startOwn' : 'startHalf'}Note`, { own: signedPct(f.pace.growth), ind: signedPct(st.industryGrowth ?? 0) }), ' ',
-    t(f.cashMargin == null ? 'startMarginOnly' : 'startMarginNote', { from: t(f.pace.slowed ? 'startNearSlow' : 'startNearYear'), now: signedPct(st.near), m: signedPct(st.mature), usual: signedPct(f.medianMargin), years: signedPct(f.cashUsual ?? f.cashMargin ?? 0) }), ' ',
+    t('startFadeNote', { own: signedPct(f.pace.growth), common: signedPct(COMMON_GROWTH) }), ' ',
+    t(f.cashMargin == null ? 'startMarginOnly' : 'startMarginNote', { last: signedPct(f.cashMargin ?? 0), now: signedPct(st.near), m: signedPct(st.mature), usual: signedPct(f.medianMargin), years: signedPct(f.cashUsual ?? f.cashMargin ?? 0) }), ' ',
     f.cashMargin == null ? '' : `${t(f.earns == null ? 'startEarnsUnknown' : 'startEarnsNote', { r: pct(f.earns ?? NEW_MONEY_EARNS, 0), what: t(c.quarters.some((x) => x.kept != null) ? 'moneyOwn' : 'moneyAll') })} `,
     st.by === 'return' ? t('startByReturn', { s: points(st.spread), price: money(st.price) })
       : st.by === 'growth' ? t(st.raised > 0 ? 'startByGrowth' : 'startByLessGrowth', { d: points(Math.abs(st.raised)), s: points(st.spread), price: money(st.price) })
@@ -359,7 +467,9 @@ const state = {
   lesson: { step: 0, shift: 0 },
 };
 const company = () => state.companies[state.companyId];
-const model = () => state.models[state.companyId];
+/** The analysis under way on a stock. It is made when it is first needed: with hundreds of companies, not at the opening of the page (decision 151). */
+const modelOn = (id) => (state.models[id] ??= openModel(state.companies[id]));
+const model = () => modelOn(state.companyId);
 const weightedOf = (c, m) => valueWeighted(baseOf(c, m), forEngine(m));
 
 // ---------- Small UI helpers ----------
@@ -421,7 +531,7 @@ const icon = (name) => { const s = svg('svg', { viewBox: '0 0 24 24', 'aria-hidd
 // ---------- Navigation ----------
 // The logo and name lead to Home; at the right, About, then one menu with all that is one's own: profile, stocks, settings (decision 119). A stock holds facts, an analysis one person's view of one stock, 'value' is
 // where one makes one's own. Each page has its address, so it can be linked to and the browser's Back works.
-const SCREENS = ['home', 'stocks', 'sector', 'about', 'stock', 'analysis', 'analyst', 'value', 'publish', 'method', 'alerts', 'settings'];
+const SCREENS = ['home', 'stocks', 'sector', 'industries', 'about', 'stock', 'analysis', 'analyst', 'value', 'publish', 'method', 'alerts', 'settings'];
 // Parts of other pages that have an address of their own (decisions 099 and 101): two tabs of one's own page, and the method, in About.
 const MY_TABS = ['alerts', 'settings'];
 const ADDRESS = { analyst: 'people', mine: 'my-stocks', value: 'my-analysis' };
@@ -463,7 +573,7 @@ function go(screen, { id = null, scroll = true, replace = false } = {}) {
     // A company without figures: they are asked for over its page, then the analysis opens.
     if (screen !== 'stock' && state.companies[id].blank) { screen = 'stock'; ask = true; }
   }
-  else if (!['analysis', 'analyst', 'sector'].includes(screen)) id = null;
+  else if (!['analysis', 'analyst', 'sector', 'industries'].includes(screen)) id = null;
   state.screen = screen; state.pageId = id;
   redrawPage = null;
   // The page left behind is emptied, so nothing of it is drawn again and no name is used twice.
@@ -478,7 +588,7 @@ function go(screen, { id = null, scroll = true, replace = false } = {}) {
   else if (scroll) window.scrollTo({ top: 0 });
   if (ask) enterFigures(state.companies[id]);
 }
-const PAGES = { home: () => renderHome(), stocks: () => renderStocks(), sector: () => renderSector(), stock: () => renderStock(), analysis: () => renderAnalysis(), analyst: () => renderAnalyst(), value: () => renderValue(), publish: () => renderPublish(), about: () => renderAbout() };
+const PAGES = { home: () => renderHome(), stocks: () => renderStocks(), sector: () => renderSector(), industries: () => renderIndustries(), stock: () => renderStock(), analysis: () => renderAnalysis(), analyst: () => renderAnalyst(), value: () => renderValue(), publish: () => renderPublish(), about: () => renderAbout() };
 const renderPage = () => PAGES[state.screen]();
 // What a page with graphs draws again when the window changes size.
 let redrawPage = null;
@@ -543,6 +653,7 @@ function renderValue() {
     chartCard,
     chartNotes,
     el('div', { class: 'card', id: 'compare-card', hidden: true }),
+    historyCard(c, () => ({ head: t('historyYours'), five: firstFive(model().scenarios) })),
     el('div', { class: 'card', id: 'guidance-card' }),
     el('div', { class: 'card', id: 'discount-card' }),
     el('div', { class: 'card', id: 'scenarios-card' }),
@@ -577,10 +688,10 @@ function addCompany(c, guidance) {
   state.companies[c.id] = c;
   if (guidance) state.guidance[c.id] = guidance;
   if (!state.order.includes(c.id)) state.order.push(c.id);
-  state.models[c.id] ??= openModel(c);
 }
 // The strip under the header, on every page: my stocks first, then the stocks most recently reviewed, then any other
 // stock opened. Each one shows its ticker and the day's change, and opens the stock's page.
+const STRIP_MOST = 25;
 function renderStrip() {
   if (!state.social) return;
   const chip = (id) => {
@@ -590,8 +701,10 @@ function renderStrip() {
   };
   const mineSet = new Set(mineIds());
   const mine = state.myStocks.filter((id) => state.companies[id]);
-  const reviewed = state.order.filter((id) => !mine.includes(id)).map((id) => ({ id, k: consensus(id) })).filter((x) => x.k.value != null).sort((x, y) => y.k.date.localeCompare(x.k.date)).map((x) => x.id);
-  const others = state.order.filter((id) => !mine.includes(id) && !reviewed.includes(id));
+  // Hundreds of stocks have a review: the newest of them only, and the others the reader opened (decision 151).
+  const kept = store.get('companies', {}), now = ['stock', 'value'].includes(state.screen) ? state.companyId : null;
+  const reviewed = state.order.filter((id) => !mine.includes(id)).map((id) => ({ id, k: consensus(id) })).filter((x) => x.k.value != null).sort((x, y) => y.k.date.localeCompare(x.k.date)).map((x) => x.id).slice(0, STRIP_MOST);
+  const others = state.order.filter((id) => !mine.includes(id) && !reviewed.includes(id) && (id === now || kept[id])).sort((a, b) => (b === now) - (a === now)).slice(0, STRIP_MOST);
   const label = (text, onclick, opens) => el('button', { class: opens ? 'strip-label opens' : 'strip-label', onclick }, text);
   $('#strip').replaceChildren(...[
     label(t('myStocksTitle'), () => go('mine'), true), mine.length ? mine.map(chip) : el('span', { class: 'small muted strip-none' }, t('stripNone')),
@@ -697,7 +810,7 @@ function searchBox() {
     if (mine !== asked) return;
     // Where no server answers (the public site for now), the search covers what is already on the page.
     const found = res?.ok && Array.isArray(body);
-    if (!list(found ? body : here)) message(found ? t('searchNothing', { q }) : t('searchSampleOnly', { names: state.order.map((id) => state.companies[id].name).join(', ') }));
+    if (!list(found ? body : here)) message(found ? t('searchNothing', { q }) : t('searchSampleOnly', { n: state.order.length }));
   }
   input.addEventListener('input', () => { clearTimeout(timer); hits = []; at = 0; timer = setTimeout(look, 160); });
   input.addEventListener('keydown', (e) => {
@@ -740,13 +853,13 @@ function enterFigures(x, was = null) {
     const given = { sales: read('sales', 1e6), shares: read('shares', 1e6), growth: read('growth', 0.01), margin: read('margin', 0.01) }, wrong = wrongFigures(given);
     for (const k of Object.keys(boxes)) { boxes[k].hidden = !wrong.includes(k); boxes[k].textContent = wrong.includes(k) ? t(`figureWrong.${k}`) : ''; }
     if (wrong.length) { fields[wrong[0]].focus(); return; }
-    const c = enteredCompany(x, given, typical, new Date().toISOString().slice(0, 10)), old = state.models[c.id];
+    const c = enteredCompany(x, given, typical, new Date().toISOString().slice(0, 10)), old = was ? modelOn(c.id) : state.models[c.id];
     // A start nobody has touched is made again on the new figures; an analysis under way keeps its levels.
     if (old && planKey(old) === old.start?.key) delete state.models[c.id];
     addCompany(c, null);
     store.set('companies', { ...store.get('companies', {}), [c.id]: { company: c, guidance: null } });
     applyQuotes(); closeSheet(); renderStrip();
-    if (priced() && !state.quotes.bySymbol[c.ticker]) refreshQuotes({ quiet: true });
+    if (priced() && !state.quotes.bySymbol[c.ticker]) refreshQuotes({ quiet: true, only: c.ticker });
     if (state.screen === 'stock' && was) renderPage(); else if (state.screen === 'value' && state.companyId === c.id) renderValue(); else startWork(c.id);
   };
   openSheet(el('form', { id: 'figures-sheet', novalidate: true, onsubmit: save }, el('h2', {}, t(was ? 'figuresAgain' : 'figuresTitle', { name: x.name })), el('p', {}, t('figuresText')),
@@ -1797,7 +1910,7 @@ function update() {
   drawScore(c, m, res);
   renderChart();
   // The cards below the graphs wait until the mouse is released, so the graphs follow the hand.
-  if (!chartHeld) { drawCurve(); renderImplied(c, m); renderCompare(c, m); }
+  if (!chartHeld) { drawCurve(); renderImplied(c, m); renderCompare(c, m); drawRarity?.(); }
   if (!res.ok) {
     const si = res.error.scenario;
     const s = si != null ? m.scenarios[si] : null;
@@ -1918,8 +2031,9 @@ function versionsCard(v) {
 /** The way to the fact sheet: with the figures it is made of, on the stock's page and on one's own analysis. */
 const factsBtn = (c) => (c.entered ? null : el('button', { class: 'btn small ghost', 'data-facts': c.id, onclick: () => openFacts(c) }, t('factsBtn')));
 /** Everything the page knows of a company, as text to read or to copy. */
-function openFacts(c) {
-  const mv = marketView(c), paid = returnsPaid(), own = paid.find((x) => x.id === c.id), text = factSheet({ c, spare: cashOf(c), beside: own ? returnBeside(own, paid) : null, levels: levelsOf(c)?.map((l) => l.name).filter((x, i, a) => x && x !== a[i - 1]), bench: benchOf(c), peers: peersOf(c), guidance: state.guidance[c.id], curve: state.treasury, market: mv ? { ...mv, price: money(mv.price), live: !!c.livePrice } : c.marketPrice > 0 ? { unmet: true, price: money(c.marketPrice) } : null, facts: facts(c) });
+async function openFacts(c) {
+  const data = await readHistories(), l = data && historyLevel(codeOf(c), data, state.sic?.names ?? {}), past = l && { name: l.code === 'all' ? t('historyAll') : codeName(l.code), h: l.h, from: data.from, to: data.to, own: data.own?.[Number(c.cik)] ?? null };
+  const mv = marketView(c), paid = returnsPaid(), own = paid.find((x) => x.id === c.id), text = factSheet({ past, c, spare: cashOf(c), beside: own ? returnBeside(own, paid) : null, levels: levelsOf(c)?.map((l) => l.name).filter((x, i, a) => x && x !== a[i - 1]), bench: benchOf(c), peers: peersOf(c), guidance: state.guidance[c.id], curve: state.treasury, market: mv ? { ...mv, price: money(mv.price), live: !!c.livePrice } : c.marketPrice > 0 ? { unmet: true, price: money(c.marketPrice) } : null, facts: facts(c) });
   openSheet(el('div', { id: 'facts-sheet' }, el('h2', {}, t('factsTitle', { name: c.name })), el('p', { class: 'small muted' }, t('factsNote')),
     el('button', { class: 'btn small', onclick: () => navigator.clipboard.writeText(text).then(() => toast(t('factsCopied')), () => toast(t('factsNotCopied'))) }, t('factsCopy')), el('pre', { class: 'facts-text' }, text)));
 }
@@ -2115,7 +2229,15 @@ const people = () => [...state.social.analysts, ...(state.social.readers ?? [])]
 const analyst = (id) => (id === 'me' ? { id: 'me', name: state.x ? `@${state.x.handle}` : t('you'), initials: state.x ? state.x.handle.slice(0, 2).toUpperCase() : 'ME', colour: '#A8792B' } : people().find((x) => x.id === id));
 const allValuations = () => [...state.published, ...state.social.valuations].filter((v) => state.companies[v.company]).sort((x, y) => y.date.localeCompare(x.date));
 const scenariosOf = (v) => v.scenarios.map((s) => ({ name: s.name, weight: s.weight, retMode: s.retMode, rf: s.rf, rfDate: s.rf ? s.rfDate ?? v.date : undefined, path: s.path ?? specPath(s) }));
-const valuationOf = (v) => valueWeighted(baseOf(state.companies[v.company], v), scenariosOf(v).map((s) => ({ weight: s.weight, path: eff(s) })));
+// An analysis does not change: its value is worked out once, until its company has new figures (decision 151).
+const worked = new WeakMap();
+function valuationOf(v) {
+  const c = state.companies[v.company], had = worked.get(v);
+  if (had?.c === c) return had.r;
+  const r = valueWeighted(baseOf(c, v), scenariosOf(v).map((s) => ({ weight: s.weight, path: eff(s) })));
+  worked.set(v, { c, r });
+  return r;
+}
 
 // ---------- Profile pictures (decision 096) ----------
 /** The analysts with a drawn picture: an emblem of what each looks for, never a face, since none of them is a real person. */
@@ -2427,7 +2549,7 @@ function renderStocks() {
   const set = (change) => { Object.assign(f, change, { most: 50 }); drawStocks?.(); };
   let timer, rows = null;
   const q = el('input', { type: 'search', id: 'stocks-search', value: f.q, placeholder: t('stocksSearch'), 'aria-label': t('stocksSearch'), autocomplete: 'off', oninput: (e) => { clearTimeout(timer); timer = setTimeout(() => set({ q: e.target.value }), 150); } });
-  $('#screen-stocks').replaceChildren(el('div', { class: 'card', id: 'stocks-page' }, el('h1', {}, t('allStocksTitle')),
+  $('#screen-stocks').replaceChildren(el('div', { class: 'card', id: 'stocks-page' }, el('div', { class: 'card-head' }, el('h1', {}, t('allStocksTitle')), el('button', { class: 'link-btn small', onclick: () => go('industries') }, t('toIndustries'))),
     el('div', { class: 'filters stocks-filters' }, q, sizePick(f.size, (v) => set({ size: v })), sectorPick(f.sector, (v) => set({ sector: v })),
       el('label', { class: 'small only-covered' }, el('input', { type: 'checkbox', id: 'only-covered', checked: f.covered, onchange: (e) => set({ covered: e.target.checked }) }), t('onlyCovered'))),
     list));
@@ -2493,7 +2615,7 @@ function renderStock() {
       el('p', { class: 'small muted', style: 'margin-top:8px' }, t('analystsNote'))] : el('p', { class: 'muted' }, t('reviewsEmpty', { name: c.name }))),
     talkCard({ kind: 'stock', id: c.id }),
     graphs?.node ?? '',
-    financialsCard(c), guidance, compare);
+    financialsCard(c), guidance, compare, historyCard(c, () => (c.blank ? null : { head: t(priced ? 'atPriceShort' : 'atReturnShort'), five: firstFive(m.scenarios) })));
   graphs?.draw();
   renderGuidance(c, guidance);
   renderCompare(c, m, compare, t(priced ? 'atPriceShort' : 'atReturnShort'));
@@ -2508,7 +2630,7 @@ function makeMine(v) {
     addCompany(c, null); applyQuotes();
     store.set('companies', { ...store.get('companies', {}), [c.id]: { company: c, guidance: null } });
   }
-  const c = state.companies[v.company], old = state.models[c.id], m = Object.assign(modelOf(v), { date: undefined, base: undefined }), r = weightedOf(c, m);
+  const c = state.companies[v.company], old = modelOn(c.id), m = Object.assign(modelOf(v), { date: undefined, base: undefined }), r = weightedOf(c, m);
   const changed = old && planKey(old) !== old.start?.key, kept = old ? [...(old.past?.stack ?? []), planKey(old)] : [];
   m.past = { key: planKey(m), value: r.ok ? r.perShare : null, stack: kept };
   // Worked on again, it is valued as of today, on the latest reported quarters: no date and no base are kept.
@@ -2528,7 +2650,7 @@ function forecastSources(c) {
   const seen = new Set(), mine = [], known = [], others = [];
   for (const id of Object.keys(store.get('drafts', {}))) {
     const d = state.companies[id];
-    if (d && !d.blank && id !== c.id && store.get('drafts', {})[id].plan) mine.push({ c: d, draft: true, by: t('myDraft'), m: state.models[id], date: store.get('drafts', {})[id].at.slice(0, 10) });
+    if (d && !d.blank && id !== c.id && store.get('drafts', {})[id].plan) mine.push({ c: d, draft: true, by: t('myDraft'), m: modelOn(id), date: store.get('drafts', {})[id].at.slice(0, 10) });
   }
   for (const v of allValuations()) {
     const p = analyst(v.analyst), me = p?.id === 'me', key = `${v.analyst} ${v.company}`;
@@ -2543,7 +2665,7 @@ function forecastSources(c) {
 /** Puts the growth, margins, returns and scenarios of another analysis in the reader's own. The company's shares, cash and other amounts stay. Undo brings back what was there. */
 function importForecast(c, x) {
   clearTimeout(moveTimer);
-  const old = state.models[c.id], before = weightedOf(c, old);
+  const old = modelOn(c.id), before = weightedOf(c, old);
   // A return set over the government's rate counts from today's rate.
   const scenarios = x.m.scenarios.map(({ rf, rfDate, ...s }) => ({ ...s, path: clonePath(s.path) }));
   const m = newModel(c, { lengths: x.m.lengths, scenarios, shares: old.shares, cash: old.cash, other: old.other }), after = weightedOf(c, m);
@@ -2776,7 +2898,7 @@ function renderAnalysis() {
       v.market ? el('div', { class: 'card' }, disagreeView(v.market, summaryOf(m.scenarios, curveOf))) : '',
       versionsCard(v) ?? '', compare]), v.shared === false ? '' : talkCard({ kind: 'analysis', id: rootOf(v) }), me ? logCard(c.id) : '');
   graphs?.draw();
-  if (!locked) renderCompare(c, m, compare, t('compareThis'));
+  if (!locked) { renderCompare(c, m, compare, t('compareThis')); compare.after(historyCard(c, () => ({ head: t('compareThis'), five: firstFive(m.scenarios) }))); }
 }
 
 // ---------- One person ----------
@@ -2811,7 +2933,7 @@ function renderAnalyst() {
   const draw = () => { const x = views[state.personTab](); body.replaceChildren(...[x].flat()); frame.className = MY_TABS.includes(state.personTab) ? 'settings' : 'card'; for (const b of tabs.children) b.setAttribute('aria-selected', String(b.dataset.person === state.personTab)); showTab(); };
   // On a phone the row of tabs is wider than the screen: the open one is brought into sight.
   const showTab = () => { const on = [...tabs.children].find((b) => b.dataset.person === state.personTab); if (on && tabs.isConnected) tabs.scrollLeft = on.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2; };
-  const tabs = el('div', { class: 'under-tabs', role: 'tablist' }, (me ? ['works', ...Object.keys(views).filter((k) => k !== 'works')] : Object.keys(views)).map((k) => el('button', { role: 'tab', 'data-person': k, onclick: () => { state.personTab = k; draw(); if (me) history.replaceState(null, '', `${addressOf('analyst', 'me')}${MY_TABS.includes(k) ? `/${k}` : ''}`); } }, t(me && k === 'works' ? 'myWorks' : `personTabs.${k}`), el('span', { class: 'muted num' }, count[k] == null ? '' : ` ${count[k]}`))));
+  const tabs = el('div', { class: 'under-tabs', role: 'tablist' }, (me ? ['works', ...Object.keys(views).filter((k) => k !== 'works')] : Object.keys(views)).map((k) => el('button', { role: 'tab', 'data-person': k, onclick: () => { state.personTab = k; draw(); if (me) history.replaceState(null, '', `${addressOf('analyst', 'me')}${MY_TABS.includes(k) ? `/${k}` : ''}`); } }, t(me && k === 'works' ? 'myWorks' : `personTabs.${k}`), el('span', { class: 'muted num' }, (me && k === 'alerts' && state.care?.reviews?.list.length) ? ` ${state.care.reviews.list.length}` : count[k] == null ? '' : ` ${count[k]}`))));
   const stat = (n, words) => (n == null ? null : el('span', {}, el('strong', { class: 'num' }, typeof n === 'number' ? n.toLocaleString('en-US') : n), ` ${words}`));
   $('#screen-analyst').replaceChildren(
     el('button', { class: 'link-btn back', onclick: () => go('home') }, `‹ ${t('nav.home')}`),
@@ -2928,7 +3050,7 @@ function drawWorkFacts() {
 const xNote = () => el('p', { class: 'small muted' }, t('xNote'));
 const myWorkIds = () => { const drafts = store.get('drafts', {}), last = (id) => [drafts[id]?.at, ...myVersions(id).map(whenOf)].filter(Boolean).sort().at(-1); return [...new Set([...Object.keys(drafts), ...state.published.map((v) => v.company)])].filter((id) => state.companies[id] && !state.companies[id].blank).sort((a, b) => last(b).localeCompare(last(a))); };
 function myWorkCard(id) {
-  const c = state.companies[id], d = store.get('drafts', {})[id], v = myVersions(id)[0], x = v && lineOf(v), now = d ? weightedOf(c, state.models[id]) : null, value = x ? x.value : now?.ok ? now.perShare : null;
+  const c = state.companies[id], d = store.get('drafts', {})[id], v = myVersions(id)[0], x = v && lineOf(v), now = d ? weightedOf(c, modelOn(id)) : null, value = x ? x.value : now?.ok ? now.perShare : null;
   return el('div', { class: 'my-work', 'data-work': id },
     el('div', { class: 'my-work-head' }, el('div', {}, el('strong', {}, stockLink(c)), el('span', { class: 'small muted' }, ` ${c.ticker} `), v ? el('span', { class: 'tag' }, t(v.sent ? 'workState.published' : 'workState.kept')) : null, ' ', d ? el('span', { class: 'tag' }, t(v ? 'workState.next' : 'workState.draft')) : null),
       el('div', { class: 'num' }, el('strong', {}, value == null ? t('noValue') : money(value)), value != null && c.marketPrice ? el('span', { class: 'small muted' }, ` ${gapTextOf(marketGap(c.marketPrice, value))}`) : null,
@@ -2999,8 +3121,17 @@ function showPrices({ quiet = false } = {}) {
   state.keepTalk = false;
   if (state.screen === 'value') { if (quiet && $('#value-card') && !restarted.has(state.companyId)) update(); else renderValue(); }
 }
-async function refreshQuotes({ quiet = false } = {}) {
-  const symbols = [...FUNDS.map((f) => f.symbol), ...state.order.map((id) => state.companies[id].ticker).filter(Boolean)].slice(0, 40);
+/** Whose price to read now: what the reader looks at and their own stocks each time, the others in turn (decision 151). `only`: one stock just opened. */
+const askedAt = {};
+function symbolsNow(only) {
+  if (only) return [only];
+  const tk = (id) => state.companies[id]?.ticker, shown = STOCK_PAGES.includes(state.screen) ? [state.companyId] : [];
+  const first = [...FUNDS.map((f) => f.symbol), ...[...shown, ...mineIds()].map(tk)], all = [...first, ...state.order.map(tk)].filter(Boolean);
+  // The server on this computer keeps its own turns: it is given all of them, the most wanted first.
+  return state.feed ? [...new Set(all)] : inTurns(all, (s) => Math.max(askedAt[s] ?? 0, state.quotes.bySymbol[s]?.at ?? 0), { first: Math.min(new Set(first.filter(Boolean)).size, 20), most: 45 });
+}
+async function refreshQuotes({ quiet = false, only = null } = {}) {
+  const symbols = symbolsNow(only);
   const own = await serverQuotes(symbols);
   state.feed = own?.ready === true;
   state.feedKey = own?.hasKey === true;
@@ -3008,8 +3139,10 @@ async function refreshQuotes({ quiet = false } = {}) {
   if (!priced()) { state.quoteError = null; showPrices({ quiet }); return null; }
   const r = state.feed ? own : await fetchQuotes(symbols, state.dataKey);
   state.quoteError = r.error;
+  if (!state.feed) for (const s of symbols) askedAt[s] = Date.now();
   if (Object.keys(r.quotes).length) {
-    state.quotes = { at: new Date().toISOString(), bySymbol: { ...state.quotes.bySymbol, ...r.quotes } };
+    const read = Object.fromEntries(Object.entries(r.quotes).map(([s, q]) => [s, { at: Date.now(), ...q }]));
+    state.quotes = { at: new Date().toISOString(), bySymbol: { ...state.quotes.bySymbol, ...read } };
     store.set('quotes', state.quotes);
   }
   showPrices({ quiet });
@@ -3113,16 +3246,16 @@ function sectorBtn(k) {
   return el('button', { class: 'btn small ghost', id: 'follow-sector', 'aria-pressed': String(on), onclick: () => { state.sectors = on ? state.sectors.filter((x) => x !== k) : [...state.sectors, k]; store.set('sectors', state.sectors); renderMine(); const next = sectorBtn(k); $('#follow-sector').replaceWith(next); next.focus(); } }, t(on ? 'sectorFollowed' : 'sectorFollow'));
 }
 /** What the covered stocks of a sector say together: the typical one of them, by the day's change and by the analysts' value against the price. */
-function sectorView(k) {
-  const rows = state.order.map(stockRow).filter((x) => x.covered && x.sector === k), changes = rows.map((x) => changeOf(x.c)).filter((x) => x != null), gaps = rows.map((x) => x.gap).filter((x) => x != null);
+function sectorView(k, every = state.order.map(stockRow)) {
+  const rows = every.filter((x) => x.covered && x.sector === k), changes = rows.map((x) => changeOf(x.c)).filter((x) => x != null), gaps = rows.map((x) => x.gap).filter((x) => x != null);
   const next = rows.map((x) => ({ x, r: nextResults(x.c) })).filter((x) => x.r).sort((a, b) => a.r.date.localeCompare(b.r.date))[0] ?? null;
   return { k, rows, change: changes.length ? median(changes) : null, gap: gaps.length ? median(gaps) : null, next };
 }
 const changeWords = (d) => (d == null ? '–' : el('span', { class: `chg num ${d > 0 ? 'up' : d < 0 ? 'down' : ''}` }, pctSigned(d, 2)));
 /** Home: a tile for each sector with a stock covered; those the reader follows first, then those with the most stocks. */
 function sectorsCard() {
-  const all = SECTORS.map(sectorView).filter((x) => x.rows.length).sort((a, b) => followsSector(b.k) - followsSector(a.k) || b.rows.length - a.rows.length), some = priced();
-  return el('div', { class: 'card', id: 'sectors' }, el('h2', {}, t('sectorsTitle')), el('p', { class: 'small muted' }, t(some ? 'sectorsNote' : 'sectorsNoteNoPrice')),
+  const every = state.order.map(stockRow), all = SECTORS.map((k) => sectorView(k, every)).filter((x) => x.rows.length).sort((a, b) => followsSector(b.k) - followsSector(a.k) || b.rows.length - a.rows.length), some = priced();
+  return el('div', { class: 'card', id: 'sectors' }, el('div', { class: 'card-head' }, el('h2', {}, t('sectorsTitle')), el('button', { class: 'link-btn small', id: 'to-industries', onclick: () => go('industries') }, t('toIndustries'))), el('p', { class: 'small muted' }, t(some ? 'sectorsNote' : 'sectorsNoteNoPrice')),
     el('div', { class: 'sector-tiles' }, all.map((x) => el('button', { class: 'sector-tile', 'data-sector': x.k, onclick: () => go('sector', { id: x.k }) },
       el('span', { class: 'sector-head' }, el('strong', {}, followsSector(x.k) ? el('span', { class: 'gold' }, '★ ') : null, sectorName(x.k)), some ? changeWords(x.change) : null),
       x.gap == null ? null : el('span', { class: 'small' }, t('sectorGap', { d: gapWords(x.gap) })),
@@ -3199,7 +3332,7 @@ const openCompany = (id) => {
   closeSheet(); go('stock', { id });
   // With a data key, a stock that has no price yet gets one at once, without waiting for the next refresh.
   const tk = state.companies[id]?.ticker;
-  if (priced() && tk && !state.quotes.bySymbol[tk]) refreshQuotes({ quiet: true });
+  if (priced() && tk && !state.quotes.bySymbol[tk]) refreshQuotes({ quiet: true, only: tk });
 };
 const lineTo = (id) => ({ class: 'go', tabindex: '0', 'data-open': id, onclick: () => openCompany(id), onkeydown: (e) => { if (e.key === 'Enter') openCompany(id); } });
 const gapWords = (g) => (g == null ? '–' : Math.abs(g) < 0.005 ? t('rankEqual') : t(g < 0 ? 'rankBelow' : 'rankAbove', { pct: pct(Math.abs(g), 0) }));
@@ -3697,6 +3830,25 @@ function openReport(kind, id) {
     el('div', { class: 'row' }, ['spam', 'abuse', 'false', 'other'].map((why) => el('button', { class: 'btn small ghost', 'data-why': why, onclick: async () => { if (await tell({ do: 'report', kind, id, why })) { closeSheet(); toast(t('reported')); } } }, t(`reportWhy.${why}`))))));
 }
 async function careDo(what) { if (!await tell(what)) return; await readShared({ draw: false }); await readMine(); renderPage(); }
+/** For the one who looks after the place: the AI analysts' reviews written on the server, which wait for a yes (decision 149). */
+function reviewsCard() {
+  const r = state.care?.reviews;
+  if (!r) return null;
+  const name = (id) => state.companies[id]?.name ?? id, mean = (xs) => (xs.length && xs.every((x) => x != null) ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+  const decide = async (x, on) => {
+    if (!await ask({ title: name(x.company), text: t(on ? 'deskYesAsk' : 'deskNoAsk'), yes: t(on ? 'deskYes' : 'deskNo') }) || !await tell({ do: 'review', id: x.company, on })) return;
+    if (on) toast(t('deskOnline'));
+    await readMine(); renderPage();
+  };
+  return el('div', { class: 'card', id: 'desk' }, el('h2', {}, t('deskTitle')), el('p', { class: 'small muted' }, t(r.on ? 'deskSpent' : 'deskOff', { spent: r.spent.toFixed(2), limit: r.limit })),
+    r.list.length ? null : el('p', { class: 'muted' }, t('deskNone')),
+    r.list.map((x) => { const was = mean(x.reviews.map((v) => v.was)); return el('div', { class: 'hyp', 'data-desk': x.company }, el('strong', {}, name(x.company)), el('div', {}, t(was == null ? 'deskFirst' : 'deskAverage', { now: money(mean(x.reviews.map((v) => v.value))), was: money(was ?? 0), price: money(x.price) })),
+      x.reviews.map((v) => el('details', {}, el('summary', {}, t(v.was == null ? 'deskOneFirst' : 'deskOne', { name: analyst(v.analyst)?.name ?? v.analyst, now: money(v.value), was: money(v.was ?? 0) })), el('p', {}, v.summary),
+        Object.entries(v.why).map(([k, s]) => el('p', { class: 'small' }, el('span', { class: 'muted' }, `${k === 'changed' ? t('whatChanged') : t(`reasonNames.${k}`)}: `), s)), v.look.length ? el('p', { class: 'small' }, t('deskLook', { list: v.look.join('; ') })) : null)),
+      el('div', { class: 'row' }, el('button', { class: 'btn small', 'data-yes': x.company, onclick: () => decide(x, true) }, t('deskYes')), el('button', { class: 'btn small ghost', 'data-no': x.company, onclick: () => decide(x, false) }, t('deskNo')))); }),
+    r.failed.map((x) => el('p', { class: 'small' }, t('deskFailed', { name: name(x.company), n: x.n, why: x.why }))),
+    r.on && r.last ? el('p', { class: 'small muted' }, t('deskLast', { date: shortDate(r.last.at.slice(0, 10)), said: r.last.said.join('; ') })) : null);
+}
 /** For those who look after the place: what was reported, what is hidden, who is stopped. */
 function careCard() {
   const m = state.care;
@@ -4006,7 +4158,7 @@ function toAlertPrefs() { go('settings'); $('#alert-prefs')?.scrollIntoView({ bl
 /** The Alerts tab of one's own page: what has come. */
 function alertsCards() {
   const news = mineIds().map((id) => ({ id, fresh: freshOn(id), news: resultsNews(id) })).filter((x) => x.fresh.length || x.news);
-  return [careCard(), el('div', { class: 'card', id: 'alerts-card' }, el('h2', {}, t('alertsTitle')),
+  return [reviewsCard(), careCard(), el('div', { class: 'card', id: 'alerts-card' }, el('h2', {}, t('alertsTitle')),
     news.map((x) => el('p', {}, el('button', { class: 'link-btn', onclick: () => openCompany(x.id) }, state.companies[x.id].name), x.fresh.length ? ` ${freshWords(x.fresh)}` : null, x.news ? [' ', el('button', { class: 'link-btn plain', onclick: x.news.act }, x.news.words)] : null)),
     freshFollowed().map((v) => el('p', { 'data-fresh-work': rootOf(v) }, el('button', { class: 'link-btn', onclick: () => openValuation(v) }, t('followedUpdated', { name: analyst(v.analyst).name, stock: state.companies[v.company].name })))),
     el('p', { class: 'muted' }, t(news.length || freshFollowed().length ? 'alertsMore' : 'alertsNone')), el('p', {}, el('button', { class: 'link-btn', id: 'to-alert-prefs', onclick: toAlertPrefs }, t('alertsChoose'))))].filter(Boolean);
@@ -4082,7 +4234,7 @@ async function init() {
   };
   const maybe = (name) => json(name).catch(() => null);
   const later = { guidance: json('guidance'), industries: maybe('industries'), sic: maybe('sic'), covered: maybe('covered'), ai: maybe('ai-analysts'),
-    companies: json('index').then((list) => Promise.all(list.map(async ({ id }) => [id, await json(id)]))),
+    companies: json('all').then((list) => list.map((c) => [c.id, c])), // one file for all of them (decision 151)
     // Results the server found since the site was published (decision 146). Waited for a little; without them the page shows what it has.
     fresh: Promise.race([fetch(`${API}/api/fresh`).then((r) => (r.ok ? r.json() : null)), new Promise((r) => { setTimeout(r, 2500, null); })]).catch(() => null) };
   for (const p of Object.values(later)) p.catch(() => {}); // a fault is said where the file is used
@@ -4097,12 +4249,11 @@ async function init() {
   for (const [id, c] of read.companies) {
     state.companies[id] = c;
     state.order.push(id);
-    state.models[id] = openModel(c);
   }
   for (const x of Object.values(store.get('companies', {}))) { try { addCompany(x.company, x.guidance); } catch { /* kept by an older version */ } }
   // Nobody is invented (decision 100): the AI analysts, and the reader. `readers` and `posts` wait for a store shared between visitors.
   state.social = { analysts: [], readers: [], valuations: [], posts: [] };
-  addAiAnalysts(await later.ai);
+  addAiAnalysts(withReviews(await later.ai, (await later.fresh)?.reviews));
   aiOnly = { analysts: state.social.analysts, valuations: state.social.valuations };
   applyQuotes();
   const back = await returnFromX();

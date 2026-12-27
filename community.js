@@ -46,9 +46,15 @@ export function varied(rows, n) {
  * Each analyst's latest analysis of one stock. `all` is kept newest first, so of two with the same date the first one counts: a day can
  * hold several versions (decision 076).
  */
+const sorted = new WeakMap(); // the same list is asked about each company in turn: it is put by company once
+function ofCompany(all, company) {
+  let had = sorted.get(all);
+  if (had?.n !== all.length) { had = { n: all.length, by: Map.groupBy ? Map.groupBy(all, (v) => v.company) : null }; sorted.set(all, had); }
+  return had.by ? had.by.get(company) ?? [] : all.filter((v) => v.company === company);
+}
 export function latestOfEach(all, company) {
   const latest = new Map();
-  for (const v of all) if (v.company === company && !(latest.get(v.analyst)?.date >= v.date)) latest.set(v.analyst, v);
+  for (const v of ofCompany(all, company)) if (!(latest.get(v.analyst)?.date >= v.date)) latest.set(v.analyst, v);
   return [...latest.values()];
 }
 

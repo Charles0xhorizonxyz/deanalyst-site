@@ -78,3 +78,9 @@ export async function fetchQuotes(symbols, key, { provider = 'finnhub', fetch = 
   }
   return { quotes, error: null };
 }
+
+/** The symbols to read now, within what a minute allows: the `first` ones of the list each time, then those read longest ago. */
+export function inTurns(symbols, readAt, { first, most }) {
+  const all = [...new Set(symbols)], rest = all.slice(first);
+  return [...all.slice(0, first), ...rest.map((s, i) => ({ s, i, at: readAt(s) })).sort((a, b) => a.at - b.at || a.i - b.i).map((x) => x.s)].slice(0, most);
+}

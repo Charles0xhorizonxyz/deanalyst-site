@@ -1,5 +1,5 @@
 // Filling one graph of an analysis with the figures of the analysts or of the industry (decision 117). Pure functions: no DOM, no state.
-import { START_LENGTHS, startGrowth } from './start.js';
+import { START_LENGTHS, growthLevels } from './start.js';
 
 const mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
 const round = (x) => Math.round(x * 10000) / 10000;
@@ -8,8 +8,8 @@ export function averagePath(items, n) {
   const total = items.reduce((s, x) => s + x.weight, 0), w = (x) => (total > 0 ? x.weight / total : 1 / items.length);
   return Array.from({ length: n }, (_, q) => items.reduce((s, x) => s + w(x) * x.path[Math.min(q, x.path.length - 1)], 0));
 }
-/** An industry's yearly growth as a path: as it is for 5 years, then towards a pace that can last for ever (the levels a stock opens with). */
-export const growthPath = (growth) => { const g = startGrowth(growth); return START_LENGTHS.flatMap((n, i) => Array(n).fill(g[i])); };
+/** An industry's yearly growth as a path: as it is for 5 years, then towards a pace that can last for ever (the later levels as a stock opens with). */
+export const growthPath = (growth) => { const g = growthLevels(growth); return START_LENGTHS.flatMap((n, i) => Array(n).fill(g[i])); };
 /**
  * New scenarios where the variable `key` of the scenario `active` takes, in each period, the average of `target` over it.
  * With `together` the others keep their distance: in points for growth and return; in proportion for a margin, so that none falls under zero by it.

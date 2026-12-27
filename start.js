@@ -2,13 +2,14 @@
 //
 // Growth and margins come from what is reported; the return comes from the market price. So a stock opens at its price,
 // and what the analyst then changes is what they see differently from the market.
-//   growth  first 5 years: halfway between the company's last 12 months and the typical company of its industry;
-//           from year 11 on: the same, kept between 2% and 4%, because it continues forever (decision 076); years 6 to 10: midway
+//   growth  first 5 years: 5% a year and a tenth of what separates the company's own pace from it, because growth fades fast
+//           (nextGrowth below, decision 152, docs/evidence/method-exam.md); from year 11 on: the same, kept between 2% and 4%,
+//           because it continues forever (decision 076); years 6 to 10: midway
 //           When sales have clearly slowed (recentPace below), the last two quarters stand for the last 12 months (decision 081), or the last
 //           one alone; and when they grow faster than over the years reported, the pace is halfway between the two (decision 088)
-//   margin  the free cash flow margin (decision 061): the first year, that of the company's last 12 months; from year 10 on,
-//           its mature level (matureMargin below); in between it moves by the same step each year. So money invested today
-//           comes back later: a move in time between profit and cash
+//   margin  the free cash flow margin (decision 061): the first 5 years, a mix of the last 12 months, the last years and the usual
+//           profit (nextMargin below, decision 152); from year 10 on, its mature level (matureMargin below); in between it moves by
+//           the same step each year. So money invested today comes back later: a move in time between profit and cash
 //   spread  the return above the government curve at which the weighted value is the market price
 // When even the lowest return leaves the value under the price, the price counts on more growth than was reported: the
 // spread stays at its lowest and growth is raised, so that a small change of the figures never makes the start jump (decision 145). When it would take
@@ -71,7 +72,7 @@ export function cashWindow(quarters) {
 }
 /** The profit of a quarter that belongs to the common shares. A bank's preferred dividends are already set apart in its free cash flow. */
 export const ownProfit = (x) => x.netIncome - (x.kept == null ? x.preferred ?? 0 : 0);
-export const RAMP_YEARS = 10, TURN_YEARS = 5; // a company with losses reaches its margin in year 5
+export const RAMP_YEARS = 10, HELD_YEARS = 5, TURN_YEARS = 5; // the first margin is held 5 years, the mature one reached in year 10; a company with losses reaches its margin in year 5
 export const GOOD_MARGIN = 0.05; // stands in when its industry gives none
 /** The free cash flow margin once investment is back to what growth needs. Never under zero (a usual loss gives null: not known from the past). Never above the profit margin; that of the last years, if it is better (`cashUsual`: up to three years, so that one good year is not kept for ever, decision 066). */
 export function matureMargin(cashUsual, profitUsual, farGrowth, earns = null) {
@@ -124,27 +125,33 @@ export function returnStep(base, scenarios, price, move) {
   return r.ok ? r.delta : null;
 }
 
-/** The three growth levels, from the company's own growth and its industry's (null when not known). */
-export function startGrowth(own, industry = null) {
-  const near = clamp(industry == null ? own : (own + industry) / 2, -0.1, 0.3);
-  const far = clamp(near, LEAST_FOREVER_GROWTH, FOREVER_GROWTH);
+/** What sales grow a year over the next five years, on the past of 1,465 US companies: 5%, and a tenth of what separates the company's own pace from it (decision 152). */
+export const COMMON_GROWTH = 0.05, KEPT_PACE = 0.1;
+export const nextGrowth = (own) => COMMON_GROWTH + KEPT_PACE * (clamp(own, -0.3, 0.5) - COMMON_GROWTH);
+/** The free cash flow margin of the next five years: three parts the last year, five the last three years, two the usual net profit margin (decision 152). */
+export const nextMargin = (last, years, profit) => 0.3 * last + 0.5 * (years ?? last) + 0.2 * profit;
+/** Three growth levels from the first: 5 years, the next 5 midway, then one that can last for ever. */
+export function growthLevels(first) {
+  const near = clamp(first, -0.1, 0.3), far = clamp(near, LEAST_FOREVER_GROWTH, FOREVER_GROWTH);
   return [near, (near + far) / 2, far].map((g) => round(g, 0.001));
 }
+/** The three growth levels a stock opens with, from the company's own pace. */
+export const startGrowth = (own) => growthLevels(nextGrowth(own));
 
 /**
  * Three scenarios to start from. base: { recent, shares, elapsed }; growth: the company's; margin: its usual net profit margin;
  * cashMargin: its free cash flow margin of the last 12 months, or null when the filings do not give it (the net margin then
- * stands for it); cashUsual: the same over up to three years; earns: from moneyEarns, or null; industryGrowth, price: null when not known; curve: the government's rate of each quarter.
- * slowed: sales have clearly slowed, so the last 12 months are not the pace of today; one of them may be odd, so the first year's margin is the middle one of three: the last 12 months, the last years (cashUsual), the usual profit (decision 086).
+ * stands for it); cashUsual: the same over up to three years; earns: from moneyEarns, or null; price: null when not known; curve: the government's rate of each quarter.
  * goodMargin: the net margin of a good company of its industry (classify.js), which a company with losses is taken to reach; null when not known.
  * Returns { by, spread, growth, margin, loss, scenarios: [{ id, weight, path }] } where path.ret is the spread and `by` says
  * what met the price: 'return', 'growth', or null (no price, or a price that nothing here can meet).
  */
-export function startingPoint({ base, growth, margin, industryGrowth = null, price = null, curve, cashMargin = null, cashUsual = cashMargin, earns = null, goodMargin = null, slowed = false }) {
-  const levels = startGrowth(growth, industryGrowth);
-  const loss = !(margin > 0), near = clamp(slowed && margin > 0 && cashMargin != null && cashUsual != null ? [margin, cashMargin, cashUsual].sort((a, b) => a - b)[1] : cashMargin ?? margin, -0.8, 0.8);
+export function startingPoint({ base, growth, margin, price = null, curve, cashMargin = null, cashUsual = cashMargin, earns = null, goodMargin = null }) {
+  const levels = startGrowth(growth);
+  const loss = !(margin > 0), near = clamp(cashMargin == null ? margin : loss ? cashMargin : nextMargin(cashMargin, cashUsual, margin), -0.8, 0.8);
   const m = clamp(loss ? goodMargin ?? GOOD_MARGIN : cashMargin == null ? margin : matureMargin(cashUsual ?? cashMargin, margin, levels[2], earns), 0, 0.8);
-  const marginAt = (q) => near + (m - near) * Math.min(1, Math.floor(q / 4) / ((loss ? TURN_YEARS : RAMP_YEARS) - 1));
+  // A loss moves to its margin from the first year on; any other company holds its first margin five years, then moves.
+  const marginAt = (q) => { const y = Math.floor(q / 4); return near + (m - near) * (loss ? Math.min(1, y / (TURN_YEARS - 1)) : clamp((y - HELD_YEARS + 1) / (RAMP_YEARS - HELD_YEARS), 0, 1)); };
   const build = (gs, spread) => CASES.map((c) => ({
     id: c.id, weight: c.weight,
     path: {
