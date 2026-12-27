@@ -775,6 +775,7 @@ export const STRINGS = {
     helpMove: 'Moving the graphs',
     helpShows: 'What the graphs show',
     helpStart: 'Where the figures start',
+    splitShare: 'The percentages are the part of the {v} each one makes. They add up to 100%, up to rounding; a period that uses cash counts below zero.',
     splitNote: 'Each period’s free cash flow at today’s worth, divided by the shares.',
     splitNoteOther: 'Each period’s free cash flow at today’s worth, with the amounts added or taken off, divided by the shares.',
     splitNoteCash: 'Each period’s free cash flow at today’s worth, and the cash at hand, divided by the shares.',

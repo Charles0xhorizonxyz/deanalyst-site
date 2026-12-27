@@ -1305,11 +1305,11 @@ function drawSplit(box, c, m, s) {
   parts.push({ label: single ? t('splitAfter', { a: String(H / 4) }) : periodName(c, m, last), v: worth(H0, H) + r.terminal.pv / r.shares, after: true });
   if (r.cash) parts.push({ label: t('cashAtHand'), v: r.cash / r.shares, cash: true });
   for (const x of m.other) if (x.n) parts.push({ label: otherName(x), v: x.n / r.shares, other: true });
-  // One bar for each part, from a zero line all share: to its right what adds to the value, to its left what takes from it. The parts in percent only where they all add.
-  const whole = r.perShare, ok = whole > 0 && parts.every((p) => p.v >= 0), lo = Math.min(0, ...parts.map((p) => p.v)), span = Math.max(0, ...parts.map((p) => p.v)) - lo || 1;
-  const show = (p) => (p.other ? signedMoney(p.v) : money(p.v)), share = (p) => (ok ? pct(p.v / whole, 0) : null);
+  // One bar for each part, from a zero line all share: to its right what adds to the value, to its left what takes from it. Each part in percent of the value, below zero too, so they add up to 100%.
+  const whole = r.perShare, ok = whole > 0, lo = Math.min(0, ...parts.map((p) => p.v)), span = Math.max(0, ...parts.map((p) => p.v)) - lo || 1;
+  const show = (p) => (p.other ? signedMoney(p.v) : p.v < -0.005 ? `−${money(-p.v)}` : money(Math.abs(p.v))), share = (p) => `${p.v / whole <= -0.005 ? '−' : ''}${pct(Math.abs(p.v) / whole, 0)}`;
   box.replaceChildren(
-    subHead(el('strong', {}, t('splitTitle', { name: s.name, v: money(Math.max(0, whole)) })), t(r.other ? 'splitNoteOther' : r.cash ? 'splitNoteCash' : 'splitNote')),
+    subHead(el('strong', {}, t('splitTitle', { name: s.name, v: money(Math.max(0, whole)) })), t(r.other ? 'splitNoteOther' : r.cash ? 'splitNoteCash' : 'splitNote'), ok ? t('splitShare', { v: money(whole) }) : null),
     whole < 0 ? el('p', { class: 'small muted' }, t('splitFloor', { v: money(whole) })) : '',
     el('table', { class: 'split-chart small num' }, el('tbody', {}, parts.map((p) => withTip(el('tr', {}, el('th', { scope: 'row' }, p.label),
       el('td', { class: 'split-track', 'aria-hidden': 'true' }, el('div', {}, el('i', { class: 'zero', style: `left:${(-lo / span) * 100}%` }), Math.abs(p.v) < 0.005 ? null : el('i', { class: `bar${p.v < 0 ? ' minus' : ''}${p.after ? ' after' : p.cash || p.other ? ' held' : ''}`, style: `left:${((Math.min(0, p.v) - lo) / span) * 100}%;width:${(Math.abs(p.v) / span) * 100}%` }))),
