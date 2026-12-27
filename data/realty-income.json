@@ -1,0 +1,172 @@
+{
+  "id": "realty-income",
+  "name": "Realty Income",
+  "ticker": "O",
+  "cik": 726728,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000726728, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 2080463000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 359456000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 3343681000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 869408000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 4078993000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 872309000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 5271142000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 860772000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 5749377000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 1058590000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 1076285000,
+      "netIncome": 218405000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 1260485000,
+      "netIncome": 132284000,
+      "derived": false,
+      "fcf": 636499000,
+      "paid": 636499000,
+      "cfo": 778673000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 1339443000,
+      "netIncome": 259391000,
+      "derived": false,
+      "fcf": 676215000,
+      "paid": 676215000,
+      "cfo": 981172000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 1330915000,
+      "netIncome": 269485000,
+      "derived": false,
+      "fcf": 687144000,
+      "paid": 687144000,
+      "cfo": 841468000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 1340299000,
+      "netIncome": 199612000,
+      "derived": true,
+      "fcf": 691861000,
+      "paid": 691861000,
+      "cfo": 971963000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 1380505000,
+      "netIncome": 249815000,
+      "derived": false,
+      "fcf": 711824000,
+      "paid": 711824000,
+      "cfo": 787516000
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 1410378000,
+      "netIncome": 196919000,
+      "derived": false,
+      "fcf": 727450000,
+      "paid": 727450000,
+      "cfo": 1060669000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 1470552000,
+      "netIncome": 315771000,
+      "derived": false,
+      "fcf": 737859000,
+      "paid": 737859000,
+      "cfo": 943135000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 1487942000,
+      "netIncome": 296085000,
+      "derived": true,
+      "fcf": 743762000,
+      "paid": 743762000,
+      "cfo": 1203434000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 1548727000,
+      "netIncome": 320935000,
+      "derived": false,
+      "fcf": 758032000,
+      "paid": 758032000,
+      "cfo": 874502000
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 1547711000,
+      "netIncome": 370513000,
+      "derived": false,
+      "fcf": 756779000,
+      "paid": 756779000,
+      "cfo": 1145083000
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 1621582000,
+      "netIncome": 432140000,
+      "derived": false,
+      "fcf": 768505000,
+      "paid": 768505000,
+      "cfo": 925975000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 5749377000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "cash": 434842000,
+    "debt": 27250362000,
+    "equity": 39438695000,
+    "netCash": -26815520000,
+    "shares": 950997048,
+    "sharesAsOf": "2026-10-28",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 946115000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.07388438867001001,
+    "capex": null,
+    "depreciation": 2524200000,
+    "reinvestRateObserved": null
+  }
+}

@@ -4,7 +4,7 @@ import {
   KEYS, MAX_QUARTERS, SENSITIVITY_STEPS, MIN_SPREAD,
 } from './valuation.js';
 import { parAt, CURVE_QUARTERS, quarterRates } from './rates.js';
-import { startingPoint, startMargin, isProperty, spareCash, recentPace, returnStep, ownProfit, growthPoint, HARD_TO_VALUE, moneyEarns, cashBefore, cashWindow, NEW_MONEY_EARNS, COMMON_GROWTH, startGrowth, START_LENGTHS, PLAN_LENGTHS, USUAL_SPREAD, lossKind } from './start.js';
+import { startingPoint, startMargin, isProperty, spareCash, recentPace, returnStep, usualMargin, growthPoint, HARD_TO_VALUE, moneyEarns, cashBefore, cashWindow, NEW_MONEY_EARNS, COMMON_GROWTH, startGrowth, START_LENGTHS, PLAN_LENGTHS, USUAL_SPREAD, lossKind } from './start.js';
 import { t } from './strings.js';
 import { daysBetween, expectedRelease, fetchCalendar, orderResults, salesAhead, quarterBehind, ownQuarterName, stepQuarter } from './results.js';
 import { SECTORS, SIZES, findStocks, sectorOf, sizeOf } from './groups.js';
@@ -110,7 +110,7 @@ const flowOf = (c, x) => (hasCash(c) ? x.fcf ?? null : x.netIncome);
 const say = (c, key, vars) => t(c.entered ? `${key}Own` : key, vars);
 function facts(c) {
   if (c.entered) return enteredFacts(c);
-  const q = c.quarters, usual = median(q.slice(-8).map((x) => ownProfit(x) / x.revenue));
+  const q = c.quarters, usual = usualMargin(q);
   const ttm = sum(q.slice(-4).map((x) => x.revenue));
   const prev = sum(q.slice(-8, -4).map((x) => x.revenue));
   return {
@@ -134,7 +134,7 @@ function classLine(c) {
   // A code that ends in 0 names an industry group, so its last two levels carry the same name: say it once.
   const levels = levelsOf(c)?.filter((l, i, all) => !i || !l.name || l.name !== all[i - 1].name);
   if (!levels) return null;
-  const size = sizeOfStock(c), sector = sectorOfStock(c), all = (change) => () => { Object.assign(stocksFilter, { q: '', size: '', sector: '', covered: false, most: 50 }, change); go('stocks'); };
+  const size = sizeOfStock(c), sector = sectorOfStock(c), all = (change) => () => { Object.assign(stocksFilter, { q: '', size: '', sector: '', covered: true, most: 50 }, change); go('stocks'); };
   return el('div', { class: 'class-line small muted', id: 'class-line', title: t('classSource') },
     size ? el('button', { class: 'tag', onclick: all({ size }) }, sizeName(size)) : null, sector ? el('button', { class: 'tag', onclick: () => go('sector', { id: sector }) }, sectorName(sector)) : null,
     levels.map((l, i) => [i ? el('span', { class: 'sep', 'aria-hidden': 'true' }, '›') : null, el('span', { 'data-level': l.level, title: t(`classLevel.${l.level}`, { code: l.code }) }, l.name ?? t('classCode', { code: l.code }))]));
@@ -179,7 +179,6 @@ const numCell = (x) => el('td', { class: 'num' }, x == null ? '–' : x < 0 ? `�
 function compareTable(c, b, own, withCompany) {
   const f = withCompany ? facts(c) : null;
   const reviews = reviewsOf(c.id), on = viewsMean(reviews), inInd = industryAnalyses(c, b), ind = viewsMean(inInd);
-  const stocks = new Set(inInd.map((v) => v.company)).size;
   const view = viewOf(own.scens);
   const priced = c.marketPrice > 0, asked = priced ? reviews.map((v) => impliedGrowth(c, scenariosOf(v), v)).filter((x) => x != null) : [];
   // The industry's figure is of net profit: the filings of 1,500 companies were read for that only.
@@ -194,10 +193,13 @@ function compareTable(c, b, own, withCompany) {
         row('growth', t('compareGrowth'), f?.ttmGrowth, 'growth', b.growth),
         priced ? cells('implied', t('compareImplied'), null, impliedGrowth(c, own.scens, own.holder), asked.length ? mean(asked) : null, null) : null,
         row('spread', t('compareSpread'), null, 'spread', ind?.spread)))),
-    priced ? el('p', { class: 'small muted', style: 'margin-top:8px' }, t('compareImpliedNote', { price: money(c.marketPrice) })) : null,
-    el('p', { class: 'small muted', style: 'margin-top:8px' }, t('compareColumns'), ' ', ind ? t('compareSpreadNote', { n: ind.n, m: stocks }) : t('compareSpreadNone'),
-      b.growthLong != null ? ` ${t('compareLong', { span: state.industries.span, g: pctSigned(b.growthLong) })}` : ''),
   ];
+}
+/** What the columns of that table are, for its "?". */
+function compareHelp(c, b) {
+  const inInd = industryAnalyses(c, b), stocks = new Set(inInd.map((v) => v.company)).size;
+  return [t('compareColumns'), ' ', inInd.length ? t('compareSpreadNote', { n: inInd.length, m: stocks }) : t('compareSpreadNone'),
+    b.growthLong != null ? ` ${t('compareLong', { span: state.industries.span, g: pctSigned(b.growthLong) })}` : ''];
 }
 // ---------- The history of the industries (decision 153) ----------
 // Read when a page first needs it: what each industry's companies did since 2010, those bought or failed since included.
@@ -257,9 +259,8 @@ function historyBody(h, data, { own = null, name = '', view = null } = {}) {
   return [
     el('div', { class: 'legend' }, el('span', {}, el('i', { class: 'ln h-mid-key' }), t('historyMidKey')), el('span', {}, el('i', { class: 'sw h-band-key' }), t('historyBandKey')), own ? el('span', {}, el('i', { class: 'ln h-own-key' }), name) : null),
     el('div', { class: 'history-charts' }, keys.map((k) => historyChart(k, h, data, own, name))),
-    h.five ? [el('h3', { style: 'margin-top:14px' }, t('historyFiveTitle')), el('div', { class: 'five-box' }, fiveTable(h, view?.())), el('p', { class: 'small muted', style: 'margin-top:8px' }, t('historyFiveNote', { n: h.five.n.toLocaleString('en-US'), c: h.five.companies }), view ? ` ${t('historyRare')}` : '')] : null,
-    yearsTable(h, data, own),
-    el('p', { class: 'small muted', style: 'margin-top:8px' }, t('historyNote'))];
+    h.five ? [subHead(el('h3', {}, t('historyFiveTitle')), t('historyFiveNote', { n: h.five.n.toLocaleString('en-US'), c: h.five.companies }), view ? t('historyRare') : null), el('div', { class: 'five-box' }, fiveTable(h, view?.()))] : null,
+    yearsTable(h, data, own)];
 }
 /** The card on the pages of a stock. view(): the forecast shown there, { head, five }, or null. */
 function historyCard(c, view) {
@@ -271,7 +272,7 @@ function historyCard(c, view) {
     const own = data.own?.[Number(c.cik)] ?? null;
     card.hidden = false;
     card.replaceChildren(el('div', { class: 'card-head' }, el('h2', {}, t('historyTitle', { from: data.from })), el('button', { class: 'link-btn small', onclick: () => go('industries', { id: l.code }) }, t('historyMore'))),
-      el('p', { class: 'small muted' }, t(l.code === 'all' ? 'historyLevelAll' : 'historyLevel', { level: codeName(l.code), n: l.h.n.at(-1) })), ...historyBody(l.h, data, { own, name: c.name, view }).flat().filter(Boolean));
+      help(t(l.code === 'all' ? 'historyLevelAll' : 'historyLevel', { level: codeName(l.code), n: l.h.n.at(-1) }), t('historyNote')), ...historyBody(l.h, data, { own, name: c.name, view }).flat().filter(Boolean));
     drawRarity = () => { if (card.isConnected && l.h.five) card.querySelector('.five-box')?.replaceChildren(fiveTable(l.h, view())); };
   });
   return card;
@@ -289,7 +290,7 @@ function renderIndustries() {
     if (h) {
       const here = state.order.map((id) => state.companies[id]).filter((c) => !c.blank && (code === 'all' || classify(codeOf(c))?.some((l) => l.code === code)));
       root.replaceChildren(el('button', { class: 'link-btn back', onclick: () => go('industries') }, `‹ ${t('industriesTitle')}`), el('div', { class: 'company-bar' }, el('h1', { class: 'stock-title' }, codeName(code))),
-        el('div', { class: 'card', id: 'industry-page' }, el('h2', {}, t('historyTitlePage', { from: data.from, to: data.to })), el('p', { class: 'small muted' }, t('historyCompanies', { n: h.n.at(-1), to: data.to })), ...historyBody(h, data).flat().filter(Boolean)),
+        el('div', { class: 'card', id: 'industry-page' }, el('h2', {}, t('historyTitlePage', { from: data.from, to: data.to })), help(t('historyCompanies', { n: h.n.at(-1), to: data.to }), t('historyNote')), ...historyBody(h, data).flat().filter(Boolean)),
         here.length ? el('div', { class: 'card' }, el('h2', {}, t('industryStocks')), here.slice(0, 50).map((c) => el('button', { class: 'short-line', onclick: () => openCompany(c.id) }, el('span', {}, el('strong', {}, c.name), el('span', { class: 'small muted' }, ` ${c.ticker}`)), el('span', { class: 'num' }, c.marketPrice ? money(c.marketPrice) : '')))) : '');
       return;
     }
@@ -298,10 +299,10 @@ function renderIndustries() {
       const all = rows.find((r) => r.id === 'all'), some = rows.filter((r) => r !== all && r.name.toLowerCase().includes(q)), figure = (k) => ({ key: k, label: t(`industriesCol.${k}`), by: (r) => r[k], cell: (r) => (r[k] == null ? '–' : signedPct(r[k])) });
       list.replaceChildren(some.length ? sortTable('industries-table', [{ key: 'name', label: t('industriesCol.name'), text: true, left: true, by: (r) => r.name, cell: (r) => el('strong', {}, r.name) }, { ...figure('n'), wide: true, cell: (r) => String(r.n) }, figure('g'), figure('m'), { ...figure('f'), wide: true }, { ...figure('mid'), wide: true }, { ...figure('high'), wide: true }], some, { sort: { key: 'n', dir: -1 }, open: (r) => go('industries', { id: r.id }), first: q || !all ? [] : [all] }) : el('p', { class: 'muted' }, t('industriesNone')));
     };
-    root.replaceChildren(el('div', { class: 'card', id: 'industries-page' }, el('h1', {}, t('industriesTitle')), el('p', { class: 'small muted' }, t('industriesText', { n: data.companies.toLocaleString('en-US'), from: data.from, to: data.to })),
+    root.replaceChildren(el('div', { class: 'card', id: 'industries-page' }, el('h1', {}, t('industriesTitle')), help(t('industriesText', { n: data.companies.toLocaleString('en-US'), from: data.from, to: data.to }), t('industriesNote'), t('historyNote')),
       el('div', { class: 'filters stocks-filters' }, el('input', { type: 'search', id: 'industries-search', value: f.q, placeholder: t('industriesSearch'), 'aria-label': t('industriesSearch'), autocomplete: 'off', oninput: (e) => { f.q = e.target.value; draw(); } }),
         el('select', { 'aria-label': t('industriesLevel'), onchange: (e) => { f.level = e.target.value; draw(); } }, ['division', 'majorGroup', 'group', 'industry'].map((k) => el('option', { value: k, selected: k === f.level }, t(`industriesLevels.${k}`))))),
-      list, el('p', { class: 'small muted', style: 'margin-top:8px' }, t('industriesNote'), ' ', t('historyNote'))));
+      list));
     draw();
   });
 }
@@ -318,14 +319,13 @@ function renderCompare(c, m, card = $('#compare-card'), head = null) {
   const peers = (ind.levels[`industry:${classify(code)[3].code}`]?.peers ?? []);
   card.replaceChildren(
     el('h2', {}, t('compareTitle', { name: c.name })),
-    el('p', { class: 'small muted' }, t('compareNote', { level: levelName, n: b.n, year: ind.year })),
+    help(t('compareNote', { level: levelName, n: b.n, year: ind.year }), () => compareHelp(c, b), c.marketPrice > 0 ? t('compareImpliedNote', { price: money(c.marketPrice) }) : null),
     ...compareTable(c, b, { head: head ?? t('compareScenario', { name: s.name }), scens: head ? m.scenarios : [s], holder: m }, true).filter(Boolean),
     ...(peers.length > 1 ? [
-      el('h3', { style: 'margin-top:14px' }, t('peersTitle')),
+      subHead(el('h3', {}, t('peersTitle')), t('peersNote', { year: ind.year })),
       el('div', { class: 'calc-wrap' }, el('table', { class: 'calc compare', id: 'peers' },
         el('thead', {}, el('tr', {}, el('th', {}), el('th', { class: 'num' }, t('peersSales')), el('th', { class: 'num' }, t('compareMargin')), el('th', { class: 'num' }, t('compareGrowth')))),
         el('tbody', {}, peers.map((p) => el('tr', { class: p.ticker === c.ticker ? 'go total' : 'go', tabindex: '0', 'data-cik': p.cik, onclick: () => openListed(p), onkeydown: (e) => { if (e.key === 'Enter') openListed(p); } }, el('td', {}, el('span', { class: 'peer' }, p.name), el('span', { class: 'muted' }, ` ${p.ticker}`)), el('td', { class: 'num' }, t('billions', { v: (p.sales / 1e9).toFixed(1) })), num(p.margin), num(p.growth)))))),
-      el('p', { class: 'small muted', style: 'margin-top:8px' }, t('peersNote', { year: ind.year })),
     ] : []));
 }
 /** What the engine starts from. `h` is the draft or the published analysis whose number of shares is used. */
@@ -496,6 +496,35 @@ function withTip(node, text) {
   node.addEventListener('pointerleave', hideTip);
   return node;
 }
+/** A round "?" at the top right of a section: what needs reading once is kept behind it (decision 174). Each part is a text, { h, p } for a text with its own title, or a function, asked at the moment it opens. */
+let helpOpen = null;
+function help(...parts) {
+  const b = el('button', { class: 'help', type: 'button', 'aria-label': t('explain'), title: t('explain'), 'aria-expanded': 'false', onclick: (e) => { e.preventDefault(); e.stopPropagation(); if (helpOpen === b) closeHelp(); else openHelp(b, parts); } }, '?');
+  return b;
+}
+function openHelp(b, parts) {
+  closeHelp();
+  const said = parts.map((x) => (typeof x === 'function' ? x() : x)).filter(Boolean);
+  const box = el('div', { id: 'help-box', class: b.closest('#sheet') ? 'over' : null, role: 'note', tabindex: '-1' }, said.map((x) => (x.p ? [el('h3', {}, x.h), el('p', {}, x.p)] : el('p', {}, x))));
+  document.body.append(box);
+  const at = b.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, wide = document.documentElement.clientWidth, below = window.innerHeight - at.bottom - 14;
+  box.style.left = `${clamp(at.right - w, 8, Math.max(8, wide - w - 8)) + window.scrollX}px`;
+  box.style.top = `${(h > below && at.top - 14 > h ? at.top - h - 6 : at.bottom + 6) + window.scrollY}px`;
+  b.setAttribute('aria-expanded', 'true');
+  helpOpen = b;
+  box.focus({ preventScroll: true });
+}
+function closeHelp(back = false) {
+  $('#help-box')?.remove();
+  if (!helpOpen) return;
+  helpOpen.setAttribute('aria-expanded', 'false');
+  if (back && helpOpen.isConnected) helpOpen.focus({ preventScroll: true });
+  helpOpen = null;
+}
+document.addEventListener('pointerdown', (e) => { if (helpOpen && !e.target.closest?.('#help-box') && !helpOpen.contains(e.target)) closeHelp(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && helpOpen) { e.stopPropagation(); closeHelp(true); } }, true);
+/** The title of a part inside a card, with its "?" at the right. */
+const subHead = (title, ...parts) => el('div', { class: 'sub-head' }, title, help(...parts));
 function openSheet(content) {
   const s = $('#sheet');
   s.replaceChildren(el('button', { class: 'btn ghost small sheet-close', onclick: closeSheet }, t('close')), content);
@@ -503,7 +532,7 @@ function openSheet(content) {
   $('#sheet-backdrop').hidden = false;
   s.scrollTop = 0;
 }
-function closeSheet() { $('#sheet').hidden = true; $('#sheet-backdrop').hidden = true; }
+function closeSheet() { closeHelp(); $('#sheet').hidden = true; $('#sheet-backdrop').hidden = true; }
 /** A question in the site's own style, in place of the browser's box (decision 139). Gives null when the answer is no, else { on }, the state of the option if there is one. */
 function ask({ title, text, yes, option = null }) {
   return new Promise((done) => {
@@ -555,7 +584,7 @@ function markAccount() {
   for (const [id, here] of [['#about-btn', state.screen === 'about'], ['#account-btn', own]]) { if (here) $(id)?.setAttribute('aria-current', 'page'); else $(id)?.removeAttribute('aria-current'); }
 }
 function go(screen, { id = null, scroll = true, replace = false } = {}) {
-  closeMenu();
+  closeMenu(); closeHelp();
   // My stocks is no page: it opens over the one that is there, or over Home when its address is what was asked for.
   if (screen === 'mine') { if (!location.hash || pageAt(location.hash)[0] === 'mine') go('home', { replace: true }); openMine(); return; }
   leaveMine();
@@ -621,6 +650,7 @@ function renderValue() {
 
   const chartCard = el('div', { class: 'card', id: 'chart-card' },
     el('div', { class: 'card-head' }, el('h2', {}, t('playTitle')), el('div', { class: 'small chart-scen', id: 'chart-scen' })),
+    help({ h: t('helpMove'), p: t('playHint') }, { h: t('fillTitle'), p: fills.words }, { h: t('helpShows'), p: [say(c, 'chartNote'), c.entered ? '' : ` ${t('source', { source: c.source.replace('10-K filings', '10-K and 10-Q filings'), date: shortDate(c.extractedAt) })}`] }, () => ({ h: t('helpStart'), p: startNote(c, model()) })),
     el('div', { class: 'score', id: 'score' }),
     el('div', { class: 'small share-basis', id: 'share-basis' }),
     el('div', { class: 'small share-basis', id: 'cash-basis' }),
@@ -629,17 +659,13 @@ function renderValue() {
       graphTabs(renderChart)),
     el('div', { class: 'chart', id: 'chart' }),
     graphLegend(c),
-    el('p', { class: 'small muted play-hint' }, t('playHint')),
     el('div', { class: 'play-scroll' },
       el('div', { class: 'period-bar', id: 'period-bar', role: 'group', 'aria-label': t('periodBar') }),
       el('div', { class: 'strips', id: 'strips' })),
-    fills.note,
     el('div', { class: 'value-split', id: 'value-split' }),
     el('div', { class: 'period-edit', id: 'period-edit' }));
   const chartNotes = el('div', { class: 'chart-notes small muted' },
-    el('p', {}, say(c, 'chartNote')),
-    el('p', { id: 'start-note' }),
-    c.entered ? el('p', {}, enteredWords(c), ' ', changeFigures(c)) : el('p', {}, t('source', { source: c.source.replace('10-K filings', '10-K and 10-Q filings'), date: shortDate(c.extractedAt) }), ' ', factsBtn(c)));
+    c.entered ? el('p', {}, enteredWords(c), ' ', changeFigures(c)) : el('p', {}, factsBtn(c)));
 
   $('#screen-value').replaceChildren(
     el('div', { class: 'mini-value', id: 'mini-value', 'aria-hidden': 'true', hidden: true }),
@@ -662,7 +688,7 @@ function renderValue() {
     el('div', { class: 'card', id: 'implied-card' }),
     el('div', { class: 'card' },
       el('h2', {}, t('whatMoves')),
-      el('p', { class: 'small muted' }, t('whatMovesNote')),
+      help(t('whatMovesNote')),
       el('div', { class: 'tornado', id: 'tornado', role: 'img', 'aria-label': t('tornadoAria') }),
       el('div', { class: 'legend' },
         el('span', {}, el('i', { style: 'background:var(--down)' }), t('lower')),
@@ -902,21 +928,21 @@ function financialsCard(c) {
   const late = (Date.now() - Date.parse(last.end)) / 86400000 > 150;
   return el('div', { class: 'card', id: 'financials-card' },
     el('div', { class: 'card-head' }, el('h2', {}, t('finTitle', { name: c.name })), factsBtn(c)),
-    el('p', { class: 'small muted' }, t('finNote', { q: qName(c, last.end), date: shortDate(last.end) }), last.release ? ` ${t(q.some((x) => x.release && !Number.isFinite(x.fcf)) ? 'finFromRelease' : 'finFromReleaseAll', { qs: q.filter((x) => x.release).map((x) => qName(c, x.end)).join(', ') })}` : late ? ` ${t('finLate')}` : '', isProperty(q) ? ` ${t('finProperty')}` : ''),
+    help(t('finNote', { q: qName(c, last.end), date: shortDate(last.end) }), isProperty(q) ? t('finProperty') : null, t('finShares', { n: t('billions', { v: (c.latest.shares / 1e9).toFixed(2) }), source: c.latest.sharesSource, date: shortDate(c.latest.sharesAsOf) })),
+    last.release || late ? el('p', { class: 'small muted' }, last.release ? t(q.some((x) => x.release && !Number.isFinite(x.fcf)) ? 'finFromRelease' : 'finFromReleaseAll', { qs: q.filter((x) => x.release).map((x) => qName(c, x.end)).join(', ') }) : t('finLate')) : null,
     el('h3', {}, t('finQuarters')),
     table(q.map((x) => qName(c, x.end)), [[t('chartSales'), q.map((x) => mill(x.revenue))], [t('finGrowth'), growth(q, 4)], [t('chartProfit'), q.map((x) => mill(x.netIncome))], [t('finMargin'), q.map((x) => pct(x.netIncome / x.revenue))],
       ...(hasCash(c) ? [q.some((x) => x.cfo != null) ? [t('finCfo'), q.map((x) => (x.cfo == null ? '' : mill(x.cfo)))] : null, q.some((x) => x.capex != null) ? [t('finCapex'), q.map((x) => (x.capex == null ? '' : mill(-x.capex)))] : null, q.some((x) => x.stockPay != null) ? [t('finStockPay'), q.map((x) => (x.stockPay == null ? '' : mill(-x.stockPay)))] : null, q.some((x) => x.kept != null) ? [t('finKept'), q.map((x) => (x.kept == null ? '' : mill(-x.kept)))] : null, q.some((x) => x.preferred > 0) ? [t('finPreferred'), q.map((x) => (x.preferred ? mill(-x.preferred) : ''))] : null,
         [t('finCash'), q.map((x) => (x.fcf == null ? '' : mill(x.fcf)))], [t('finCashMargin'), q.map((x) => (x.fcf == null ? '' : signedPct(x.fcf / x.revenue)))]] : [])]),
     el('h3', { style: 'margin-top:14px' }, t('finYears')),
-    table(y.map((x) => shortDate(x.fiscalYearEnd)), [[t('chartSales'), y.map((x) => mill(x.revenue))], [t('finGrowth'), growth(y, 1)], y.some((x) => x.operatingIncome != null) ? [t('finOperating'), y.map((x) => (x.operatingIncome == null ? '' : mill(x.operatingIncome)))] : null, [t('chartProfit'), y.map((x) => mill(x.netIncome))], [t('finMargin'), y.map((x) => pct(x.netIncome / x.revenue))]]),
-    el('p', { class: 'small muted', style: 'margin-top:8px' }, t('finShares', { n: t('billions', { v: (c.latest.shares / 1e9).toFixed(2) }), source: c.latest.sharesSource, date: shortDate(c.latest.sharesAsOf) })));
+    table(y.map((x) => shortDate(x.fiscalYearEnd)), [[t('chartSales'), y.map((x) => mill(x.revenue))], [t('finGrowth'), growth(y, 1)], y.some((x) => x.operatingIncome != null) ? [t('finOperating'), y.map((x) => (x.operatingIncome == null ? '' : mill(x.operatingIncome)))] : null, [t('chartProfit'), y.map((x) => mill(x.netIncome))], [t('finMargin'), y.map((x) => pct(x.netIncome / x.revenue))]]));
 }
 
 // ---------- The analysts reviewing this company in public ----------
 /** Each analyst's latest published valuation of a company, newest first; yours too. */
 function reviewsOf(id) {
   const seen = new Set();
-  return allValuations().filter((v) => v.company === id && !seen.has(v.analyst) && seen.add(v.analyst));
+  return allValuations().filter((v) => v.company === id && !v.left && !seen.has(v.analyst) && seen.add(v.analyst));
 }
 // The day's change goes with a share's market price wherever it is shown (founder, 2026-12-22). With the person's
 // key it is the fetched price against the previous close; without a fetched price there is none (decision 093).
@@ -1275,17 +1301,19 @@ function drawSplit(box, c, m, s) {
   const ends = [12, 20, 40, 80].filter((q) => q < H0), short = { periods: [...m.periods, null] };
   const blocks = single || m.periods.length <= 8 ? (single ? m.periods : m.periods.slice(0, -1)) : [...ends, H0].map((e, i) => ({ start: i ? ends[i - 1] : 0, length: e - (i ? ends[i - 1] : 0) }));
   const worth = (a, b) => sum(r.quarters.slice(a, b).map((x) => x.pv)) / r.shares;
-  const parts = blocks.map((p, j) => ({ label: periodName(c, short, p), v: worth(p.start, p.start + p.length), mix: 40 + (60 * j) / Math.max(1, blocks.length - 1) }));
+  const parts = blocks.map((p) => ({ label: periodName(c, short, p), v: worth(p.start, p.start + p.length) }));
   parts.push({ label: single ? t('splitAfter', { a: String(H / 4) }) : periodName(c, m, last), v: worth(H0, H) + r.terminal.pv / r.shares, after: true });
   if (r.cash) parts.push({ label: t('cashAtHand'), v: r.cash / r.shares, cash: true });
   for (const x of m.other) if (x.n) parts.push({ label: otherName(x), v: x.n / r.shares, other: true });
-  // An amount taken off has no place in the bar: the bar then shows what is added, without parts in percent.
-  const whole = r.perShare, ok = parts.every((p) => p.v >= 0) && whole > 0, bars = parts.filter((p) => !p.other || p.v > 0), drawn = whole > 0 && bars.every((p) => p.v >= 0), all = sum(bars.map((p) => p.v));
-  const look = (p) => (p.after ? '' : p.cash ? 'background:#A8792B' : p.other ? `background:${p.v < 0 ? '#9C3B2E' : '#3F7F73'}` : `background:color-mix(in srgb, var(--indigo) ${Math.round(p.mix)}%, #fff)`);
+  // One bar for each part, from a zero line all share: to its right what adds to the value, to its left what takes from it. The parts in percent only where they all add.
+  const whole = r.perShare, ok = whole > 0 && parts.every((p) => p.v >= 0), lo = Math.min(0, ...parts.map((p) => p.v)), span = Math.max(0, ...parts.map((p) => p.v)) - lo || 1;
+  const show = (p) => (p.other ? signedMoney(p.v) : money(p.v)), share = (p) => (ok ? pct(p.v / whole, 0) : null);
   box.replaceChildren(
-    el('div', { class: 'split-head' }, el('strong', {}, t('splitTitle', { name: s.name, v: money(Math.max(0, whole)) })), ' ', el('span', { class: 'small muted' }, `${t(r.other ? 'splitNoteOther' : r.cash ? 'splitNoteCash' : 'splitNote')}${whole < 0 ? ` ${t('splitFloor', { v: money(whole) })}` : ''}`)),
-    drawn ? el('div', { class: 'split-bar', 'aria-hidden': 'true' }, bars.map((p) => withTip(el('span', { class: p.after ? 'after' : null, style: `flex:${p.v / all} 0 0;${look(p)}` }), `${p.label}: ${money(p.v)}${ok ? `, ${pct(p.v / whole, 0)}` : ''}`))) : '',
-    el('div', { class: 'split-list small num' }, parts.map((p) => el('span', {}, el('i', { class: p.after ? 'after' : null, style: look(p) }), `${p.label}: `, el('strong', {}, p.other ? signedMoney(p.v) : money(p.v)), ok ? ` (${pct(p.v / whole, 0)})` : ''))));
+    subHead(el('strong', {}, t('splitTitle', { name: s.name, v: money(Math.max(0, whole)) })), t(r.other ? 'splitNoteOther' : r.cash ? 'splitNoteCash' : 'splitNote')),
+    whole < 0 ? el('p', { class: 'small muted' }, t('splitFloor', { v: money(whole) })) : '',
+    el('table', { class: 'split-chart small num' }, el('tbody', {}, parts.map((p) => withTip(el('tr', {}, el('th', { scope: 'row' }, p.label),
+      el('td', { class: 'split-track', 'aria-hidden': 'true' }, el('div', {}, el('i', { class: 'zero', style: `left:${(-lo / span) * 100}%` }), Math.abs(p.v) < 0.005 ? null : el('i', { class: `bar${p.v < 0 ? ' minus' : ''}${p.after ? ' after' : p.cash || p.other ? ' held' : ''}`, style: `left:${((Math.min(0, p.v) - lo) / span) * 100}%;width:${(Math.abs(p.v) / span) * 100}%` }))),
+      el('td', {}, show(p)), ok ? el('td', { class: 'muted' }, share(p)) : null), `${p.label}: ${show(p)}${ok ? `, ${share(p)}` : ''}`)))));
 }
 /** The score: the value of a share, where it stands against the price, and what the last move did to it. */
 function drawScore(c, m, res) {
@@ -1409,8 +1437,7 @@ function renderCash(c, m) {
       el('option', { value: 'filings', selected: basis === 'filings', disabled: !x.n && basis !== 'filings' }, x.n ? t('cashPick.filings', { v: money(x.n / shares()) }) : t('cashPick.nothing')),
       el('option', { value: 'none', selected: basis === 'none' }, t('cashPick.none')),
       el('option', { value: 'own', selected: basis === 'own' }, t('cashPick.own'))),
-    ...basis === 'own' ? [' ', own, el('span', { class: 'small muted' }, ` ${t('ownCashUnit')}`)] : [],
-    el('div', { class: 'small muted', id: 'cash-words' }, cashWords(c)));
+    ...basis === 'own' ? [' ', own, el('span', { class: 'small muted' }, ` ${t('ownCashUnit')}`)] : [], help(cashWords(c)));
 }
 // Other amounts (decision 109): what belongs to the shareholders, or is owed, and is in no future cash flow. Each one has a name, and adds or takes off.
 const MOST_OTHER = 8;
@@ -1420,7 +1447,7 @@ function renderOther(m, focus = null) {
   if (!box) return;
   const known = t('otherKnown');
   box.replaceChildren(
-    el('div', {}, el('strong', {}, t('otherTitle')), ' ', el('span', { class: 'muted' }, t('otherNote'))),
+    el('div', {}, el('strong', {}, t('otherTitle')), help(t('otherNote'))),
     el('datalist', { id: 'other-known' }, known.map((k) => el('option', { value: k.name }))),
     ...m.other.map((x, i) => {
       // The sign is chosen on its own, so nobody has to type a minus.
@@ -1486,7 +1513,7 @@ function renderScenarios() {
   });
   card.replaceChildren(
     el('div', { class: 'card-head' }, el('h2', {}, t('scenarios')), el('span', { class: 'small muted', id: 'weights-total' })),
-    el('p', { class: 'small muted' }, t('scenariosNote')),
+    help(t('scenariosNote'), t('moveAllNote')),
     tabs,
     el('div', { class: 'row', style: 'margin:4px 0 6px' },
       el('div', { style: 'flex:1;min-width:140px' }, name),
@@ -1499,7 +1526,7 @@ function renderScenarios() {
     el('div', { class: 'slider' },
       el('div', { class: 'slider-head' }, el('label', { for: 'scen-weight' }, t('weight')), el('output', { class: 'slider-val num', id: 'scen-weight-val' }, `${s.weight}%`)),
       weight),
-    el('details', { class: 'advanced', open: true }, el('summary', {}, t('moveAll', { name: s.name })), el('p', { class: 'small muted' }, t('moveAllNote')), shifts));
+    el('details', { class: 'advanced', open: true }, el('summary', {}, t('moveAll', { name: s.name })), shifts));
 }
 
 // Periods and their assumptions, for the active scenario. It starts as one period. Each period has an end; the next
@@ -1601,7 +1628,6 @@ function renderPeriods() {
       el('span', { class: 'small muted', id: 'pe-eff' })),
     el('div', { class: 'small pe-facts num', id: 'pe-facts' }), ...expected(c, p));
   syncGrid();
-  $('#start-note').replaceChildren(...startNote(c, m));
 }
 function syncGrid() {
   const m = model(), s = m.scenarios[m.active], p = m.periods[m.sel ?? 0];
@@ -1709,7 +1735,7 @@ function renderDiscount() {
     own ? el('button', { class: 'btn small ghost', onclick: () => { state.curves = state.curves.filter((x) => x !== cv); store.set('curves', state.curves); renderDiscount(); } }, t('removePeriod')) : null);
   $('#discount-card').replaceChildren(
     el('h2', {}, t('discountTitle', { name: s.name })),
-    el('p', { class: 'small muted' }, t('discountNote', { date: shortDate(s.rf ? s.rfDate : state.treasury.date) })),
+    help(t('discountNote', { date: shortDate(s.rf ? s.rfDate : state.treasury.date) }), t('curveExplain'), t('source', { source: state.treasury.source, date: shortDate(state.treasury.date) })),
     s.rf && mode === 'spread' ? el('p', { class: 'small', id: 'curve-held' }, t('curveHeld', { date: shortDate(s.rfDate) }), ' ',
       el('button', { class: 'link-btn', onclick: () => { delete s.rf; delete s.rfDate; renderDiscount(); renderPeriods(); update(); } }, t('curveRelease'))) : '',
     el('div', { class: 'tabs', role: 'tablist' }, tab('spread'), tab('abs')),
@@ -1718,10 +1744,7 @@ function renderDiscount() {
       el('span', {}, el('i', { class: 'ln yield' }), t('lineYield')),
       el('span', {}, el('i', { class: 'ln fwd' }), t('lineForward')),
       el('span', {}, el('i', { class: 'ln ret' }), t('lineReturn'))),
-    el('p', { class: 'small muted' }, t('curveExplain')),
-    el('p', { class: 'small muted' }, t('source', { source: state.treasury.source, date: shortDate(state.treasury.date) })),
-    el('h3', { style: 'margin-top:12px' }, t('savedCurves')),
-    el('p', { class: 'small muted' }, t('savedCurvesNote')),
+    subHead(el('h3', {}, t('savedCurves')), t('savedCurvesNote')),
     el('div', { class: 'row', style: 'flex-wrap:nowrap;margin-bottom:8px' }, name, el('button', { class: 'btn small', id: 'curve-save', style: 'white-space:nowrap', onclick: save }, t('saveCurve'))),
     el('div', { class: 'curve-list' }, state.curves.map((cv) => item(cv, true)), EXAMPLE_CURVES.map((cv) => item(cv, false))));
   drawCurve();
@@ -1784,7 +1807,7 @@ function renderGuidance(c, box) {
       quote(0),
       g.quotes.length > 1 ? el('details', { id: 'guidance-more' }, el('summary', {}, t('guidanceMoreWords', { n: g.quotes.length })),
         g.quotes.slice(1).map((_, k) => quote(k + 1, 'margin:8px 0'))) : '',
-      el('p', { class: 'small muted' }, t('guidanceNote'), ' ', src));
+      el('p', { class: 'small muted' }, src));
     return;
   }
   if (g?.status !== 'found') {
@@ -1811,7 +1834,7 @@ function renderGuidance(c, box) {
         el('table', { class: 'calc guidance' },
           p.cols ? el('thead', {}, el('tr', {}, el('th', {}, ''), p.cols.map((x) => el('th', {}, x)))) : null,
           el('tbody', {}, p.rows.map((r) => el('tr', {}, el('td', {}, r.item), cells(p, r)))))))),
-    el('p', { class: 'small muted' }, t('guidanceNote'), ' ', src));
+    el('p', { class: 'small muted' }, src));
 }
 
 // Reverse engineering controls.
@@ -1826,7 +1849,7 @@ function renderImpliedControls() {
     oninput: (e) => { const v = parseInt(e.target.value, 10); if (v >= 0 && v <= 8) { im.anchor = v; update(); } } });
   $('#implied-card').replaceChildren(
     el('h2', {}, t('implied')),
-    el('p', { class: 'small muted' }, t('impliedNote')),
+    help(t('impliedNote'), () => impliedAnchorWords),
     el('div', { class: 'small', style: 'font-weight:600;margin-bottom:4px' }, t('solveFor')), keyBtns,
     el('div', { class: 'row', style: 'margin:4px 0' },
       el('label', { for: 'implied-from', class: 'small', style: 'font-weight:600' }, t('othersFrom')), from),
@@ -1834,7 +1857,9 @@ function renderImpliedControls() {
       el('label', { for: 'implied-anchor', class: 'small', style: 'font-weight:600;flex:1' }, say(company(), 'anchorLabel')), anchor) : null,
     el('div', { id: 'implied-out' }));
 }
+let impliedAnchorWords = null; // what the first quarters repeat, for the "?" of the card
 function renderImplied(c, m) {
+  impliedAnchorWords = null;
   const im = m.implied;
   const src = m.scenarios[Math.min(im.from, m.scenarios.length - 1)];
   const trend = c.entered ? Array(4).fill({ growth: c.entered.g, margin: c.entered.m }) : recentTrend(c.quarters.map((x) => ({ revenue: x.revenue, netIncome: flowOf(c, x) ?? x.netIncome })));
@@ -1848,10 +1873,10 @@ function renderImplied(c, m) {
   const fromQ = forecastQ(c, res.anchor);
   const vars = { price: money(c.marketPrice), key: t(`inputs.${im.key}.label`).toLowerCase(), level: pct(res.level, 1), from: fromQ, others: src.name };
   const avg = (k) => sum(trend.map((x) => x[k])) / 4;
+  if (res.anchor > 0) impliedAnchorWords = say(c, 'impliedAnchor', { n: res.anchor, g: pct(avg('growth')), m: pct(avg('margin')) });
   box.replaceChildren(
     el('div', { class: 'implied-level num', id: 'implied-level' }, pct(res.level, 1)),
     el('p', { id: 'implied-text' }, im.key === 'ret' ? t('impliedResultRet', vars) : t('impliedResult', vars)),
-    res.anchor > 0 ? el('p', { class: 'small muted' }, say(c, 'impliedAnchor', { n: res.anchor, g: pct(avg('growth')), m: pct(avg('margin')) })) : null,
     el('button', { class: 'btn small ghost', id: 'implied-add', onclick: () => {
       // The first quarters repeat last year season by season: give each its own period so the fit is exact.
       if (im.key !== 'ret') applyEdit(m, { op: 'cuts', at: Array.from({ length: res.anchor }, (_, q) => q + 1) });
@@ -1879,7 +1904,7 @@ const gapTextOf = (g) => (Math.abs(g) < 0.005 ? t('gapEqual') : g > 0 ? t('gapAb
 /** What the market says of a stock: price, day's change, value of the whole company. */
 function marketCol(c, shares) {
   return el('div', { class: 'res-col' },
-    el('div', { class: 'label' }, t('resMarket'), c.marketPrice ? el('span', { class: 'tag' }, t(c.livePrice ? (state.feed ? 'feedTag' : 'liveTag') : 'typedTag')) : null),
+    el('div', { class: 'label' }, t('resMarket'), c.marketPrice && !c.livePrice ? el('span', { class: 'tag' }, t('typedTag')) : null),
     // No price is typed here: prices come with the person's own free data key (decision 041).
     c.marketPrice
       ? el('div', { class: 'res-big num', id: 'market-price' }, money(c.marketPrice))
@@ -1901,7 +1926,7 @@ function resultsCard(c, yours, extra, range = null) {
         el('div', { class: 'res-sub num', id: 'your-cap' }, range ? t('capLine', { v: rangeText(range, (v) => bigMoney(v * shares)) }) : ''),
         yours ? el('div', { class: 'res-sub num' }, `${t('weightedLabel')} `, el('strong', { id: 'per-share' }, money(yours))) : null)),
     ...extra.filter(Boolean),
-    el('div', { class: 'res-shares' }, t('sharesLine', { n: t('billions', { v: (shares / 1e9).toFixed(2) }) })),
+    help(t('sharesLine', { n: t('billions', { v: (shares / 1e9).toFixed(2) }) })),
   ];
 }
 /** The growth in the scenarios and the growth the price implies, side by side in one sentence. */
@@ -2019,7 +2044,7 @@ const returnsPaid = () => state.order.map((id) => state.companies[id]).filter((c
 });
 function disagreeView(market, mine) {
   const list = market ? differences(market, mine) : [];
-  return [el('h2', {}, t('disagreeTitle')), el('p', { class: 'small muted' }, market ? t('disagreeNote', { price: money(market.price) }) : t('disagreeNoPrice')),
+  return [el('h2', {}, t('disagreeTitle')), market ? help(t('disagreeNote', { price: money(market.price) })) : el('p', { class: 'small muted' }, t('disagreeNoPrice')),
     !market ? null : !list.length ? el('p', {}, t('disagreeNone')) : el('div', { class: 'calc-wrap' }, el('table', { class: 'calc compare' },
       el('thead', {}, el('tr', {}, el('th', {}), el('th', { class: 'num' }, t('disagreeMarket')), el('th', { class: 'num' }, t('disagreeMine')), el('th', { class: 'num' }, t('disagreeGap')))),
       el('tbody', {}, list.map((d) => el('tr', { 'data-row': d.key }, el('td', {}, t(`disagreeKeys.${d.key}`)), numCell(d.market), numCell(d.mine), el('td', { class: 'num' }, el('strong', {}, t('pointsMove', { d: `${d.change > 0 ? '+' : '−'}${(Math.abs(d.change) * 100).toFixed(1)}` })))))))) ].filter(Boolean);
@@ -2049,7 +2074,7 @@ const factsBtn = (c) => (c.entered ? null : el('button', { class: 'btn small gho
 async function openFacts(c) {
   const data = await readHistories(), l = data && historyLevel(codeOf(c), data, state.sic?.names ?? {}), past = l && { name: l.code === 'all' ? t('historyAll') : codeName(l.code), h: l.h, from: data.from, to: data.to, own: data.own?.[Number(c.cik)] ?? null };
   const mv = marketView(c), paid = returnsPaid(), own = paid.find((x) => x.id === c.id), text = factSheet({ past, c, spare: cashOf(c), beside: own ? returnBeside(own, paid) : null, levels: levelsOf(c)?.map((l) => l.name).filter((x, i, a) => x && x !== a[i - 1]), bench: benchOf(c), peers: peersOf(c), guidance: state.guidance[c.id], curve: state.treasury, market: mv ? { ...mv, price: money(mv.price), live: !!c.livePrice } : c.marketPrice > 0 ? { unmet: true, price: money(c.marketPrice) } : null, facts: facts(c) });
-  openSheet(el('div', { id: 'facts-sheet' }, el('h2', {}, t('factsTitle', { name: c.name })), el('p', { class: 'small muted' }, t('factsNote')),
+  openSheet(el('div', { id: 'facts-sheet' }, subHead(el('h2', {}, t('factsTitle', { name: c.name })), t('factsNote')),
     el('button', { class: 'btn small', onclick: () => navigator.clipboard.writeText(text).then(() => toast(t('factsCopied')), () => toast(t('factsNotCopied'))) }, t('factsCopy')), el('pre', { class: 'facts-text' }, text)));
 }
 function renderCalc(c, m, res) {
@@ -2085,11 +2110,10 @@ function renderCalc(c, m, res) {
         el('td', { class: 'num' }, pct(res.items[i]?.share ?? 0, 1)))),
       el('tr', { class: 'total' }, el('td', {}, t('calcFinal')), el('td', { class: 'num', id: 'calc-final' }, money(res.perShare)), el('td', {}), el('td', {}))));
   body.replaceChildren(
-    el('p', { class: 'small muted' }, t('calcIntro', { name: s.name, currency: c.currency })),
+    help(t('calcIntro', { name: s.name, currency: c.currency }), it?.ok && !it.floored ? t('terminalShareNote', { pct: pct(it.result.terminalShare, 0) }) : null),
     el('div', { class: 'calc-wrap' }, el('table', { class: 'calc' },
       el('thead', {}, el('tr', {}, el('th', {}, t('period')), el('th', {}, t('calcSales')), el('th', {}, t('calcProfit')), el('th', {}, t('calcPv')))),
       el('tbody', {}, rows))),
-    it?.ok && !it.floored ? el('p', { class: 'small muted', style: 'margin-top:8px' }, t('terminalShareNote', { pct: pct(it.result.terminalShare, 0) })) : '',
     el('h3', { style: 'margin-top:12px' }, t('calcWeights')),
     el('div', { class: 'calc-wrap' }, weights));
 }
@@ -2175,7 +2199,7 @@ function renderPublish() {
   const field = (id, label, ph) => { fields[id] = el('textarea', { id: `why-${id}`, rows: 2, placeholder: ph, maxlength: id === 'summary' ? '500' : '1500', oninput: keepReasons }); fields[id].value = begun[id] ?? ''; return el('div', { class: 'field' }, el('label', { for: `why-${id}` }, label), fields[id]); };
   const form = el('div', { class: 'card' },
     el('h1', {}, t('publishTitle')),
-    el('p', { class: 'muted' }, t('publishIntro')),
+    help(t('publishIntro')),
     shown,
     KEYS.map((k) => field(k, t('whyLabel', { label: t(`inputs.${k}.label`).toLowerCase() }), t('whyPlaceholder'))),
     field('weights', t('whyWeights'), t('whyPlaceholder')),
@@ -2231,7 +2255,7 @@ function renderPublish() {
   const look = () => {
     const list = checksOf(c, m, asked.filter((k) => !fields[k].value.trim()));
     $('#disagree').replaceChildren(...disagreeView(marketView(c), summaryOf(m.scenarios, curveOf)));
-    $('#checks').replaceChildren(el('h2', {}, t('checksTitle')), ...(list.length ? list.map((x) => el('div', { class: `check${x.stop ? ' stop' : ''}`, 'data-check': x.id }, el('span', { 'aria-hidden': 'true' }, x.stop ? '✕' : '!'), el('div', {}, checkWords(x)))) : [el('p', {}, t('checksFine'))]), el('p', { class: 'small muted' }, t('checksNote')));
+    $('#checks').replaceChildren(el('h2', {}, t('checksTitle')), help(t('checksNote')), ...(list.length ? list.map((x) => el('div', { class: `check${x.stop ? ' stop' : ''}`, 'data-check': x.id }, el('span', { 'aria-hidden': 'true' }, x.stop ? '✕' : '!'), el('div', {}, checkWords(x)))) : [el('p', {}, t('checksFine'))]));
     $('#publish-btn').disabled = !res.ok || list.some((x) => x.stop);
   };
   for (const k of asked) fields[k].addEventListener('input', look);
@@ -2289,13 +2313,13 @@ function pictureCard() {
   } });
   const pick = (id, on, words, fn) => el('button', { class: 'opt', id: `picture-${id}`, 'aria-pressed': String(on), onclick: fn }, words);
   const fromX = () => { if (state.x?.picture) setPicture({ use: 'x' }); else if (state.x) toast(t('pictureXAgain')); else openSignIn(); };
-  return el('div', { class: 'card', id: 'picture-card' }, el('h2', {}, t('pictureTitle')),
+  return el('div', { class: 'card', id: 'picture-card' }, el('h2', {}, t('pictureTitle')), state.x && !state.x.picture ? null : help(t(state.x ? 'pictureTextX' : 'pictureTextOut')),
     el('div', { class: 'picture-row' }, avatar(analyst('me')), el('div', {},
       el('div', { class: 'options', role: 'group', 'aria-label': t('pictureTitle') },
         pick('x', use === 'x', t('pictureX'), fromX),
         pick('own', use === 'own', t('pictureOwn'), () => (own && use !== 'own' ? setPicture({ use: 'own' }) : file.click())),
         pick('none', use === 'none', t('pictureNone'), () => setPicture({ use: 'none' }))),
-      el('p', { class: 'small muted' }, t(state.x?.picture ? 'pictureTextX' : state.x ? 'pictureXAgain' : 'pictureTextOut')),
+      state.x && !state.x.picture ? el('p', { class: 'small muted' }, t('pictureXAgain')) : null,
       own ? el('div', { class: 'row small' }, el('button', { class: 'link-btn', id: 'picture-change', onclick: () => file.click() }, t('pictureChange')), el('button', { class: 'link-btn', id: 'picture-remove', onclick: async () => { if (await ask({ title: t('pictureRemoveAsk'), text: t('pictureRemoveText'), yes: t('pictureRemove') })) setPicture({ use: undefined, own: undefined }); } }, t('pictureRemove'))) : null, file)));
 }
 // Following is done on X (decision 033). A real analyst's button opens their profile on X, where the person confirms;
@@ -2329,7 +2353,7 @@ function tryFollowCard() {
     said.textContent = r.error ? t(`tryXError.${r.error}`) : !a ? t('tryXNobody', { name }) : a.following == null ? t('tryXNoAnswer') : `${t(a.following ? 'tryXYes' : 'tryXNo', { name })}${a.followers == null ? '' : ` ${t('tryXFollowers', { n: a.followers.toLocaleString('en-US') })}`}`;
   };
   box.addEventListener('keydown', (e) => { if (e.key === 'Enter') ask(); });
-  return el('div', { class: 'card', id: 'try-x' }, el('h2', {}, t('tryXTitle')), el('p', { class: 'small muted' }, t('tryXText')), el('div', { class: 'row' }, el('div', { style: 'flex:1' }, box), el('button', { class: 'btn small', onclick: ask }, t('tryXAsk'))), said);
+  return el('div', { class: 'card', id: 'try-x' }, el('h2', {}, t('tryXTitle')), help(t('tryXText')), el('div', { class: 'row' }, el('div', { style: 'flex:1' }, box), el('button', { class: 'btn small', onclick: ask }, t('tryXAsk'))), said);
 }
 function followBtn(id, after) {
   if (id === 'me') return null;
@@ -2475,7 +2499,6 @@ function stillGraphs(c, m, { title, mine, implies = true, notes = [] }) {
   // The first lines are always there; the rest on demand.
   const FIRST = 5, more = m.periods.length > FIRST ? el('button', { class: 'btn small ghost more', 'aria-expanded': 'false', onclick: () => { all = !all; more.textContent = t(all ? 'showLess' : 'showMore'); more.setAttribute('aria-expanded', String(all)); draw(); } }, t('showMore')) : null;
   let all = false;
-  const by = el('p', { class: 'small muted' });
   const draw = () => {
     const s = m.scenarios[m.active], total = eff(s);
     drawMoney(chart, c, m, s);
@@ -2484,7 +2507,6 @@ function stillGraphs(c, m, { title, mine, implies = true, notes = [] }) {
     // In dollars too: a quarter's amount, a year's total, and over several years the average of a year; at today's worth when the graph is.
     const today = state.chartMode === 'today', worth = discounts(s, sinceQuarter(c, m)), flows = forecastQuarters(c, s, horizonOf(m.periods));
     const amount = (p, k) => { const xs = flows.slice(p.start, p.start + p.length).map((d) => d[k] * (today ? worth[d.q] : 1)); return sum(xs) / Math.max(1, xs.length / 4); };
-    by.textContent = t(today ? 'figuresNoteToday' : 'figuresNote');
     figures.replaceChildren(el('table', { class: 'calc' },
       el('thead', {}, el('tr', {}, el('th', {}, t('period')), el('th', { class: 'num' }, t('chartSales')), el('th', { class: 'num' }, t('inputs.growth.label')), el('th', { class: 'num' }, t('finCash')), el('th', { class: 'num' }, t('inputs.margin.label')), el('th', { class: 'num' }, t('inputs.ret.label')))),
       el('tbody', {}, (all ? m.periods : m.periods.slice(0, FIRST)).map((p) => el('tr', {}, el('td', {}, periodName(c, m, p)), ['sales', 'growth', 'profit', 'margin', 'ret'].map((k) => (KEYS.includes(k) ? numCell(mean(total[k].slice(p.start, p.start + p.length))) : el('td', { class: 'num' }, bigMoney(amount(p, k))))))))));
@@ -2492,10 +2514,10 @@ function stillGraphs(c, m, { title, mine, implies = true, notes = [] }) {
   const node = el('div', { class: 'card' },
     el('div', { class: 'card-head' }, el('h2', {}, title),
       m.scenarios.length > 1 ? el('label', { class: 'small' }, t('showScenario'), ' ', el('select', { onchange: (e) => { m.active = Number(e.target.value); draw(); } }, m.scenarios.map((s, i) => el('option', { value: i, selected: i === m.active }, `${s.name} (${s.weight}%)`)))) : null),
-    notes.map((n) => el('p', { class: 'small muted' }, n)),
+    notes.length ? help(...notes) : null,
     el('div', { class: 'graph-head' }, el('strong', {}, t('chartTitle')), graphTabs(draw)),
     chart, graphLegend(c), el('div', { class: 'play-scroll' }, bar, strips), split,
-    el('section', { class: 'by-period' }, el('h3', {}, t('figuresByPeriod')), by, figures, more));
+    el('section', { class: 'by-period' }, subHead(el('h3', {}, t('figuresByPeriod')), () => t(state.chartMode === 'today' ? 'figuresNoteToday' : 'figuresNote')), figures, more));
   redrawPage = draw;
   return { node, draw };
 }
@@ -2520,8 +2542,8 @@ const sizeName = (k) => (k ? t(`sizes.${k}`) : null);
 /** The narrowest industry the SEC has a name for: "Electronic computers", where the wide one says "Industrial machinery". */
 const narrowest = (levels) => { const l = levels?.findLast((x) => x.name); return l ? tidyIndustry(l.name) : null; };
 /** The cells and columns the list of stocks on Home and the page "All stocks" share. x: { c, big, cap, size, sector, industry }. */
-const sizeCol = () => ({ key: 'size', label: t('colSize'), wide: true, left: true, by: (x) => x.big, cell: (x) => (x.size ? [el('div', { class: 'size' }, sizeName(x.size)), el('div', { class: 'size small muted', title: x.cap == null ? t('sizeFromFloat') : null }, bigMoney(x.big))] : '–') });
-const sectorCol = () => ({ key: 'sector', label: t('colSector'), text: true, wide: true, left: true, by: (x) => sectorName(x.sector), cell: (x) => (x.sector ? [sectorName(x.sector), el('div', { class: 'small muted' }, x.industry ?? '')] : '–') });
+const sizeCol = () => ({ key: 'size', label: t('colSize'), wide: true, left: true, by: (x) => x.big, cell: (x) => (x.size ? [el('div', { class: 'size' }, sizeName(x.size)), el('div', { class: 'size small muted', title: x.cap == null ? t('sizeFromFloat') : null }, bigMoney(x.big))] : '') });
+const sectorCol = () => ({ key: 'sector', label: t('colSector'), text: true, wide: true, left: true, by: (x) => sectorName(x.sector), cell: (x) => (x.sector ? [sectorName(x.sector), el('div', { class: 'small muted' }, x.industry ?? '')] : '') });
 const pickOf = (label, all, words, keys, now, set) => el('select', { 'aria-label': label, onchange: (e) => set(e.target.value) }, el('option', { value: '' }, all), keys.map((k) => el('option', { value: k, selected: k === now }, words(k))));
 const sizePick = (now, set) => pickOf(t('colSize'), t('allSizes'), (k) => t(`sizesLong.${k}`), SIZES.map((x) => x.key), now, set);
 const sectorPick = (now, set) => pickOf(t('colSector'), t('allSectors'), sectorName, SECTORS, now, set);
@@ -2530,7 +2552,7 @@ function stockRow(id) {
   const c = state.companies[id], k = consensus(id), top = [...k.xs].sort((a, b) => analystWeight(votesOn(b.v)) - analystWeight(votesOn(a.v)));
   return { id, c, k, top, name: c.name, ticker: c.ticker, last: reviewChange(k), cap: capOf(c), big: bigOf(c), size: sizeOfStock(c), sector: sectorOfStock(c), industry: narrowest(levelsOf(c)), sales: c.blank ? 0 : yearSales(c), covered: k.n > 0, gap: k.value != null && c.marketPrice ? marketGap(c.marketPrice, k.value) : null };
 }
-const stocksFilter = { q: '', size: '', sector: '', covered: false, most: 50 };
+const stocksFilter = { q: '', size: '', sector: '', covered: true, most: 50 };
 /** Every stock the analysts cover, the largest company first; the same for every visitor (decision 055). The first ten: the others are on their own page (decision 122). */
 function stocksCard() {
   const f = state.stocksFilter ??= { size: '', sector: '' }, redraw = () => card.replaceWith(stocksCard());
@@ -2541,7 +2563,7 @@ function stocksCard() {
   const card = el('div', { class: 'card', id: 'all-stocks' },
     el('div', { class: 'card-head' }, el('h2', {}, t('stocksTitle')),
       el('div', { class: 'filters' }, sizePick(f.size, (v) => { f.size = v; redraw(); }), sectorPick(f.sector, (v) => { f.sector = v; redraw(); }))),
-    el('p', { class: 'small muted' }, t(some ? 'stocksNote' : 'stocksNoteNoPrice')), priceCall(),
+    help(t(some ? 'stocksNote' : 'stocksNoteNoPrice')), priceCall(),
     rows.length ? sortTable('stocks-table', [
       { key: 'name', label: t('rankStock'), text: true, left: true, by: (x) => x.name, cell: (x) => [el('strong', {}, x.name), el('div', { class: 'small muted' }, x.ticker), x.size ? el('div', { class: 'small muted narrow' }, sizeName(x.size)) : null] },
       sizeCol(), sectorCol(),
@@ -2551,7 +2573,7 @@ function stocksCard() {
       { key: 'top', label: t('colTop'), text: true, left: true, wide: !some, by: (x) => analystWeight(votesOn(x.top[0].v)), cell: (x) => el('div', { class: 'faces' }, x.top.slice(0, votesOn(x.top[0].v).count ? 3 : 5).map(face), !votesOn(x.top[0].v).count ? null : el('span', { class: 'wide' }, el('button', { class: 'link-btn plain', onclick: to(x.top[0].v) }, analyst(x.top[0].v.analyst).name), el('div', { class: 'small muted' }, `★ ${votesOn(x.top[0].v).average.toFixed(1)}`))) },
       { key: 'last', label: t('lastReview'), wide: true, left: true, roomy: true, by: (x) => x.last?.date, cell: (x) => (x.last ? [`${x.last.who.name}, ${dayMonth(x.last.date)}`, el('div', { class: 'small muted' }, x.last.change == null ? t('firstReview') : t('movedAverage', { d: pctSigned(x.last.change, 1) }))] : '–') },
     ], rows, { sort: { key: 'size', dir: -1 }, open: (x) => openCompany(x.id), most: 10 }) : el('p', { class: 'muted' }, t('stocksNoneHere')),
-    el('div', { class: 'see-all' }, el('button', { class: 'btn small ghost', id: 'see-all', onclick: () => { Object.assign(stocksFilter, { q: '', size: f.size, sector: f.sector, covered: false, most: 50 }); go('stocks'); } }, t('seeAllStocks'))));
+    el('div', { class: 'see-all' }, el('button', { class: 'btn small ghost', id: 'see-all', onclick: () => { Object.assign(stocksFilter, { q: '', size: f.size, sector: f.sector, covered: true, most: 50 }); go('stocks'); } }, t('seeAllStocks'))));
   return card;
 }
 
@@ -2573,18 +2595,21 @@ function renderStocks() {
     // Those whose figures are here are read again each time: their prices move.
     const here = new Map(state.order.map((id) => [Number(state.companies[id].cik), id]));
     const all = rows.map((x) => (here.has(x.cik) ? stockRow(here.get(x.cik)) : x)).sort((a, b) => (b.big ?? -1) - (a.big ?? -1) || b.sales - a.sales);
-    const found = findStocks(all, f), more = found.length - f.most, sized = all.filter((x) => x.size).length;
+    // The list opens on the stocks with an analysis, where nothing is missing; a search looks in all of them (decision 173).
+    const box = $('.only-covered'); if (box) box.style.display = f.q.trim() ? 'none' : '';
+    const only = f.covered && !f.q.trim(), found = findStocks(all, { ...f, covered: only }), others = only ? findStocks(all, { ...f, covered: false }).length - found.length : 0, more = found.length - f.most, sized = all.filter((x) => x.size).length;
     list.replaceChildren(
-      el('p', { class: 'small muted', role: 'status' }, t('stocksFound', { n: found.length.toLocaleString('en-GB') }), f.size && sized < all.length ? ` ${t('sizesKnown', { n: sized.toLocaleString('en-GB'), all: all.length.toLocaleString('en-GB') })}` : '', f.sector ? ` ${t('sectorsKnown', { n: all.filter((x) => x.sector).length.toLocaleString('en-GB') })}` : ''),
+      el('p', { class: 'small muted', role: 'status' }, t(found.length === 1 ? 'stocksFound1' : 'stocksFound', { n: found.length.toLocaleString('en-GB') }), !only && f.size && sized < all.length ? ` ${t('sizesKnown', { n: sized.toLocaleString('en-GB'), all: all.length.toLocaleString('en-GB') })}` : '', !only && f.sector ? ` ${t('sectorsKnown', { n: all.filter((x) => x.sector).length.toLocaleString('en-GB') })}` : ''),
       found.length ? sortTable('directory-table', [
         { key: 'name', label: t('rankStock'), text: true, left: true, by: (x) => x.name, cell: (x) => [el('strong', {}, x.name), el('div', { class: 'small muted' }, x.ticker), x.size ? el('div', { class: 'small muted narrow' }, sizeName(x.size)) : null] },
         sizeCol(), sectorCol(),
-        { key: 'sales', label: t('colSales'), wide: true, by: (x) => x.sales || null, cell: (x) => (x.sales ? bigMoney(x.sales) : '–') },
-        { key: 'price', label: t('colPrice'), by: (x) => x.c?.marketPrice, cell: (x) => (x.c?.marketPrice ? [money(x.c.marketPrice), el('div', { class: 'small' }, changeTag(x.c))] : x.c ? noPrice() : '–') },
-        { key: 'value', label: t('communityValue'), by: (x) => x.k?.value, cell: (x) => (x.k?.value == null ? '–' : [el('strong', {}, money(x.k.value)), el('div', { class: 'small muted' }, nAnalysts(x.k.n))]) },
-        { key: 'gap', label: t('rankGap'), wide: true, by: (x) => x.gap, cell: (x) => (x.gap == null ? '–' : gapMeter(x.gap, x.c, x.k.value)) },
+        { key: 'sales', label: t('colSales'), wide: true, by: (x) => x.sales || null, cell: (x) => (x.sales ? bigMoney(x.sales) : '') },
+        { key: 'price', label: t('colPrice'), by: (x) => x.c?.marketPrice, cell: (x) => (x.c?.marketPrice ? [money(x.c.marketPrice), el('div', { class: 'small' }, changeTag(x.c))] : x.c ? noPrice() : '') },
+        { key: 'value', label: t('communityValue'), by: (x) => x.k?.value, cell: (x) => (x.k?.value == null ? el('span', { class: 'small muted' }, t('noAnalysisYet')) : [el('strong', {}, money(x.k.value)), el('div', { class: 'small muted' }, nAnalysts(x.k.n))]) },
+        { key: 'gap', label: t('rankGap'), wide: true, by: (x) => x.gap, cell: (x) => (x.gap == null ? '' : gapMeter(x.gap, x.c, x.k.value)) },
       ], found, { sort: { key: 'size', dir: -1 }, open: (x) => (x.id ? openCompany(x.id) : openListed(x)), most: f.most }) : el('p', { class: 'muted' }, t('stocksNone')),
-      more > 0 ? el('div', { class: 'see-all' }, el('button', { class: 'btn small ghost', id: 'more-stocks', onclick: () => { f.most += 100; drawStocks(); } }, t('showMore'))) : '');
+      more > 0 ? el('div', { class: 'see-all' }, el('button', { class: 'btn small ghost', id: 'more-stocks', onclick: () => { f.most += 100; drawStocks(); } }, t('showMore'))) : '',
+      others > 0 ? el('p', { class: 'small muted', id: 'other-stocks' }, t('otherStocks', { n: others.toLocaleString('en-GB') }), ' ', el('button', { class: 'link-btn', onclick: () => { const box = $('#only-covered'); if (box) box.checked = false; set({ covered: false }); } }, t('showOthers'))) : '');
   };
   readDirectory().then((d) => {
     if (drawStocks !== mine || !list.isConnected) return;
@@ -2622,12 +2647,11 @@ function renderStock() {
     c.entered ? '' : el('div', { class: 'card key-facts', id: 'key-facts' },
       figure(t('colGrowthPast'), signedPct(facts(c).ttmGrowth)), figure(t('colMarginPast'), signedPct(facts(c).ttmMargin)), facts(c).cashMargin == null ? null : figure(t('colCashPast'), signedPct(facts(c).cashMargin)), figure(t('colSalesLine'), salesLine(c))),
     el('div', { class: 'card', id: 'analysts-card' },
-      el('div', { class: 'card-head' }, el('h2', {}, t('reviewsTitle', { name: c.name })), null),
+      el('div', { class: 'card-head' }, el('h2', {}, t('reviewsTitle', { name: c.name }))), lines.length ? help(t('analystsNote')) : null,
       lines.length ? [priceCall(), sortTable('stock-analysts', [
         { key: 'name', label: t('colAnalyst'), text: true, by: (x) => x.p.name, cell: (x) => el('div', { class: 'person' }, avatar(x.p), el('div', {}, el('strong', {}, x.p.name), el('div', { class: 'under-tag' }, aiTag(x.p)))) },
         { key: 'popular', label: t('colPopular'), by: (x) => analystWeight(votesOn(x.v)), cell: (x) => starsText(votesOn(x.v)) },
-        ...viewCols()], others, { sort: { key: 'popular', dir: -1 }, open: (x) => openValuation(x.v), first: lines.filter((x) => x.p.id === 'me') }),
-      el('p', { class: 'small muted', style: 'margin-top:8px' }, t('analystsNote'))] : el('p', { class: 'muted' }, t('reviewsEmpty', { name: c.name }))),
+        ...viewCols()], others, { sort: { key: 'popular', dir: -1 }, open: (x) => openValuation(x.v), first: lines.filter((x) => x.p.id === 'me') })] : el('p', { class: 'muted' }, t('reviewsEmpty', { name: c.name }))),
     talkCard({ kind: 'stock', id: c.id }),
     graphs?.node ?? '',
     financialsCard(c), guidance, compare, historyCard(c, () => (c.blank ? null : { head: t(priced ? 'atPriceShort' : 'atReturnShort'), five: firstFive(m.scenarios) })));
@@ -2726,7 +2750,7 @@ function fillsUnder(c) {
     chip(k, f.mean?.[k], 'analysts'), chip(k, f.industry[k], k === 'ret' && !f.near ? 'stocks' : industry),
         f.one.length ? el('select', { 'data-fill': `${k}-one`, 'aria-label': t('fillOneOf', { label: t(`inputs.${k}.label`) }), onchange: (e) => { const x = f.one[Number(e.target.value)]; e.target.value = ''; if (x) put(k, x.path[k], x.name); } },
           el('option', { value: '' }, t('fillOne')), f.one.map((x, i) => el('option', { value: String(i) }, `${x.name}, ${shown(k, x.path[k])}`))) : null)]));
-  return { rows, note: el('p', { class: 'small muted', id: 'fill-note' }, t('fillNote'), ' ', f.b ? t('fillIndustry', { name: levelNameOf(f.b), n: f.b.n, year: state.industries.year }) : t('fillTypical')) };
+  return { rows, words: [t('fillNote'), ' ', f.b ? t('fillIndustry', { name: levelNameOf(f.b), n: f.b.n, year: state.industries.year }) : t('fillTypical')] };
 }
 /** On one's own analysis: the analyses of the same stock to start from, the most popular first, then the way to those of other companies. Folded once one has changed something. */
 function startsCard(c) {
@@ -2741,7 +2765,7 @@ function startsCard(c) {
   const list = el('div', { class: 'start-ones' }, xs.slice(0, FIRST).map(one));
   const more = xs.length > FIRST ? el('button', { class: 'link-btn small', onclick: () => { list.replaceChildren(...xs.map(one)); more.remove(); } }, t('showMore')) : null;
   return el('details', { class: 'card', id: 'starts-card', open: planKey(m) === m.start?.key }, el('summary', {}, el('h2', {}, t('startFrom'))),
-    el('p', { class: 'small muted' }, xs.length ? t('startsText', { name: c.name }) : t('reviewsEmpty', { name: c.name })), list, more,
+    xs.length ? help(t('startsText', { name: c.name })) : el('p', { class: 'small muted' }, t('reviewsEmpty', { name: c.name })), list, more,
     el('div', { class: 'row starts-other' }, el('span', { class: 'small' }, t('startsOther')), el('button', { class: 'btn small ghost', id: 'import-forecast', onclick: () => pickForecast(c) }, t('importForecast'))));
 }
 /** The list to choose from, with a search by stock or by analyst. */
@@ -2763,7 +2787,7 @@ function pickForecast(c) {
       ...(xs.length > FIRST && !open.has(k) ? [el('button', { class: 'link-btn small', type: 'button', onclick: () => { open.add(k); draw(); } }, t('showMore'))] : [])]) : [el('p', { class: 'muted' }, t('forecastNone'))]));
   };
   draw();
-  openSheet(el('div', { id: 'forecast-sheet' }, el('h2', {}, t('forecastTitle', { name: c.name })), el('p', { class: 'small' }, t('forecastText', { name: c.name })), input, list, el('p', { class: 'small muted' }, t('forecastFollow'))));
+  openSheet(el('div', { id: 'forecast-sheet' }, subHead(el('h2', {}, t('forecastTitle', { name: c.name })), t('forecastText', { name: c.name }), t('forecastFollow')), input, list));
   input.focus();
 }
 // ---------- The chat: general on Home, one for each stock, one for each analysis (decision 058) ----------
@@ -2896,7 +2920,7 @@ function renderAnalysis() {
       me ? null : stars(v),
       v.summary ? el('p', { class: 'quote', style: 'margin-top:10px' }, v.summary) : null,
       me || p.ai ? null : el('div', { class: 'acts' }, careActs('work', v.id, p))),
-    me ? el('div', { class: 'card', id: 'my-work-facts' }, el('div', { class: 'card-head' }, el('h2', {}, t('workFactsTitle')), el('button', { class: 'link-btn', onclick: toMyWorks }, t('allMyWorks'))), workFacts(c.id), xNote()) : '',
+    me ? el('div', { class: 'card', id: 'my-work-facts' }, el('div', { class: 'card-head' }, el('h2', {}, t('workFactsTitle')), el('button', { class: 'link-btn', onclick: toMyWorks }, t('allMyWorks'))), help(t('xNote')), workFacts(c.id)) : '',
     el('div', { class: 'card value-card' }, el('div', { class: 'res-cols' }, marketCol(c, shares),
       el('div', { class: 'res-col yours' },
         el('div', { class: 'label' }, t('valueBy', { name: p.name })),
@@ -2907,9 +2931,8 @@ function renderAnalysis() {
     ...(locked ? [el('div', { class: 'locked', id: 'locked' }, el('p', {}, el('strong', {}, t('lockedTitle', { name: p.name }))), el('p', { class: 'small muted' }, t('lockedText')), followBtn(p.id, () => renderAnalysis()))] : [
       graphs.node,
       reasons.length ? el('div', { class: 'card' }, el('h2', {}, t('hypotheses')), reasons.map((k) => el('div', { class: 'hyp' }, el('div', { class: 'k' }, k === 'changed' ? t('whatChanged') : k === 'weights' ? t('whyWeights') : k === 'mind' ? t('whyMind') : k === 'cash' ? t('cashAtHand') : k === 'other' ? t('otherTitle') : t(`inputs.${k}.label`)), el('div', {}, v.why[k])))) : '',
-      el('div', { class: 'card' }, el('h2', {}, t('scenariosTitle')),
-        el('table', { class: 'calc' }, el('tbody', {}, m.scenarios.map((s, i) => el('tr', {}, el('td', {}, s.name), el('td', { class: 'num' }, `${s.weight}%`), el('td', { class: 'num' }, r.ok && r.items[i]?.ok ? money(r.items[i].perShare) : t('noValue')))))),
-        el('p', { class: 'small muted', style: 'margin-top:8px' }, curveWords(m.scenarios), ' ', sharesWords(c, v), ' ', t(v.cash?.n > 0 ? 'cashCounted' : 'cashNotCounted', { v: money((v.cash?.n ?? 0) / shares) }), v.other?.length ? ` ${t('otherCounted', { list: v.other.map((x) => `${otherName(x)} ${signedMoney(x.n / shares)}`).join(', ') })}` : '')),
+      el('div', { class: 'card' }, el('h2', {}, t('scenariosTitle')), help([curveWords(m.scenarios), ' ', sharesWords(c, v), ' ', t(v.cash?.n > 0 ? 'cashCounted' : 'cashNotCounted', { v: money((v.cash?.n ?? 0) / shares) }), v.other?.length ? ` ${t('otherCounted', { list: v.other.map((x) => `${otherName(x)} ${signedMoney(x.n / shares)}`).join(', ') })}` : '']),
+        el('table', { class: 'calc' }, el('tbody', {}, m.scenarios.map((s, i) => el('tr', {}, el('td', {}, s.name), el('td', { class: 'num' }, `${s.weight}%`), el('td', { class: 'num' }, r.ok && r.items[i]?.ok ? money(r.items[i].perShare) : t('noValue'))))))),
       v.market ? el('div', { class: 'card' }, disagreeView(v.market, summaryOf(m.scenarios, curveOf))) : '',
       versionsCard(v) ?? '', compare]), v.shared === false ? '' : talkCard({ kind: 'analysis', id: rootOf(v) }), me ? logCard(c.id) : '');
   graphs?.draw();
@@ -2931,7 +2954,7 @@ function renderAnalyst() {
     posts: () => [...(me ? [writeBox(t(posts.length ? 'talkWrite.all' : 'firstPost'), { re: null }, () => renderAnalyst())] : []),
       ...(posts.length ? posts.map((x) => postView(x)) : me ? [] : [el('p', { class: 'muted' }, t('noPosts'))])],
     answers: () => (answers.length ? answers.map(({ a, root }) => postView(a, { context: el('div', { class: 'answered small' }, el('span', { class: 'muted' }, t('answerTo')), ' ', root.gone ? t('postGone') : [analystLink(analyst(root.who)), ': ', root.text]) })) : el('p', { class: 'muted' }, t('noAnswers'))),
-    works: () => (me ? myWorkIds().length ? [priceCall() ?? '', ...myWorkIds().map(myWorkCard), xNote()] : [el('p', { class: 'muted' }, t('noWorks'))] : lines.length ? [priceCall() ?? '', sortTable('analyst-stocks', [{ key: 'name', label: t('rankStock'), text: true, by: (x) => x.c.name, cell: (x) => [el('strong', {}, x.c.name), el('div', { class: 'small muted' }, x.c.ticker)] }, { key: 'popular', label: t('colPopular'), wide: true, by: (x) => analystWeight(votesOn(x.v)), cell: (x) => starsText(votesOn(x.v)) }, ...viewCols()], lines, { sort: { key: 'date', dir: -1 }, open: (x) => openValuation(x.v) })] : el('p', { class: 'muted' }, t('noValuations'))),
+    works: () => (me ? myWorkIds().length ? [priceCall() ?? '', el('div', { class: 'help-row' }, help(t('xNote'))), ...myWorkIds().map(myWorkCard)] : [el('p', { class: 'muted' }, t('noWorks'))] : lines.length ? [priceCall() ?? '', sortTable('analyst-stocks', [{ key: 'name', label: t('rankStock'), text: true, by: (x) => x.c.name, cell: (x) => [el('strong', {}, x.c.name), el('div', { class: 'small muted' }, x.c.ticker)] }, { key: 'popular', label: t('colPopular'), wide: true, by: (x) => analystWeight(votesOn(x.v)), cell: (x) => starsText(votesOn(x.v)) }, ...viewCols()], lines, { sort: { key: 'date', dir: -1 }, open: (x) => openValuation(x.v) })] : el('p', { class: 'muted' }, t('noValuations'))),
   };
   const follows = (me ? [...state.follows] : p.follows ?? []).map(analyst).filter(Boolean);
   views.follows = () => (follows.length ? follows.map((x) => el('div', { class: 'post' }, faceLink(x), el('div', { class: 'post-body' }, el('div', { class: 'post-head' }, el('strong', {}, analystLink(x)), aiTag(x), isReader(x) || x.ai ? null : el('span', { class: 'tag' }, t('colAnalyst')), el('span', { class: 'small muted num' }, t('followers', { n: x.followers.toLocaleString('en-US') }))), el('p', { class: 'small' }, x.bio)), followBtn(x.id))) : el('p', { class: 'muted' }, t('noFollows')));
@@ -2997,10 +3020,9 @@ function logCard(id) {
     if (e.what === 'started') return t(e.before ? 'logOf.startedBefore' : 'logOf.started');
     return `${t(`logOf.${e.what}`)}${e.what === 'kept' ? figures(e) : ''}`;
   };
-  return el('div', { class: 'card', 'data-log-of': id }, el('h2', {}, t('logTitle')),
+  return el('div', { class: 'card', 'data-log-of': id }, el('h2', {}, t('logTitle')), help(t('logNote')),
     el('ol', { class: 'log' }, xs.map((e) => el('li', { 'data-log': e.what }, el('span', { class: 'small muted num' }, momentWords(e.at)), el('span', {}, words(e))))),
-    v?.sent && v.talk === false && chatChoice() ? el('p', {}, el('button', { class: 'link-btn', id: 'chat-show', onclick: () => setChat(v, true) }, t('chatShow'))) : null,
-    el('p', { class: 'small muted' }, t('logNote')));
+    v?.sent && v.talk === false && chatChoice() ? el('p', {}, el('button', { class: 'link-btn', id: 'chat-show', onclick: () => setChat(v, true) }, t('chatShow'))) : null);
 }
 const myVersions = (id) => state.published.filter((v) => v.company === id).sort((a, b) => whenOf(b).localeCompare(whenOf(a)));
 /** The start of an analysis, kept once. One begun before these dates were kept was started on its first known day, or before it. */
@@ -3062,7 +3084,6 @@ function drawWorkFacts() {
   for (const n of document.querySelectorAll('[data-log-of]')) n.replaceWith(logCard(n.dataset.logOf));
   for (const n of document.querySelectorAll('[data-facts-of]')) n.replaceWith(workFacts(n.dataset.factsOf));
 }
-const xNote = () => el('p', { class: 'small muted' }, t('xNote'));
 const myWorkIds = () => { const drafts = store.get('drafts', {}), last = (id) => [drafts[id]?.at, ...myVersions(id).map(whenOf)].filter(Boolean).sort().at(-1); return [...new Set([...Object.keys(drafts), ...state.published.map((v) => v.company)])].filter((id) => state.companies[id] && !state.companies[id].blank).sort((a, b) => last(b).localeCompare(last(a))); };
 function myWorkCard(id) {
   const c = state.companies[id], d = store.get('drafts', {})[id], v = myVersions(id)[0], x = v && lineOf(v), now = d ? weightedOf(c, modelOn(id)) : null, value = x ? x.value : now?.ok ? now.perShare : null;
@@ -3251,7 +3272,7 @@ function resultsCards(sector = null) {
     return [el('strong', {}, bigMoney(actual)), f ? small(t('vsOurs', { d: against(actual, f.value) }), f.xs.length > 1 ? ` · ${t('closest', { name: analyst(best.v.analyst).name })}` : '') : before > 0 ? small(t('vsYear', { d: pctSigned(actual / before - 1, 1) })) : null,
       r.x.expected ? small(t('vsMarket', { d: against(actual, r.x.expected) })) : null, since ? small(t('analysesSince', { n: since })) : null];
   };
-  const card = (id, title, note, rows, line, key) => el('div', { class: 'card short-box', id }, el('h2', {}, title), el('p', { class: 'small muted' }, note),
+  const card = (id, title, note, rows, line, key) => el('div', { class: 'card short-box', id }, el('h2', {}, title), help(note),
     rows.length ? rows.slice(0, resultsShown[key]).map(line) : el('p', { class: 'muted small' }, t('resultsNone')),
     rows.length > resultsShown[key] ? el('button', { class: 'link-btn small', 'data-more': key, onclick: () => { resultsShown[key] += 10; redrawResults(); } }, t('showMore')) : null);
   const exact = priced() && state.calendar.at;
@@ -3275,7 +3296,7 @@ const changeWords = (d) => (d == null ? '–' : el('span', { class: `chg num ${d
 /** Home: a tile for each sector with a stock covered; those the reader follows first, then those with the most stocks. */
 function sectorsCard() {
   const every = state.order.map(stockRow), all = SECTORS.map((k) => sectorView(k, every)).filter((x) => x.rows.length).sort((a, b) => followsSector(b.k) - followsSector(a.k) || b.rows.length - a.rows.length), some = priced();
-  return el('div', { class: 'card', id: 'sectors' }, el('div', { class: 'card-head' }, el('h2', {}, t('sectorsTitle')), el('button', { class: 'link-btn small', id: 'to-industries', onclick: () => go('industries') }, t('toIndustries'))), el('p', { class: 'small muted' }, t(some ? 'sectorsNote' : 'sectorsNoteNoPrice')),
+  return el('div', { class: 'card', id: 'sectors' }, el('div', { class: 'card-head' }, el('h2', {}, t('sectorsTitle')), el('button', { class: 'link-btn small', id: 'to-industries', onclick: () => go('industries') }, t('toIndustries'))), help(t(some ? 'sectorsNote' : 'sectorsNoteNoPrice')),
     el('div', { class: 'sector-tiles' }, all.map((x) => el('button', { class: 'sector-tile', 'data-sector': x.k, onclick: () => go('sector', { id: x.k }) },
       el('span', { class: 'sector-head' }, el('strong', {}, followsSector(x.k) ? el('span', { class: 'gold' }, '★ ') : null, sectorName(x.k)), some ? changeWords(x.change) : null),
       x.gap == null ? null : el('span', { class: 'small' }, t('sectorGap', { d: gapWords(x.gap) })),
@@ -3286,7 +3307,7 @@ const sectorFacts = (x) => el('div', { class: 'card key-facts', id: 'sector-fact
 /** The page of a sector: where it stands, its results, its stocks. */
 function renderSector() {
   const k = state.pageId, x = sectorView(k), some = x.rows.some((r) => r.c.marketPrice);
-  const every = () => { Object.assign(stocksFilter, { q: '', size: '', sector: k, covered: false, most: 50 }); go('stocks'); };
+  const every = () => { Object.assign(stocksFilter, { q: '', size: '', sector: k, covered: true, most: 50 }); go('stocks'); };
   $('#screen-sector').replaceChildren(
     el('button', { class: 'link-btn back', onclick: () => go('home') }, `‹ ${t('nav.home')}`),
     el('div', { class: 'company-bar' }, el('h1', { class: 'stock-title' }, sectorName(k)), sectorBtn(k)),
@@ -3355,7 +3376,7 @@ const lineTo = (id) => ({ class: 'go', tabindex: '0', 'data-open': id, onclick: 
 const gapWords = (g) => (g == null ? '–' : Math.abs(g) < 0.005 ? t('rankEqual') : t(g < 0 ? 'rankBelow' : 'rankAbove', { pct: pct(Math.abs(g), 0) }));
 /** A short box over the list: a title and a few lines, each leading somewhere. */
 function shortBox(id, title, rows, note = null) {
-  return el('div', { class: 'card short-box', id }, el('h2', {}, title), note ? el('p', { class: 'small muted' }, note) : null,
+  return el('div', { class: 'card short-box', id }, el('h2', {}, title), note ? help(note) : null,
     rows.length ? rows.map((r) => el('button', { class: 'short-line', onclick: r.open }, el('span', {}, el('strong', {}, r.name), r.note ? el('span', { class: 'small muted' }, ` ${r.note}`) : null), el('span', { class: 'num' }, r.value))) : el('p', { class: 'muted small' }, t('rankNone')));
 }
 /** Why no price shows, and the way to have one (decision 110): no key yet, prices switched off, or a key that does not answer. Null when prices come, or are on their way. */
@@ -4055,13 +4076,12 @@ function renderMine() {
   const pinned = minePinned();
   box.setAttribute('aria-label', t('myStocksTitle'));
   box.replaceChildren(...[mineEdge(),
-    el('div', { class: 'mine-head' }, el('h2', {}, t('myStocksTitle')),
+    el('div', { class: 'mine-head' }, el('h2', {}, t('myStocksTitle')), stocksShared() ? help(t('myStocksKept')) : null,
       wideForPin.matches ? el('button', { class: 'mine-close', id: 'mine-pin', 'data-at': 'pin', 'aria-pressed': String(pinned), title: t(pinned ? 'mineUnpinHelp' : 'minePinHelp'), 'aria-label': t(pinned ? 'mineUnpin' : 'minePin'), onclick: () => pinMine(!pinned) }, icon('pin')) : null,
       el('button', { class: 'mine-close', id: 'mine-close', 'data-at': 'close', title: t('close'), 'aria-label': t('close'), onclick: closeMine }, '×')),
     addBox ??= mineAdder(),
     rows.length > 1 ? el('label', { class: 'mine-order small muted' }, t('mineOrder'), el('select', { id: 'mine-order', 'data-at': 'order', onchange: (e) => { mine.order = e.target.value; store.set('mineOrder', mine.order); renderMine(); } }, Object.keys(MINE_ORDERS).map((k) => el('option', { value: k, selected: k === mine.order }, t(`mineOrders.${k}`))))) : null,
     rows.length ? el('ul', { class: 'mine-list' }, rows.map(line)) : el('p', {}, t('myStocksEmpty')),
-    stocksShared() ? el('p', { class: 'small muted', id: 'mine-shared' }, t('myStocksKept')) : null,
     state.sectors.length ? el('div', { id: 'mine-sectors' }, el('h3', { class: 'small muted' }, t('mineSectors')), state.sectors.map((k) => el('button', { class: 'mine-sector', 'data-at': `sector-${k}`, onclick: () => { leaveMine(); go('sector', { id: k }); } }, el('strong', {}, sectorName(k)), priced() ? changeWords(sectorView(k).change) : null))) : null
   ].filter(Boolean));
   box.scrollTop = top;
@@ -4122,10 +4142,9 @@ function keyCard() {
       el('span', { class: `price-pill ${how}` }, el('i', { 'aria-hidden': 'true' }), t(`priceState.${how}`)),
       known ? el('button', { class: 'flip', id: 'feed-switch', role: 'switch', 'aria-checked': String(state.feed), 'aria-label': t('feedSwitch'), onclick: flip }, el('i', {})) : null),
     el('p', { id: 'key-status', role: 'status' }, keyStatus()),
-    asks ? null : el('p', { class: 'muted' }, t(known ? 'feedOn' : 'keyText', { provider: provider.name })),
+    help(asks ? null : t(known ? 'feedOn' : 'keyText', { provider: provider.name }), t('keyNote', { provider: provider.name })),
     asks ? form : null,
-    changingKey || !(known || state.dataKey) ? null : settings,
-    el('p', { class: 'small muted' }, t('keyNote', { provider: provider.name })));
+    changingKey || !(known || state.dataKey) ? null : settings);
 }
 /** 'on': real prices come by themselves; 'problem': they should, and do not; 'off': none is shown. */
 const priceState = () => (!priced() ? 'off' : state.quoteError ? 'problem' : 'on');
@@ -4160,7 +4179,7 @@ function renderSettings() { if (onSettings()) $('#person-body')?.replaceChildren
 function settingsCards() {
   const account = el('div', { class: 'card', id: 'x-card' }, el('h2', {}, t('xAccount')),
     state.x
-      ? [el('p', {}, el('strong', {}, `@${state.x.handle}`)), el('p', { class: 'muted' }, t('signedInText')),
+      ? [el('p', {}, el('strong', {}, `@${state.x.handle}`)), help(t('signedInText')),
         el('div', { class: 'row' }, el('a', { class: 'btn small ghost', href: `https://x.com/${encodeURIComponent(state.x.handle)}`, target: '_blank', rel: 'noopener noreferrer' }, xWords('profileOnX')))]
       : [el('p', { class: 'muted' }, t('profileSignedOut')), el('button', { class: 'btn small x-btn', onclick: openSignIn }, xWords('signInX'))]);
   // Two columns on a wide screen: who one is, then the prices and the alerts.
@@ -4171,18 +4190,17 @@ function alertPrefs() {
   return el('div', { class: 'card', id: 'alert-prefs' }, el('h2', {}, t('alertsSettings')),
     Object.keys(state.prefs).map((k) => el('label', { class: 'toggle' }, el('span', {}, t(`alertOptions.${k}`)),
       el('span', { class: 'switch' }, el('input', { type: 'checkbox', checked: state.prefs[k], onchange: (e) => setPref(k, e.target.checked) }), el('span', {})))),
-    el('h3', { style: 'margin-top:12px' }, t('channel')),
-    el('div', { class: 'channel' }, icon('alerts'), t('channelName')),
-    el('p', { class: 'small muted', style: 'margin-top:8px' }, t('channelNote')));
+    subHead(el('h3', {}, t('channel')), t('channelNote')),
+    el('div', { class: 'channel' }, icon('alerts'), t('channelName')));
 }
 function toAlertPrefs() { go('settings'); $('#alert-prefs')?.scrollIntoView({ block: 'center' }); }
 /** The Alerts tab of one's own page: what has come. */
 function alertsCards() {
   const news = mineIds().map((id) => ({ id, fresh: freshOn(id), news: resultsNews(id) })).filter((x) => x.fresh.length || x.news);
-  return [reviewsCard(), careCard(), el('div', { class: 'card', id: 'alerts-card' }, el('h2', {}, t('alertsTitle')),
+  return [reviewsCard(), careCard(), el('div', { class: 'card', id: 'alerts-card' }, el('h2', {}, t('alertsTitle')), news.length || freshFollowed().length ? help(t('alertsMore')) : null,
     news.map((x) => el('p', {}, el('button', { class: 'link-btn', onclick: () => openCompany(x.id) }, state.companies[x.id].name), x.fresh.length ? ` ${freshWords(x.fresh)}` : null, x.news ? [' ', el('button', { class: 'link-btn plain', onclick: x.news.act }, x.news.words)] : null)),
     freshFollowed().map((v) => el('p', { 'data-fresh-work': rootOf(v) }, el('button', { class: 'link-btn', onclick: () => openValuation(v) }, t('followedUpdated', { name: analyst(v.analyst).name, stock: state.companies[v.company].name })))),
-    el('p', { class: 'muted' }, t(news.length || freshFollowed().length ? 'alertsMore' : 'alertsNone')), el('p', {}, el('button', { class: 'link-btn', id: 'to-alert-prefs', onclick: toAlertPrefs }, t('alertsChoose'))))].filter(Boolean);
+    news.length || freshFollowed().length ? null : el('p', { class: 'muted' }, t('alertsNone')), el('p', {}, el('button', { class: 'link-btn', id: 'to-alert-prefs', onclick: toAlertPrefs }, t('alertsChoose'))))].filter(Boolean);
 }
 
 // ---------- Support ----------
@@ -4194,8 +4212,7 @@ function openSupport(p) {
   const group = (kind) => el('div', { class: 'options', role: 'group' }, AMOUNTS[sel.currency][kind].map((label, i) =>
     el('button', { class: 'opt num', 'aria-pressed': String(sel[kind] === i), onclick: () => { sel[kind] = i; draw(); } }, kind === 'monthly' ? t('perMonth', { amount: label }) : label)));
   const draw = () => body.replaceChildren(
-    el('div', { class: 'person' }, avatar(p), el('h2', { style: 'margin:0' }, t('supportTitle', { name: p.name }))),
-    el('p', { class: 'muted', style: 'margin-top:10px' }, t('supportIntro')),
+    subHead(el('div', { class: 'person' }, avatar(p), el('h2', { style: 'margin:0' }, t('supportTitle', { name: p.name }))), t('supportIntro')),
     el('h3', {}, t('payIn')),
     el('div', { class: 'tabs', role: 'tablist' },
       el('button', { role: 'tab', 'aria-selected': String(sel.currency === 'usdw'), onclick: () => { sel.currency = 'usdw'; draw(); } }, t('usdw')),

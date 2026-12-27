@@ -1,752 +1,992 @@
 [
-  {
-    "id": "apple",
-    "name": "Apple",
-    "ticker": "AAPL"
-  },
-  {
-    "id": "microsoft",
-    "name": "Microsoft",
-    "ticker": "MSFT"
-  },
-  {
-    "id": "coca-cola",
-    "name": "Coca-Cola",
-    "ticker": "KO"
-  },
-  {
-    "id": "alphabet",
-    "name": "Alphabet",
-    "ticker": "GOOGL"
-  },
-  {
-    "id": "costco",
-    "name": "Costco",
-    "ticker": "COST"
-  },
-  {
-    "id": "us-bancorp",
-    "name": "US Bancorp",
-    "ticker": "USB"
-  },
-  {
-    "id": "rivian",
-    "name": "Rivian",
-    "ticker": "RIVN"
-  },
-  {
-    "id": "ups",
-    "name": "UPS",
-    "ticker": "UPS"
-  },
-  {
-    "id": "verizon",
-    "name": "Verizon",
-    "ticker": "VZ"
-  },
-  {
-    "id": "yeti",
-    "name": "YETI",
-    "ticker": "YETI"
-  },
-  {
-    "id": "chubb",
-    "name": "Chubb",
-    "ticker": "CB"
-  },
-  {
-    "id": "duke-energy",
-    "name": "Duke Energy",
-    "ticker": "DUK"
-  },
-  {
-    "id": "delta",
-    "name": "Delta Air Lines",
-    "ticker": "DAL"
-  },
-  {
-    "id": "celsius",
-    "name": "Celsius",
-    "ticker": "CELH"
-  },
-  {
-    "id": "mcdonalds",
-    "name": "McDonald’s",
-    "ticker": "MCD"
-  },
-  {
-    "id": "synopsys",
-    "name": "Synopsys",
-    "ticker": "SNPS"
-  },
-  {
-    "id": "duolingo",
-    "name": "Duolingo",
-    "ticker": "DUOL"
-  },
-  {
-    "id": "home-depot",
-    "name": "Home Depot",
-    "ticker": "HD"
-  },
-  {
-    "id": "caterpillar",
-    "name": "Caterpillar",
-    "ticker": "CAT"
-  },
-  {
-    "id": "johnson-johnson",
-    "name": "Johnson & Johnson",
-    "ticker": "JNJ"
-  },
-  {
-    "id": "nvidia",
-    "name": "NVIDIA",
-    "ticker": "NVDA"
-  },
-  {
-    "id": "netflix",
-    "name": "Netflix",
-    "ticker": "NFLX"
-  },
-  {
-    "id": "nike",
-    "name": "Nike",
-    "ticker": "NKE"
-  },
-  {
-    "id": "union-pacific",
-    "name": "Union Pacific",
-    "ticker": "UNP"
-  },
-  {
-    "id": "chipotle",
-    "name": "Chipotle",
-    "ticker": "CMG"
-  },
-  {
-    "id": "amazon",
-    "name": "Amazon",
-    "ticker": "AMZN"
-  },
-  {
-    "id": "broadcom",
-    "name": "Broadcom",
-    "ticker": "AVGO"
-  },
-  {
-    "id": "meta",
-    "name": "Meta",
-    "ticker": "META"
-  },
-  {
-    "id": "tesla",
-    "name": "Tesla",
-    "ticker": "TSLA"
-  },
-  {
-    "id": "eli-lilly",
-    "name": "Eli Lilly",
-    "ticker": "LLY"
-  },
-  {
-    "id": "walmart",
-    "name": "Walmart",
-    "ticker": "WMT"
-  },
-  {
-    "id": "micron",
-    "name": "Micron",
-    "ticker": "MU"
-  },
-  {
-    "id": "jpmorgan",
-    "name": "JPMorgan Chase",
-    "ticker": "JPM"
-  },
-  {
-    "id": "amd",
-    "name": "AMD",
-    "ticker": "AMD"
-  },
-  {
-    "id": "mastercard",
-    "name": "Mastercard",
-    "ticker": "MA"
-  },
-  {
-    "id": "cisco",
-    "name": "Cisco",
-    "ticker": "CSCO"
-  },
-  {
-    "id": "abbvie",
-    "name": "AbbVie",
-    "ticker": "ABBV"
-  },
-  {
-    "id": "palantir",
-    "name": "Palantir",
-    "ticker": "PLTR"
-  },
-  {
-    "id": "palo-alto-networks",
-    "name": "Palo Alto Networks",
-    "ticker": "PANW"
-  },
-  {
-    "id": "chevron",
-    "name": "Chevron",
-    "ticker": "CVX"
-  },
-  {
-    "id": "procter-gamble",
-    "name": "Procter & Gamble",
-    "ticker": "PG"
-  },
-  {
-    "id": "oracle",
-    "name": "Oracle",
-    "ticker": "ORCL"
-  },
-  {
-    "id": "ge-aerospace",
-    "name": "GE Aerospace",
-    "ticker": "GE"
-  },
-  {
-    "id": "merck",
-    "name": "Merck",
-    "ticker": "MRK"
-  },
-  {
-    "id": "bank-of-america",
-    "name": "Bank of America",
-    "ticker": "BAC"
-  },
-  {
-    "id": "unitedhealth",
-    "name": "UnitedHealth",
-    "ticker": "UNH"
-  },
-  {
-    "id": "intel",
-    "name": "Intel",
-    "ticker": "INTC"
-  },
-  {
-    "id": "arista",
-    "name": "Arista",
-    "ticker": "ANET"
-  },
-  {
-    "id": "philip-morris",
-    "name": "Philip Morris",
-    "ticker": "PM"
-  },
-  {
-    "id": "rtx",
-    "name": "RTX",
-    "ticker": "RTX"
-  },
-  {
-    "id": "thermo-fisher",
-    "name": "Thermo Fisher",
-    "ticker": "TMO"
-  },
-  {
-    "id": "ibm",
-    "name": "IBM",
-    "ticker": "IBM"
-  },
-  {
-    "id": "texas-instruments",
-    "name": "Texas Instruments",
-    "ticker": "TXN"
-  },
-  {
-    "id": "crowdstrike",
-    "name": "CrowdStrike",
-    "ticker": "CRWD"
-  },
-  {
-    "id": "morgan-stanley",
-    "name": "Morgan Stanley",
-    "ticker": "MS"
-  },
-  {
-    "id": "amgen",
-    "name": "Amgen",
-    "ticker": "AMGN"
-  },
-  {
-    "id": "wells-fargo",
-    "name": "Wells Fargo",
-    "ticker": "WFC"
-  },
-  {
-    "id": "goldman-sachs",
-    "name": "Goldman Sachs",
-    "ticker": "GS"
-  },
-  {
-    "id": "applied-materials",
-    "name": "Applied Materials",
-    "ticker": "AMAT"
-  },
-  {
-    "id": "disney",
-    "name": "Disney",
-    "ticker": "DIS"
-  },
-  {
-    "id": "dell",
-    "name": "Dell",
-    "ticker": "DELL"
-  },
-  {
-    "id": "lam-research",
-    "name": "Lam Research",
-    "ticker": "LRCX"
-  },
-  {
-    "id": "ge-vernova",
-    "name": "GE Vernova",
-    "ticker": "GEV"
-  },
-  {
-    "id": "american-express",
-    "name": "American Express",
-    "ticker": "AXP"
-  },
-  {
-    "id": "gilead-sciences",
-    "name": "Gilead Sciences",
-    "ticker": "GILD"
-  },
-  {
-    "id": "welltower",
-    "name": "Welltower",
-    "ticker": "WELL"
-  },
-  {
-    "id": "amphenol",
-    "name": "Amphenol",
-    "ticker": "APH"
-  },
-  {
-    "id": "pepsico",
-    "name": "PepsiCo",
-    "ticker": "PEP"
-  },
-  {
-    "id": "abbott",
-    "name": "Abbott",
-    "ticker": "ABT"
-  },
-  {
-    "id": "t-mobile-us",
-    "name": "T-Mobile US",
-    "ticker": "TMUS"
-  },
-  {
-    "id": "kla",
-    "name": "KLA",
-    "ticker": "KLAC"
-  },
-  {
-    "id": "qualcomm",
-    "name": "Qualcomm",
-    "ticker": "QCOM"
-  },
-  {
-    "id": "blackrock",
-    "name": "BlackRock",
-    "ticker": "BLK"
-  },
-  {
-    "id": "analog-devices",
-    "name": "Analog Devices",
-    "ticker": "ADI"
-  },
-  {
-    "id": "deere",
-    "name": "Deere",
-    "ticker": "DE"
-  },
-  {
-    "id": "danaher",
-    "name": "Danaher",
-    "ticker": "DHR"
-  },
-  {
-    "id": "applovin",
-    "name": "AppLovin",
-    "ticker": "APP"
-  },
-  {
-    "id": "charles-schwab",
-    "name": "Charles Schwab",
-    "ticker": "SCHW"
-  },
-  {
-    "id": "att",
-    "name": "AT&T",
-    "ticker": "T"
-  },
-  {
-    "id": "conocophillips",
-    "name": "ConocoPhillips",
-    "ticker": "COP"
-  },
-  {
-    "id": "tjx",
-    "name": "TJX",
-    "ticker": "TJX"
-  },
-  {
-    "id": "pfizer",
-    "name": "Pfizer",
-    "ticker": "PFE"
-  },
-  {
-    "id": "intuitive-surgical",
-    "name": "Intuitive Surgical",
-    "ticker": "ISRG"
-  },
-  {
-    "id": "fortinet",
-    "name": "Fortinet",
-    "ticker": "FTNT"
-  },
-  {
-    "id": "marvell",
-    "name": "Marvell",
-    "ticker": "MRVL"
-  },
-  {
-    "id": "lockheed-martin",
-    "name": "Lockheed Martin",
-    "ticker": "LMT"
-  },
-  {
-    "id": "cloudflare",
-    "name": "Cloudflare",
-    "ticker": "NET"
-  },
-  {
-    "id": "sp-global",
-    "name": "S&P Global",
-    "ticker": "SPGI"
-  },
-  {
-    "id": "western-digital",
-    "name": "Western Digital",
-    "ticker": "WDC"
-  },
-  {
-    "id": "vertex-pharmaceuticals",
-    "name": "Vertex Pharmaceuticals",
-    "ticker": "VRTX"
-  },
-  {
-    "id": "progressive",
-    "name": "Progressive",
-    "ticker": "PGR"
-  },
-  {
-    "id": "altria",
-    "name": "Altria",
-    "ticker": "MO"
-  },
-  {
-    "id": "boeing",
-    "name": "Boeing",
-    "ticker": "BA"
-  },
-  {
-    "id": "mckesson",
-    "name": "McKesson",
-    "ticker": "MCK"
-  },
-  {
-    "id": "uber",
-    "name": "Uber",
-    "ticker": "UBER"
-  },
-  {
-    "id": "adp",
-    "name": "ADP",
-    "ticker": "ADP"
-  },
-  {
-    "id": "salesforce",
-    "name": "Salesforce",
-    "ticker": "CRM"
-  },
-  {
-    "id": "lowes",
-    "name": "Lowe's",
-    "ticker": "LOW"
-  },
-  {
-    "id": "southern-copper",
-    "name": "Southern Copper",
-    "ticker": "SCCO"
-  },
-  {
-    "id": "starbucks",
-    "name": "Starbucks",
-    "ticker": "SBUX"
-  },
-  {
-    "id": "parker-hannifin",
-    "name": "Parker-Hannifin",
-    "ticker": "PH"
-  },
-  {
-    "id": "bristol-myers-squibb",
-    "name": "Bristol Myers Squibb",
-    "ticker": "BMY"
-  },
-  {
-    "id": "cme-group",
-    "name": "CME Group",
-    "ticker": "CME"
-  },
-  {
-    "id": "stryker",
-    "name": "Stryker",
-    "ticker": "SYK"
-  },
-  {
-    "id": "booking",
-    "name": "Booking",
-    "ticker": "BKNG"
-  },
-  {
-    "id": "newmont",
-    "name": "Newmont",
-    "ticker": "NEM"
-  },
-  {
-    "id": "airbnb",
-    "name": "Airbnb",
-    "ticker": "ABNB"
-  },
-  {
-    "id": "regeneron",
-    "name": "Regeneron",
-    "ticker": "REGN"
-  },
-  {
-    "id": "hca-healthcare",
-    "name": "HCA Healthcare",
-    "ticker": "HCA"
-  },
-  {
-    "id": "snowflake",
-    "name": "Snowflake",
-    "ticker": "SNOW"
-  },
-  {
-    "id": "equinix",
-    "name": "Equinix",
-    "ticker": "EQIX"
-  },
-  {
-    "id": "marriott",
-    "name": "Marriott",
-    "ticker": "MAR"
-  },
-  {
-    "id": "capital-one",
-    "name": "Capital One",
-    "ticker": "COF"
-  },
-  {
-    "id": "general-dynamics",
-    "name": "General Dynamics",
-    "ticker": "GD"
-  },
-  {
-    "id": "cvs-health",
-    "name": "CVS Health",
-    "ticker": "CVS"
-  },
-  {
-    "id": "valero",
-    "name": "Valero",
-    "ticker": "VLO"
-  },
-  {
-    "id": "marsh",
-    "name": "Marsh",
-    "ticker": "MRSH"
-  },
-  {
-    "id": "intercontinental-exchange",
-    "name": "Intercontinental Exchange",
-    "ticker": "ICE"
-  },
-  {
-    "id": "moderna",
-    "name": "Moderna",
-    "ticker": "MRNA"
-  },
-  {
-    "id": "quanta-services",
-    "name": "Quanta Services",
-    "ticker": "PWR"
-  },
-  {
-    "id": "marathon-petroleum",
-    "name": "Marathon Petroleum",
-    "ticker": "MPC"
-  },
-  {
-    "id": "sandisk",
-    "name": "Sandisk",
-    "ticker": "SNDK"
-  },
-  {
-    "id": "howmet",
-    "name": "Howmet",
-    "ticker": "HWM"
-  },
-  {
-    "id": "phillips-66",
-    "name": "Phillips 66",
-    "ticker": "PSX"
-  },
-  {
-    "id": "comcast",
-    "name": "Comcast",
-    "ticker": "CMCSA"
-  },
-  {
-    "id": "three-m",
-    "name": "3M",
-    "ticker": "MMM"
-  },
-  {
-    "id": "waste-management",
-    "name": "Waste Management",
-    "ticker": "WM"
-  },
-  {
-    "id": "bny",
-    "name": "BNY",
-    "ticker": "BNY"
-  },
-  {
-    "id": "american-tower",
-    "name": "American Tower",
-    "ticker": "AMT"
-  },
-  {
-    "id": "motorola-solutions",
-    "name": "Motorola Solutions",
-    "ticker": "MSI"
-  },
-  {
-    "id": "corning",
-    "name": "Corning",
-    "ticker": "GLW"
-  },
-  {
-    "id": "csx",
-    "name": "CSX",
-    "ticker": "CSX"
-  },
-  {
-    "id": "cintas",
-    "name": "Cintas",
-    "ticker": "CTAS"
-  },
-  {
-    "id": "emerson",
-    "name": "Emerson",
-    "ticker": "EMR"
-  },
-  {
-    "id": "monster-beverage",
-    "name": "Monster Beverage",
-    "ticker": "MNST"
-  },
-  {
-    "id": "ecolab",
-    "name": "Ecolab",
-    "ticker": "ECL"
-  },
-  {
-    "id": "simon-property",
-    "name": "Simon Property",
-    "ticker": "SPG"
-  },
-  {
-    "id": "sherwin-williams",
-    "name": "Sherwin-Williams",
-    "ticker": "SHW"
-  },
-  {
-    "id": "elevance-health",
-    "name": "Elevance Health",
-    "ticker": "ELV"
-  },
-  {
-    "id": "moodys",
-    "name": "Moody's",
-    "ticker": "MCO"
-  },
-  {
-    "id": "servicenow",
-    "name": "ServiceNow",
-    "ticker": "NOW"
-  },
-  {
-    "id": "royal-caribbean",
-    "name": "Royal Caribbean",
-    "ticker": "RCL"
-  },
-  {
-    "id": "northrop-grumman",
-    "name": "Northrop Grumman",
-    "ticker": "NOC"
-  },
-  {
-    "id": "adobe",
-    "name": "Adobe",
-    "ticker": "ADBE"
-  },
-  {
-    "id": "mondelez",
-    "name": "Mondelez",
-    "ticker": "MDLZ"
-  },
-  {
-    "id": "pnc",
-    "name": "PNC",
-    "ticker": "PNC"
-  },
-  {
-    "id": "illinois-tool-works",
-    "name": "Illinois Tool Works",
-    "ticker": "ITW"
-  },
-  {
-    "id": "hilton",
-    "name": "Hilton",
-    "ticker": "HLT"
-  },
-  {
-    "id": "travelers",
-    "name": "Travelers",
-    "ticker": "TRV"
-  },
-  {
-    "id": "general-motors",
-    "name": "General Motors",
-    "ticker": "GM"
-  }
+        {
+                "id": "apple",
+                "name": "Apple",
+                "ticker": "AAPL"
+        },
+        {
+                "id": "microsoft",
+                "name": "Microsoft",
+                "ticker": "MSFT"
+        },
+        {
+                "id": "coca-cola",
+                "name": "Coca-Cola",
+                "ticker": "KO"
+        },
+        {
+                "id": "alphabet",
+                "name": "Alphabet",
+                "ticker": "GOOGL"
+        },
+        {
+                "id": "costco",
+                "name": "Costco",
+                "ticker": "COST"
+        },
+        {
+                "id": "us-bancorp",
+                "name": "US Bancorp",
+                "ticker": "USB"
+        },
+        {
+                "id": "rivian",
+                "name": "Rivian",
+                "ticker": "RIVN"
+        },
+        {
+                "id": "ups",
+                "name": "UPS",
+                "ticker": "UPS"
+        },
+        {
+                "id": "verizon",
+                "name": "Verizon",
+                "ticker": "VZ"
+        },
+        {
+                "id": "yeti",
+                "name": "YETI",
+                "ticker": "YETI"
+        },
+        {
+                "id": "chubb",
+                "name": "Chubb",
+                "ticker": "CB"
+        },
+        {
+                "id": "duke-energy",
+                "name": "Duke Energy",
+                "ticker": "DUK"
+        },
+        {
+                "id": "delta",
+                "name": "Delta Air Lines",
+                "ticker": "DAL"
+        },
+        {
+                "id": "celsius",
+                "name": "Celsius",
+                "ticker": "CELH"
+        },
+        {
+                "id": "mcdonalds",
+                "name": "McDonald’s",
+                "ticker": "MCD"
+        },
+        {
+                "id": "synopsys",
+                "name": "Synopsys",
+                "ticker": "SNPS"
+        },
+        {
+                "id": "duolingo",
+                "name": "Duolingo",
+                "ticker": "DUOL"
+        },
+        {
+                "id": "home-depot",
+                "name": "Home Depot",
+                "ticker": "HD"
+        },
+        {
+                "id": "caterpillar",
+                "name": "Caterpillar",
+                "ticker": "CAT"
+        },
+        {
+                "id": "johnson-johnson",
+                "name": "Johnson & Johnson",
+                "ticker": "JNJ"
+        },
+        {
+                "id": "nvidia",
+                "name": "NVIDIA",
+                "ticker": "NVDA"
+        },
+        {
+                "id": "netflix",
+                "name": "Netflix",
+                "ticker": "NFLX"
+        },
+        {
+                "id": "nike",
+                "name": "Nike",
+                "ticker": "NKE"
+        },
+        {
+                "id": "union-pacific",
+                "name": "Union Pacific",
+                "ticker": "UNP"
+        },
+        {
+                "id": "chipotle",
+                "name": "Chipotle",
+                "ticker": "CMG"
+        },
+        {
+                "id": "amazon",
+                "name": "Amazon",
+                "ticker": "AMZN"
+        },
+        {
+                "id": "broadcom",
+                "name": "Broadcom",
+                "ticker": "AVGO"
+        },
+        {
+                "id": "meta",
+                "name": "Meta",
+                "ticker": "META"
+        },
+        {
+                "id": "tesla",
+                "name": "Tesla",
+                "ticker": "TSLA"
+        },
+        {
+                "id": "eli-lilly",
+                "name": "Eli Lilly",
+                "ticker": "LLY"
+        },
+        {
+                "id": "walmart",
+                "name": "Walmart",
+                "ticker": "WMT"
+        },
+        {
+                "id": "micron",
+                "name": "Micron",
+                "ticker": "MU"
+        },
+        {
+                "id": "jpmorgan",
+                "name": "JPMorgan Chase",
+                "ticker": "JPM"
+        },
+        {
+                "id": "amd",
+                "name": "AMD",
+                "ticker": "AMD"
+        },
+        {
+                "id": "mastercard",
+                "name": "Mastercard",
+                "ticker": "MA"
+        },
+        {
+                "id": "cisco",
+                "name": "Cisco",
+                "ticker": "CSCO"
+        },
+        {
+                "id": "abbvie",
+                "name": "AbbVie",
+                "ticker": "ABBV"
+        },
+        {
+                "id": "palantir",
+                "name": "Palantir",
+                "ticker": "PLTR"
+        },
+        {
+                "id": "palo-alto-networks",
+                "name": "Palo Alto Networks",
+                "ticker": "PANW"
+        },
+        {
+                "id": "chevron",
+                "name": "Chevron",
+                "ticker": "CVX"
+        },
+        {
+                "id": "procter-gamble",
+                "name": "Procter & Gamble",
+                "ticker": "PG"
+        },
+        {
+                "id": "oracle",
+                "name": "Oracle",
+                "ticker": "ORCL"
+        },
+        {
+                "id": "ge-aerospace",
+                "name": "GE Aerospace",
+                "ticker": "GE"
+        },
+        {
+                "id": "merck",
+                "name": "Merck",
+                "ticker": "MRK"
+        },
+        {
+                "id": "bank-of-america",
+                "name": "Bank of America",
+                "ticker": "BAC"
+        },
+        {
+                "id": "unitedhealth",
+                "name": "UnitedHealth",
+                "ticker": "UNH"
+        },
+        {
+                "id": "intel",
+                "name": "Intel",
+                "ticker": "INTC"
+        },
+        {
+                "id": "arista",
+                "name": "Arista",
+                "ticker": "ANET"
+        },
+        {
+                "id": "philip-morris",
+                "name": "Philip Morris",
+                "ticker": "PM"
+        },
+        {
+                "id": "rtx",
+                "name": "RTX",
+                "ticker": "RTX"
+        },
+        {
+                "id": "thermo-fisher",
+                "name": "Thermo Fisher",
+                "ticker": "TMO"
+        },
+        {
+                "id": "ibm",
+                "name": "IBM",
+                "ticker": "IBM"
+        },
+        {
+                "id": "texas-instruments",
+                "name": "Texas Instruments",
+                "ticker": "TXN"
+        },
+        {
+                "id": "crowdstrike",
+                "name": "CrowdStrike",
+                "ticker": "CRWD"
+        },
+        {
+                "id": "morgan-stanley",
+                "name": "Morgan Stanley",
+                "ticker": "MS"
+        },
+        {
+                "id": "amgen",
+                "name": "Amgen",
+                "ticker": "AMGN"
+        },
+        {
+                "id": "wells-fargo",
+                "name": "Wells Fargo",
+                "ticker": "WFC"
+        },
+        {
+                "id": "goldman-sachs",
+                "name": "Goldman Sachs",
+                "ticker": "GS"
+        },
+        {
+                "id": "applied-materials",
+                "name": "Applied Materials",
+                "ticker": "AMAT"
+        },
+        {
+                "id": "disney",
+                "name": "Disney",
+                "ticker": "DIS"
+        },
+        {
+                "id": "dell",
+                "name": "Dell",
+                "ticker": "DELL"
+        },
+        {
+                "id": "lam-research",
+                "name": "Lam Research",
+                "ticker": "LRCX"
+        },
+        {
+                "id": "ge-vernova",
+                "name": "GE Vernova",
+                "ticker": "GEV"
+        },
+        {
+                "id": "american-express",
+                "name": "American Express",
+                "ticker": "AXP"
+        },
+        {
+                "id": "gilead-sciences",
+                "name": "Gilead Sciences",
+                "ticker": "GILD"
+        },
+        {
+                "id": "welltower",
+                "name": "Welltower",
+                "ticker": "WELL"
+        },
+        {
+                "id": "amphenol",
+                "name": "Amphenol",
+                "ticker": "APH"
+        },
+        {
+                "id": "pepsico",
+                "name": "PepsiCo",
+                "ticker": "PEP"
+        },
+        {
+                "id": "abbott",
+                "name": "Abbott",
+                "ticker": "ABT"
+        },
+        {
+                "id": "t-mobile-us",
+                "name": "T-Mobile US",
+                "ticker": "TMUS"
+        },
+        {
+                "id": "kla",
+                "name": "KLA",
+                "ticker": "KLAC"
+        },
+        {
+                "id": "qualcomm",
+                "name": "Qualcomm",
+                "ticker": "QCOM"
+        },
+        {
+                "id": "blackrock",
+                "name": "BlackRock",
+                "ticker": "BLK"
+        },
+        {
+                "id": "analog-devices",
+                "name": "Analog Devices",
+                "ticker": "ADI"
+        },
+        {
+                "id": "deere",
+                "name": "Deere",
+                "ticker": "DE"
+        },
+        {
+                "id": "danaher",
+                "name": "Danaher",
+                "ticker": "DHR"
+        },
+        {
+                "id": "applovin",
+                "name": "AppLovin",
+                "ticker": "APP"
+        },
+        {
+                "id": "charles-schwab",
+                "name": "Charles Schwab",
+                "ticker": "SCHW"
+        },
+        {
+                "id": "att",
+                "name": "AT&T",
+                "ticker": "T"
+        },
+        {
+                "id": "conocophillips",
+                "name": "ConocoPhillips",
+                "ticker": "COP"
+        },
+        {
+                "id": "tjx",
+                "name": "TJX",
+                "ticker": "TJX"
+        },
+        {
+                "id": "pfizer",
+                "name": "Pfizer",
+                "ticker": "PFE"
+        },
+        {
+                "id": "intuitive-surgical",
+                "name": "Intuitive Surgical",
+                "ticker": "ISRG"
+        },
+        {
+                "id": "fortinet",
+                "name": "Fortinet",
+                "ticker": "FTNT"
+        },
+        {
+                "id": "marvell",
+                "name": "Marvell",
+                "ticker": "MRVL"
+        },
+        {
+                "id": "lockheed-martin",
+                "name": "Lockheed Martin",
+                "ticker": "LMT"
+        },
+        {
+                "id": "cloudflare",
+                "name": "Cloudflare",
+                "ticker": "NET"
+        },
+        {
+                "id": "sp-global",
+                "name": "S&P Global",
+                "ticker": "SPGI"
+        },
+        {
+                "id": "western-digital",
+                "name": "Western Digital",
+                "ticker": "WDC"
+        },
+        {
+                "id": "vertex-pharmaceuticals",
+                "name": "Vertex Pharmaceuticals",
+                "ticker": "VRTX"
+        },
+        {
+                "id": "progressive",
+                "name": "Progressive",
+                "ticker": "PGR"
+        },
+        {
+                "id": "altria",
+                "name": "Altria",
+                "ticker": "MO"
+        },
+        {
+                "id": "boeing",
+                "name": "Boeing",
+                "ticker": "BA"
+        },
+        {
+                "id": "mckesson",
+                "name": "McKesson",
+                "ticker": "MCK"
+        },
+        {
+                "id": "uber",
+                "name": "Uber",
+                "ticker": "UBER"
+        },
+        {
+                "id": "adp",
+                "name": "ADP",
+                "ticker": "ADP"
+        },
+        {
+                "id": "salesforce",
+                "name": "Salesforce",
+                "ticker": "CRM"
+        },
+        {
+                "id": "lowes",
+                "name": "Lowe's",
+                "ticker": "LOW"
+        },
+        {
+                "id": "southern-copper",
+                "name": "Southern Copper",
+                "ticker": "SCCO"
+        },
+        {
+                "id": "starbucks",
+                "name": "Starbucks",
+                "ticker": "SBUX"
+        },
+        {
+                "id": "parker-hannifin",
+                "name": "Parker-Hannifin",
+                "ticker": "PH"
+        },
+        {
+                "id": "bristol-myers-squibb",
+                "name": "Bristol Myers Squibb",
+                "ticker": "BMY"
+        },
+        {
+                "id": "cme-group",
+                "name": "CME Group",
+                "ticker": "CME"
+        },
+        {
+                "id": "stryker",
+                "name": "Stryker",
+                "ticker": "SYK"
+        },
+        {
+                "id": "booking",
+                "name": "Booking",
+                "ticker": "BKNG"
+        },
+        {
+                "id": "newmont",
+                "name": "Newmont",
+                "ticker": "NEM"
+        },
+        {
+                "id": "airbnb",
+                "name": "Airbnb",
+                "ticker": "ABNB"
+        },
+        {
+                "id": "regeneron",
+                "name": "Regeneron",
+                "ticker": "REGN"
+        },
+        {
+                "id": "hca-healthcare",
+                "name": "HCA Healthcare",
+                "ticker": "HCA"
+        },
+        {
+                "id": "snowflake",
+                "name": "Snowflake",
+                "ticker": "SNOW"
+        },
+        {
+                "id": "equinix",
+                "name": "Equinix",
+                "ticker": "EQIX"
+        },
+        {
+                "id": "marriott",
+                "name": "Marriott",
+                "ticker": "MAR"
+        },
+        {
+                "id": "capital-one",
+                "name": "Capital One",
+                "ticker": "COF"
+        },
+        {
+                "id": "general-dynamics",
+                "name": "General Dynamics",
+                "ticker": "GD"
+        },
+        {
+                "id": "cvs-health",
+                "name": "CVS Health",
+                "ticker": "CVS"
+        },
+        {
+                "id": "valero",
+                "name": "Valero",
+                "ticker": "VLO"
+        },
+        {
+                "id": "marsh",
+                "name": "Marsh",
+                "ticker": "MRSH"
+        },
+        {
+                "id": "intercontinental-exchange",
+                "name": "Intercontinental Exchange",
+                "ticker": "ICE"
+        },
+        {
+                "id": "moderna",
+                "name": "Moderna",
+                "ticker": "MRNA"
+        },
+        {
+                "id": "quanta-services",
+                "name": "Quanta Services",
+                "ticker": "PWR"
+        },
+        {
+                "id": "marathon-petroleum",
+                "name": "Marathon Petroleum",
+                "ticker": "MPC"
+        },
+        {
+                "id": "sandisk",
+                "name": "Sandisk",
+                "ticker": "SNDK"
+        },
+        {
+                "id": "howmet",
+                "name": "Howmet",
+                "ticker": "HWM"
+        },
+        {
+                "id": "phillips-66",
+                "name": "Phillips 66",
+                "ticker": "PSX"
+        },
+        {
+                "id": "comcast",
+                "name": "Comcast",
+                "ticker": "CMCSA"
+        },
+        {
+                "id": "three-m",
+                "name": "3M",
+                "ticker": "MMM"
+        },
+        {
+                "id": "waste-management",
+                "name": "Waste Management",
+                "ticker": "WM"
+        },
+        {
+                "id": "bny",
+                "name": "BNY",
+                "ticker": "BNY"
+        },
+        {
+                "id": "american-tower",
+                "name": "American Tower",
+                "ticker": "AMT"
+        },
+        {
+                "id": "motorola-solutions",
+                "name": "Motorola Solutions",
+                "ticker": "MSI"
+        },
+        {
+                "id": "corning",
+                "name": "Corning",
+                "ticker": "GLW"
+        },
+        {
+                "id": "csx",
+                "name": "CSX",
+                "ticker": "CSX"
+        },
+        {
+                "id": "cintas",
+                "name": "Cintas",
+                "ticker": "CTAS"
+        },
+        {
+                "id": "emerson",
+                "name": "Emerson",
+                "ticker": "EMR"
+        },
+        {
+                "id": "monster-beverage",
+                "name": "Monster Beverage",
+                "ticker": "MNST"
+        },
+        {
+                "id": "ecolab",
+                "name": "Ecolab",
+                "ticker": "ECL"
+        },
+        {
+                "id": "simon-property",
+                "name": "Simon Property",
+                "ticker": "SPG"
+        },
+        {
+                "id": "sherwin-williams",
+                "name": "Sherwin-Williams",
+                "ticker": "SHW"
+        },
+        {
+                "id": "elevance-health",
+                "name": "Elevance Health",
+                "ticker": "ELV"
+        },
+        {
+                "id": "moodys",
+                "name": "Moody's",
+                "ticker": "MCO"
+        },
+        {
+                "id": "servicenow",
+                "name": "ServiceNow",
+                "ticker": "NOW"
+        },
+        {
+                "id": "royal-caribbean",
+                "name": "Royal Caribbean",
+                "ticker": "RCL"
+        },
+        {
+                "id": "northrop-grumman",
+                "name": "Northrop Grumman",
+                "ticker": "NOC"
+        },
+        {
+                "id": "adobe",
+                "name": "Adobe",
+                "ticker": "ADBE"
+        },
+        {
+                "id": "mondelez",
+                "name": "Mondelez",
+                "ticker": "MDLZ"
+        },
+        {
+                "id": "pnc",
+                "name": "PNC",
+                "ticker": "PNC"
+        },
+        {
+                "id": "illinois-tool-works",
+                "name": "Illinois Tool Works",
+                "ticker": "ITW"
+        },
+        {
+                "id": "hilton",
+                "name": "Hilton",
+                "ticker": "HLT"
+        },
+        {
+                "id": "travelers",
+                "name": "Travelers",
+                "ticker": "TRV"
+        },
+        {
+                "id": "general-motors",
+                "name": "General Motors",
+                "ticker": "GM"
+        },
+        {
+                "id": "doordash",
+                "name": "DoorDash",
+                "ticker": "DASH"
+        },
+        {
+                "id": "cadence",
+                "name": "Cadence",
+                "ticker": "CDNS"
+        },
+        {
+                "id": "eog-resources",
+                "name": "EOG Resources",
+                "ticker": "EOG"
+        },
+        {
+                "id": "colgate-palmolive",
+                "name": "Colgate-Palmolive",
+                "ticker": "CL"
+        },
+        {
+                "id": "kinder-morgan",
+                "name": "Kinder Morgan",
+                "ticker": "KMI"
+        },
+        {
+                "id": "republic-services",
+                "name": "Republic Services",
+                "ticker": "RSG"
+        },
+        {
+                "id": "intuit",
+                "name": "Intuit",
+                "ticker": "INTU"
+        },
+        {
+                "id": "norfolk-southern",
+                "name": "Norfolk Southern",
+                "ticker": "NSC"
+        },
+        {
+                "id": "arthur-j-gallagher",
+                "name": "Arthur J. Gallagher",
+                "ticker": "AJG"
+        },
+        {
+                "id": "oreilly-automotive",
+                "name": "O'Reilly Automotive",
+                "ticker": "ORLY"
+        },
+        {
+                "id": "target",
+                "name": "Target",
+                "ticker": "TGT"
+        },
+        {
+                "id": "vertiv",
+                "name": "Vertiv",
+                "ticker": "VRT"
+        },
+        {
+                "id": "datadog",
+                "name": "Datadog",
+                "ticker": "DDOG"
+        },
+        {
+                "id": "transdigm",
+                "name": "TransDigm",
+                "ticker": "TDG"
+        },
+        {
+                "id": "monolithic-power-systems",
+                "name": "Monolithic Power Systems",
+                "ticker": "MPWR"
+        },
+        {
+                "id": "slb",
+                "name": "SLB",
+                "ticker": "SLB"
+        },
+        {
+                "id": "cencora",
+                "name": "Cencora",
+                "ticker": "COR"
+        },
+        {
+                "id": "robinhood",
+                "name": "Robinhood",
+                "ticker": "HOOD"
+        },
+        {
+                "id": "boston-scientific",
+                "name": "Boston Scientific",
+                "ticker": "BSX"
+        },
+        {
+                "id": "targa-resources",
+                "name": "Targa Resources",
+                "ticker": "TRGP"
+        },
+        {
+                "id": "grainger",
+                "name": "Grainger",
+                "ticker": "GWW"
+        },
+        {
+                "id": "hewlett-packard-enterprise",
+                "name": "Hewlett Packard Enterprise",
+                "ticker": "HPE"
+        },
+        {
+                "id": "air-products",
+                "name": "Air Products",
+                "ticker": "APD"
+        },
+        {
+                "id": "allstate",
+                "name": "Allstate",
+                "ticker": "ALL"
+        },
+        {
+                "id": "cheniere-energy",
+                "name": "Cheniere Energy",
+                "ticker": "LNG"
+        },
+        {
+                "id": "nasdaq",
+                "name": "Nasdaq",
+                "ticker": "NDAQ"
+        },
+        {
+                "id": "bloom-energy",
+                "name": "Bloom Energy",
+                "ticker": "BE"
+        },
+        {
+                "id": "nucor",
+                "name": "Nucor",
+                "ticker": "NUE"
+        },
+        {
+                "id": "ross-stores",
+                "name": "Ross Stores",
+                "ticker": "ROST"
+        },
+        {
+                "id": "public-storage",
+                "name": "Public Storage",
+                "ticker": "PSA"
+        },
+        {
+                "id": "edwards-lifesciences",
+                "name": "Edwards Lifesciences",
+                "ticker": "EW"
+        },
+        {
+                "id": "fastenal",
+                "name": "Fastenal",
+                "ticker": "FAST"
+        },
+        {
+                "id": "oneok",
+                "name": "ONEOK",
+                "ticker": "OKE"
+        },
+        {
+                "id": "metlife",
+                "name": "MetLife",
+                "ticker": "MET"
+        },
+        {
+                "id": "becton-dickinson",
+                "name": "Becton Dickinson",
+                "ticker": "BDX"
+        },
+        {
+                "id": "idexx-laboratories",
+                "name": "IDEXX Laboratories",
+                "ticker": "IDXX"
+        },
+        {
+                "id": "aflac",
+                "name": "Aflac",
+                "ticker": "AFL"
+        },
+        {
+                "id": "realty-income",
+                "name": "Realty Income",
+                "ticker": "O"
+        },
+        {
+                "id": "paccar",
+                "name": "Paccar",
+                "ticker": "PCAR"
+        },
+        {
+                "id": "roblox",
+                "name": "Roblox",
+                "ticker": "RBLX"
+        },
+        {
+                "id": "ametek",
+                "name": "Ametek",
+                "ticker": "AME"
+        },
+        {
+                "id": "occidental-petroleum",
+                "name": "Occidental Petroleum",
+                "ticker": "OXY"
+        },
+        {
+                "id": "keysight",
+                "name": "Keysight",
+                "ticker": "KEYS"
+        },
+        {
+                "id": "humana",
+                "name": "Humana",
+                "ticker": "HUM"
+        },
+        {
+                "id": "agilent",
+                "name": "Agilent",
+                "ticker": "A"
+        },
+        {
+                "id": "diamondback-energy",
+                "name": "Diamondback Energy",
+                "ticker": "FANG"
+        },
+        {
+                "id": "xcel-energy",
+                "name": "Xcel Energy",
+                "ticker": "XEL"
+        },
+        {
+                "id": "wabtec",
+                "name": "Wabtec",
+                "ticker": "WAB"
+        }
 ]

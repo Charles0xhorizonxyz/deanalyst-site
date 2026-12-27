@@ -1,0 +1,172 @@
+{
+  "id": "robinhood",
+  "name": "Robinhood",
+  "ticker": "HOOD",
+  "cik": 1783879,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001783879, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 1815000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": -3687000000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 1358000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": -1028000000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 1865000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": -541000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 2951000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 1411000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 4473000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 1883000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 471000000,
+      "netIncome": 30000000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 618000000,
+      "netIncome": 157000000,
+      "derived": false,
+      "fcf": -31000000,
+      "kept": 188000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 682000000,
+      "netIncome": 188000000,
+      "derived": false,
+      "fcf": -47000000,
+      "kept": 235000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 637000000,
+      "netIncome": 150000000,
+      "derived": false,
+      "fcf": 65000000,
+      "kept": 85000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 1014000000,
+      "netIncome": 916000000,
+      "derived": true,
+      "fcf": 150000000,
+      "kept": 766000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 927000000,
+      "netIncome": 336000000,
+      "derived": false,
+      "fcf": 356000000,
+      "kept": -20000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 989000000,
+      "netIncome": 386000000,
+      "derived": false,
+      "fcf": 274000000,
+      "kept": 112000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 1274000000,
+      "netIncome": 556000000,
+      "derived": false,
+      "fcf": 61000000,
+      "kept": 495000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 1283000000,
+      "netIncome": 605000000,
+      "derived": true,
+      "fcf": 22000000,
+      "kept": 583000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 1067000000,
+      "netIncome": 350000000,
+      "derived": false,
+      "fcf": -193000000,
+      "kept": 543000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 1308000000,
+      "netIncome": 561000000,
+      "derived": false,
+      "fcf": 696000000,
+      "kept": -135000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 1424000000,
+      "netIncome": 468000000,
+      "derived": false,
+      "fcf": -68000000,
+      "kept": 536000000,
+      "preferred": 0
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 4473000000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "cash": 4261000000,
+    "debt": 0,
+    "equity": 9151000000,
+    "netCash": 4261000000,
+    "shares": 911000000,
+    "sharesAsOf": "2026-09-30",
+    "sharesSource": "diluted average, last 10-Q",
+    "sharesDiluted": 911000000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.10673624288425047,
+    "capex": null,
+    "depreciation": 86000000,
+    "reinvestRateObserved": null
+  }
+}

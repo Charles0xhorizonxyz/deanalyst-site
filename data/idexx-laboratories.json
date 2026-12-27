@@ -1,0 +1,183 @@
+{
+  "id": "idexx-laboratories",
+  "name": "IDEXX Laboratories",
+  "ticker": "IDXX",
+  "cik": 874716,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000874716, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 3215360000,
+      "operatingIncome": 932028000,
+      "operatingMargin": 0.289867386544586,
+      "netIncome": 744845000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 3367324000,
+      "operatingIncome": 898765000,
+      "operatingMargin": 0.2669077879051734,
+      "netIncome": 679089000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 3660953000,
+      "operatingIncome": 1097128000,
+      "operatingMargin": 0.2996837162345433,
+      "netIncome": 845042000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 3897504000,
+      "operatingIncome": 1128337000,
+      "operatingMargin": 0.28950246106225935,
+      "netIncome": 887867000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 4303702000,
+      "operatingIncome": 1360031000,
+      "operatingMargin": 0.316014212879981,
+      "netIncome": 1059464000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 901601000,
+      "netIncome": 194521000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 964095000,
+      "netIncome": 235579000,
+      "derived": false,
+      "fcf": 153912000,
+      "cfo": 198585000,
+      "capex": 30273000,
+      "stockPay": 14400000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 1003578000,
+      "netIncome": 203298000,
+      "derived": false,
+      "fcf": 199307000,
+      "cfo": 248312000,
+      "capex": 33305000,
+      "stockPay": 15700000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 975543000,
+      "netIncome": 232841000,
+      "derived": false,
+      "fcf": 176090000,
+      "cfo": 220079000,
+      "capex": 28089000,
+      "stockPay": 15900000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 954288000,
+      "netIncome": 216149000,
+      "derived": true,
+      "fcf": 218512000,
+      "cfo": 262025000,
+      "capex": 29255000,
+      "stockPay": 14258000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 998427000,
+      "netIncome": 242677000,
+      "derived": false,
+      "fcf": 193321000,
+      "cfo": 237962000,
+      "capex": 30026000,
+      "stockPay": 14615000
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 1109457000,
+      "netIncome": 293989000,
+      "derived": false,
+      "fcf": 136741000,
+      "cfo": 185743000,
+      "capex": 34102000,
+      "stockPay": 14900000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 1105239000,
+      "netIncome": 274610000,
+      "derived": false,
+      "fcf": 356826000,
+      "cfo": 402340000,
+      "capex": 31114000,
+      "stockPay": 14400000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 1090579000,
+      "netIncome": 248188000,
+      "derived": true,
+      "fcf": 310215000,
+      "cfo": 355760000,
+      "capex": 29434000,
+      "stockPay": 16111000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 1140820000,
+      "netIncome": 278446000,
+      "derived": false,
+      "fcf": 217924000,
+      "cfo": 266248000,
+      "capex": 31984000,
+      "stockPay": 16340000
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 1216585000,
+      "netIncome": 338412000,
+      "derived": false,
+      "fcf": 306416000,
+      "cfo": 347162000,
+      "capex": 24646000,
+      "stockPay": 16100000
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 1214237000,
+      "netIncome": 317145000,
+      "derived": false,
+      "fcf": 404587000,
+      "cfo": 449717000,
+      "capex": 28930000,
+      "stockPay": 16200000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 4303702000,
+    "operatingIncome": 1360031000,
+    "operatingMargin": 0.316014212879981,
+    "cash": 180070000,
+    "debt": 450000000,
+    "equity": 1605383000,
+    "netCash": -269930000,
+    "shares": 78786265,
+    "sharesAsOf": "2026-10-28",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 79049000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.19991481578535994,
+    "capex": 124676000,
+    "depreciation": 145183000,
+    "reinvestRateObserved": -0.018845909249148144
+  }
+}

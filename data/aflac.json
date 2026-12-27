@@ -1,0 +1,172 @@
+{
+  "id": "aflac",
+  "name": "Aflac",
+  "ticker": "AFL",
+  "cik": 4977,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000004977, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 21554000000,
+      "operatingIncome": 4934000000,
+      "operatingMargin": 0.22891342674213602,
+      "netIncome": 4231000000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 19140000000,
+      "operatingIncome": 4157000000,
+      "operatingMargin": 0.21718913270637408,
+      "netIncome": 4418000000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 18701000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 4659000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 18927000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 5443000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 17164000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 3646000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 3777000000,
+      "netIncome": 268000000,
+      "derived": false
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 5436000000,
+      "netIncome": 1879000000,
+      "derived": false,
+      "fcf": 745000000,
+      "kept": 1134000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 5138000000,
+      "netIncome": 1755000000,
+      "derived": false,
+      "fcf": 1055000000,
+      "kept": 700000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 2949000000,
+      "netIncome": -93000000,
+      "derived": false,
+      "fcf": 739000000,
+      "kept": -832000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 5404000000,
+      "netIncome": 1902000000,
+      "derived": true,
+      "fcf": 634000000,
+      "kept": 1268000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 3398000000,
+      "netIncome": 29000000,
+      "derived": false,
+      "fcf": 1206000000,
+      "kept": -1177000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 4160000000,
+      "netIncome": 599000000,
+      "derived": false,
+      "fcf": 1130000000,
+      "kept": -531000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 4740000000,
+      "netIncome": 1639000000,
+      "derived": false,
+      "fcf": 151000000,
+      "kept": 1488000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 4866000000,
+      "netIncome": 1379000000,
+      "derived": true,
+      "fcf": 577000000,
+      "kept": 802000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 4346000000,
+      "netIncome": 1019000000,
+      "derived": false,
+      "fcf": 548000000,
+      "kept": 471000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 4117000000,
+      "netIncome": 825000000,
+      "derived": false,
+      "fcf": 474000000,
+      "kept": 351000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 3271000000,
+      "netIncome": 303000000,
+      "derived": false,
+      "fcf": 1332000000,
+      "kept": -1029000000,
+      "preferred": 0
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 17164000000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "cash": 6245000000,
+    "debt": 8409000000,
+    "equity": 29490000000,
+    "netCash": -2164000000,
+    "shares": 494607060,
+    "sharesAsOf": "2026-10-27",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 498684000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.1956761526582837,
+    "capex": null,
+    "depreciation": 36000000,
+    "reinvestRateObserved": null
+  }
+}

@@ -54,7 +54,7 @@ function ofCompany(all, company) {
 }
 export function latestOfEach(all, company) {
   const latest = new Map();
-  for (const v of ofCompany(all, company)) if (!(latest.get(v.analyst)?.date >= v.date)) latest.set(v.analyst, v);
+  for (const v of ofCompany(all, company)) if (!v.left && !(latest.get(v.analyst)?.date >= v.date)) latest.set(v.analyst, v);
   return [...latest.values()];
 }
 

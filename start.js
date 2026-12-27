@@ -72,6 +72,19 @@ export function cashWindow(quarters) {
 }
 /** The profit of a quarter that belongs to the common shares. A bank's preferred dividends are already set apart in its free cash flow. */
 export const ownProfit = (x) => x.netIncome - (x.kept == null ? x.preferred ?? 0 : 0);
+/**
+ * The usual net profit margin: the middle of the last 8 quarters, so that a one-off counts for little. A seasonal company, where each quarter
+ * looks like the same one a year before, earns much of its year in one of them and the middle misses it (Intuit, decision 172): when both years
+ * lie on the same side of the middle, the nearer year is taken.
+ */
+export function usualMargin(quarters) {
+  const q = quarters.slice(-8), ms = q.map((x) => ownProfit(x) / x.revenue), s = [...ms].sort((a, b) => a - b), n = s.length;
+  const middle = n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+  if (n < 8) return middle;
+  const seasonal = [0, 1, 2, 3].every((i) => Math.abs(ms[i + 4] - ms[i]) <= (s[7] - s[0]) / 4);
+  const year = (xs) => xs.reduce((t, x) => t + ownProfit(x), 0) / xs.reduce((t, x) => t + x.revenue, 0), off = [year(q.slice(0, 4)) - middle, year(q.slice(4)) - middle];
+  return seasonal && off[0] * off[1] > 0 && Math.min(...off.map(Math.abs)) > 0.01 ? middle + (Math.abs(off[0]) < Math.abs(off[1]) ? off[0] : off[1]) : middle;
+}
 /** A property company is read by the dividends it pays (decision 156): its quarters say so. */
 export const isProperty = (quarters) => quarters.some((x) => x.paid != null);
 /** The usual margin a start is built on: the usual net profit margin; for a property company its dividends, since wear of buildings hides its profit. */
