@@ -1,0 +1,139 @@
+{
+  "id": "phillips-66",
+  "name": "Phillips 66",
+  "ticker": "PSX",
+  "cik": 1534701,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001534701, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 111476000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 1317000000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 169990000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 11024000000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 147399000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 7015000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 143153000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 2117000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 132376000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 4403000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 38270000000,
+      "netIncome": 1260000000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 35811000000,
+      "netIncome": 748000000,
+      "derived": false
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 38129000000,
+      "netIncome": 1015000000,
+      "derived": false
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 35528000000,
+      "netIncome": 346000000,
+      "derived": false
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 33685000000,
+      "netIncome": 8000000,
+      "derived": true
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 30430000000,
+      "netIncome": 487000000,
+      "derived": false
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 33323000000,
+      "netIncome": 877000000,
+      "derived": false
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 34515000000,
+      "netIncome": 133000000,
+      "derived": false
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 34108000000,
+      "netIncome": 2906000000,
+      "derived": true
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 32540000000,
+      "netIncome": 207000000,
+      "derived": false
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 51004000000,
+      "netIncome": 3847000000,
+      "derived": false
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 50540000000,
+      "netIncome": 5616000000,
+      "derived": false
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 132376000000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "cash": 1116000000,
+    "debt": 19517000000,
+    "equity": 29093000000,
+    "netCash": -18401000000,
+    "shares": 390072362,
+    "sharesAsOf": "2026-09-30",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 398953000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": null,
+    "capex": null,
+    "depreciation": 3251000000,
+    "reinvestRateObserved": null
+  }
+}

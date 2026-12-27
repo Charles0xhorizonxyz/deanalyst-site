@@ -1,0 +1,139 @@
+{
+  "id": "airbnb",
+  "name": "Airbnb",
+  "ticker": "ABNB",
+  "cik": 1559720,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001559720, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 5992000000,
+      "operatingIncome": 429000000,
+      "operatingMargin": 0.0715954606141522,
+      "netIncome": -352000000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 8399000000,
+      "operatingIncome": 1802000000,
+      "operatingMargin": 0.21454935111322776,
+      "netIncome": 1893000000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 9917000000,
+      "operatingIncome": 1518000000,
+      "operatingMargin": 0.1530704850257134,
+      "netIncome": 4792000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 11102000000,
+      "operatingIncome": 2553000000,
+      "operatingMargin": 0.2299585660241398,
+      "netIncome": 2648000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 12241000000,
+      "operatingIncome": 2544000000,
+      "operatingMargin": 0.20782615799362797,
+      "netIncome": 2511000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 2218000000,
+      "netIncome": -349000000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 2142000000,
+      "netIncome": 264000000,
+      "derived": false
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 2748000000,
+      "netIncome": 555000000,
+      "derived": false
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 3732000000,
+      "netIncome": 1368000000,
+      "derived": false
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 2480000000,
+      "netIncome": 461000000,
+      "derived": true
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 2272000000,
+      "netIncome": 154000000,
+      "derived": false
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 3096000000,
+      "netIncome": 642000000,
+      "derived": false
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 4095000000,
+      "netIncome": 1374000000,
+      "derived": false
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 2778000000,
+      "netIncome": 341000000,
+      "derived": true
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 2678000000,
+      "netIncome": 160000000,
+      "derived": false
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 3608000000,
+      "netIncome": 816000000,
+      "derived": false
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 4869000000,
+      "netIncome": 1890000000,
+      "derived": false
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 12241000000,
+    "operatingIncome": 2544000000,
+    "operatingMargin": 0.20782615799362797,
+    "cash": 11014000000,
+    "debt": 1999000000,
+    "equity": 8199000000,
+    "netCash": 9015000000,
+    "shares": 597000000,
+    "sharesAsOf": "2026-09-30",
+    "sharesSource": "diluted average, last 10-Q",
+    "sharesDiluted": 597000000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.1995537137392413,
+    "capex": null,
+    "depreciation": 17000000,
+    "reinvestRateObserved": null
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "id": "simon-property",
+  "name": "Simon Property",
+  "ticker": "SPG",
+  "cik": 1063761,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001063761, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 5116789000,
+      "operatingIncome": 2413190000,
+      "operatingMargin": 0.47162194884330777,
+      "netIncome": 2568707000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 5291447000,
+      "operatingIncome": 2583553000,
+      "operatingMargin": 0.48825075636210663,
+      "netIncome": 2452385000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 5658836000,
+      "operatingIncome": 2807022000,
+      "operatingMargin": 0.49604229562404706,
+      "netIncome": 2617018000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 5963798000,
+      "operatingIncome": 3092796000,
+      "operatingMargin": 0.5185950295432541,
+      "netIncome": 2729021000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 6364505000,
+      "operatingIncome": 3175396000,
+      "operatingMargin": 0.49892269705185244,
+      "netIncome": 5364120000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 1527438000,
+      "netIncome": 859496000,
+      "derived": false
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 1442590000,
+      "netIncome": 841155000,
+      "derived": false,
+      "fcf": 635527473.75,
+      "paid": 635527473.75,
+      "cfo": 773103000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 1458266000,
+      "netIncome": 569435000,
+      "derived": false,
+      "fcf": 652077088,
+      "paid": 652077088,
+      "cfo": 1063151000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 1480710000,
+      "netIncome": 546671000,
+      "derived": false,
+      "fcf": 668623256.3,
+      "paid": 668623256.3,
+      "cfo": 892852000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 1582232000,
+      "netIncome": 771760000,
+      "derived": false,
+      "fcf": 685184089.7999998,
+      "paid": 685184089.7999998,
+      "cfo": 1085549000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 1473012000,
+      "netIncome": 477860000,
+      "derived": false,
+      "fcf": 685258207.2,
+      "paid": 685258207.2,
+      "cfo": 827218000
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 1498459000,
+      "netIncome": 643681000,
+      "derived": false,
+      "fcf": 685623231.3000001,
+      "paid": 685623231.3000001,
+      "cfo": 1215332000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 1601572000,
+      "netIncome": 702696000,
+      "derived": false,
+      "fcf": 701944055.05,
+      "paid": 701944055.05,
+      "cfo": 890260000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 1791462000,
+      "netIncome": 3539882000,
+      "derived": false,
+      "fcf": 717596860.2000004,
+      "paid": 717596860.2000004,
+      "cfo": 1203741000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 1757093000,
+      "netIncome": 568535000,
+      "derived": false,
+      "fcf": 714915130.6,
+      "paid": 714915130.6,
+      "cfo": 833378000
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 1790598000,
+      "netIncome": 574130000,
+      "derived": false,
+      "fcf": 729040549.5,
+      "paid": 729040549.5,
+      "cfo": 1195563000
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 1814556000,
+      "netIncome": 565294000,
+      "derived": false,
+      "fcf": 727584743.25,
+      "paid": 727584743.25,
+      "cfo": 1071677000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 6364505000,
+    "operatingIncome": 3175396000,
+    "operatingMargin": 0.49892269705185244,
+    "cash": 823147000,
+    "debt": 28430175000,
+    "equity": 5208268000,
+    "netCash": -27607028000,
+    "shares": 323370997,
+    "sharesAsOf": "2026-09-30",
+    "sharesSource": "diluted average, last 10-Q",
+    "sharesDiluted": 323370997,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": null,
+    "capex": null,
+    "depreciation": 1426423000,
+    "reinvestRateObserved": null
+  }
+}

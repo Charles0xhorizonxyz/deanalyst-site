@@ -1195,5 +1195,678 @@
    "Fiscal 2027 guidance: Non-GAAP consolidated operating margin of 13.5% to 14.0%",
    "Fiscal 2027 guidance: Non-GAAP earnings per share of $3.15 to $3.25, including slightly more than ten cents related to the 53rd week"
   ]
+ },
+ "applovin": {
+  "filed": "2026-11-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/1751008/000175100826000068/exhibit991-3q26earningspre.htm",
+  "status": "none"
+ },
+ "parker-hannifin": {
+  "filed": "2026-11-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/76334/000007633426000170/exhibit991q1fy27.htm",
+  "status": "words",
+  "quotes": [
+   "Fiscal 2027 Outlook: Organic sales growth of 7.5% to 10.5%; acquisitions of 9%, and currency of (0.5%)",
+   "Fiscal 2027 Outlook: Segment operating margin of 23.6% to 24.0%, or 27.7% to 28.1% on an adjusted basis",
+   "Fiscal 2027 Outlook: EPS of $29.65 to $30.45, or $36.45 to $37.25 on an adjusted basis"
+  ]
+ },
+ "bristol-myers-squibb": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427226000022/a2026q3ex991-filing.htm",
+  "status": "words",
+  "quotes": [
+   "Bristol Myers Squibb is increasing its full-year, non-GAAP revenue guidance from a range of approximately $49.0 billion to $50.0 billion to a range of approximately $49.75 billion to $50.25 billion.",
+   "Full-year other income/(expense) is now expected to be ~$650 million of expense, due to favorable net interest."
+  ]
+ },
+ "cme-group": {
+  "filed": "2026-10-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/1156375/000115637526000065/exhibit9919302026.htm",
+  "status": "none"
+ },
+ "stryker": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/310764/000031076426000059/sykex991earningsq32026.htm",
+  "status": "words",
+  "quotes": [
+   "We are updating our full year 2026 guidance and now expect organic net sales growth (2) in the range of 6.5% to 7.0% and adjusted net earnings per diluted share (2) to be in the range of $14.80 to $14.90."
+  ]
+ },
+ "booking": {
+  "filed": "2026-11-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/1075531/000107553126000044/q3-26bkngearningsrelease.htm",
+  "status": "none"
+ },
+ "newmont": {
+  "filed": "2026-10-22",
+  "url": "https://www.sec.gov/Archives/edgar/data/1164727/000116472726000041/newmontq32026earningsrelea.htm",
+  "status": "words",
+  "quotes": [
+   "Newmont expects to spend $1.95 billion in 2026 in sustaining capital through targeted investments in critical infrastructure, including tailings solutions, as detailed in the '2026 Guidance Expectations' section below.",
+   "As of the end of the third quarter, Newmont has invested $1.33 billion of sustaining capital in 2026, with full-year 2026 guidance remaining unchanged. 2",
+   "This equates to an indicated total annualized dividend of $1.04 per share, with continued per-share dividend increases expected as share repurchases continue.",
+   "Newmont expects to invest $1.4 billion of development capital in 2026 as it advances the highest-return free cash flow generative projects, while continuing to study, evaluate and define the future growth profile of its portfolio.",
+   "As of the end of the third quarter, Newmont has invested $878 million in its current development projects in 2026, with full-year 2026 guidance remaining unchanged. 2",
+   "Newmont ended the third quarter of 2026 with a cash balance of $8.8 billion and a net cash balance of $3.2 billion 3 , before the planned payment of $1.95 billion to Barrick under the terms of the amended NGM agreement, which is expected to be paid in the fourth quarter.",
+   "2026 Guidance Expectations (+/-5%)",
+   "Guidance Metric (+/-5%) (1)",
+   "Newmont has provided an enhanced oil price sensitivity for the indirect exposure through key consumables and inputs, which is expected to result in an additional approximate $50 million cost impact for every $10 change in price per barrel of oil.",
+   "Newmont anticipates 2026 spending of approximately $850 million for the total portfolio and approximately $550 million on the Yanacocha water treatment plants.",
+   "Total reclamation spend is expected to decrease sequentially by approximately $200 million per year through 2028.",
+   "The capital estimate is net of the anticipated CAD$500 million contribution from the Government of Canada. 4 Newmont expects to fund the capital investment through internal cash flows, reflecting its disciplined capital allocation framework and the strength and flexibility of its balance sheet."
+  ]
+ },
+ "airbnb": {
+  "filed": "2026-11-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/1559720/000119312526449727/d437988dex991.htm",
+  "status": "words",
+  "quotes": [
+   "Q4 2026  We expect to generate revenue of $3.22 billion to $3.28 billion, representing year-over-year growth of 16% to 18%, inclusive of an approximate two percentage point FX tailwind after factoring in our hedging program.",
+   "Adjusted EBITDA Margin in Q3 2026 was 52%, compared to 50% in Q3 2025.5 For the full-year 2026, we expect our effective tax rate to be in the mid-teens."
+  ]
+ },
+ "regeneron": {
+  "filed": "2026-10-30",
+  "url": "https://www.sec.gov/Archives/edgar/data/872589/000087258926000032/exhibit991q32026.htm",
+  "status": "found",
+  "periods": [
+   {
+    "title": "full year 2026 financial guidance",
+    "rows": [
+     {
+      "item": "GAAP R&D",
+      "text": "$6.600–$6.735 billion",
+      "prior": "$6.500–$6.635 billion"
+     },
+     {
+      "item": "Non-GAAP R&D(a)",
+      "text": "$6.050–$6.150 billion",
+      "prior": "$5.950–$6.050 billion"
+     },
+     {
+      "item": "GAAP SG&A",
+      "text": "$2.730–$2.860 billion",
+      "prior": "$2.830–$2.960 billion"
+     },
+     {
+      "item": "Non-GAAP SG&A(a)",
+      "text": "$2.400–$2.500 billion",
+      "prior": "$2.500–$2.600 billion"
+     },
+     {
+      "item": "GAAP gross margin on net product sales",
+      "text": "Approximately 80%",
+      "prior": "78%–79%"
+     },
+     {
+      "item": "Non-GAAP gross margin on net product sales(a)",
+      "text": "Approximately 86%",
+      "prior": "84%–85%"
+     },
+     {
+      "item": "GAAP COCM",
+      "text": "Unchanged",
+      "prior": "$985 million–$1.035 billion"
+     },
+     {
+      "item": "Non-GAAP COCM(a)",
+      "text": "Unchanged",
+      "prior": "$970 million–$1.020 billion"
+     },
+     {
+      "item": "Capital expenditures",
+      "text": "$1.050–$1.100 billion",
+      "prior": "$1.030–$1.100 billion"
+     },
+     {
+      "item": "GAAP effective tax rate",
+      "text": "Approximately 14%",
+      "prior": "13%–14%"
+     },
+     {
+      "item": "Non-GAAP effective tax rate(a)",
+      "text": "Approximately 15%",
+      "prior": "14%–15%"
+     }
+    ]
+   }
+  ]
+ },
+ "hca-healthcare": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/860730/000119312526432665/hca-ex99_1.htm",
+  "status": "none"
+ },
+ "snowflake": {
+  "filed": "2026-12-02",
+  "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014726000046/fy2027q3earnings.htm",
+  "status": "words",
+  "quotes": [
+   "Product revenue (4) of $6,232 million, representing 39% year-over-year growth, up from previous guidance of $6,070 million, or 36% year-over-year growth",
+   "Non-GAAP operating margin (2) of 15.0%, up from previous guidance of 14.5%"
+  ]
+ },
+ "equinix": {
+  "filed": "2026-10-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/1101239/000110123926000178/a991eqix-q326xpr.htm",
+  "status": "words",
+  "quotes": [
+   "For the fourth quarter of 2026, the company expects revenues to range between $2.684 and $2.724 billion, an increase of 11 - 13% over the previous year on an as-reported basis, or 12 - 13% on a normalized and constant currency basis.",
+   "Adjusted EBITDA is expected to range between $1.328 and $1.368 billion, reflecting an adjusted EBITDA margin of 49 - 50%.",
+   "For the full year of 2026, total revenues are expected to range between $10.325 and $10.365 billion, an increase of approximately 12% over the previous year on both an as-reported and a normalized and constant currency basis.",
+   "Adjusted EBITDA is expected to range between $5.290 and $5.330 billion, reflecting an adjusted EBITDA margin of approximately 51%, an approximate 200 basis points expansion over the previous year.",
+   "AFFO is expected to range between $4.340 and $4.380 billion.",
+   "AFFO per share is expected to range between $43.71 and $44.11, an increase of 14 - 15% over the previous year on an as-reported basis, or 11 - 12% on a normalized and constant currency basis.",
+   "Total capital expenditures are expected to range between $5 and $6 billion."
+  ]
+ },
+ "marriott": {
+  "filed": "2026-11-02",
+  "url": "https://www.sec.gov/Archives/edgar/data/1048286/000104828626000040/mar-2026q3xex99earningsrel.htm",
+  "status": "words",
+  "quotes": [
+   "For full year 2026, given our strong third quarter performance and expectations for continued healthy demand, we are raising our global RevPAR outlook and now expect growth of 4.5 to 5 percent.",
+   "In addition, our full year 2026 outlook excludes the adjustments from the 2026 first three quarters related to the Sonder termination of $2 million, an adjustment to a gain on an asset disposition of $(8) million, and asset impairment charges of $(74) million."
+  ]
+ },
+ "capital-one": {
+  "filed": "2026-10-20",
+  "url": "https://www.sec.gov/Archives/edgar/data/927628/000092762826000142/ex991q32026earningsrelease.htm",
+  "status": "none"
+ },
+ "general-dynamics": {
+  "filed": "2026-10-30",
+  "url": "https://www.sec.gov/Archives/edgar/data/40533/000004053326000036/gd-20261004exhibit991.htm",
+  "status": "none"
+ },
+ "cvs-health": {
+  "filed": "2026-11-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000107/cvs_ex99x1q3-26.htm",
+  "status": "words",
+  "quotes": [
+   "FULL-YEAR 2026 GUIDANCE: Third quarter GAAP diluted EPS of $1.68 and Adjusted EPS of $2.09",
+   "FULL-YEAR 2026 GUIDANCE: Generated year-to-date cash flow from operations of $15.3 billion",
+   "Full-year 2026 guidance: GAAP diluted EPS guidance to at least $6.98 from a range of $6.84 to $7.04",
+   "Full-year 2026 guidance: Adjusted EPS guidance to at least $8.20 from a range of $7.90 to $8.10",
+   "Full-year 2026 guidance: Cash flow from operations guidance to at least $15.5 billion from at least $11.5 billion"
+  ]
+ },
+ "valero": {
+  "filed": "2026-10-22",
+  "url": "https://www.sec.gov/Archives/edgar/data/1035002/000162828026066795/a9302026exh9901earningsrel.htm",
+  "status": "none"
+ },
+ "marsh": {
+  "filed": "2026-10-15",
+  "url": "https://www.sec.gov/Archives/edgar/data/62709/000006270926000256/mmc3q2026ex991newsrelease.htm",
+  "status": "none"
+ },
+ "intercontinental-exchange": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/1571949/000110465926119880/tm2628301d1_ex99-1.htm",
+  "status": "none"
+ },
+ "moderna": {
+  "filed": "2026-11-06",
+  "url": "https://www.sec.gov/Archives/edgar/data/1682852/000168285226000194/exhibit9912026q3pressrelea.htm",
+  "status": "words",
+  "quotes": [
+   "Increases 2026 expected revenue growth to 15%–25%, exceeding the previous expectation of up to 10% growth",
+   "Improves 2026 GAAP operating expense outlook by approximately $0.2 billion from previous estimate",
+   "Increases 2026 expected ending cash balance to $8.1–$8.3 billion",
+   "Revenue: The Company now expects total revenue growth of 15% to 25% in 2026, exceeding its previous outlook of up to 10% growth.",
+   "Cost of Sales: Cost of sales for 2026 is expected to be approximately $1.7 billion, including the previously announced $0.9 billion non-recurring litigation settlement charge.",
+   "Research and Development Expenses: Research and development expenses for 2026 are expected to be approximately $2.7 billion, reduced from the Company's previous expectation of approximately $2.9 billion.",
+   "Selling, General and Administrative Expenses: Selling, general and administrative expenses for 2026 are expected to be approximately $1.0 billion, unchanged from previous forecast.",
+   "Capital Expenditures: Capital expenditures for 2026 are expected to be approximately $0.2 billion, improved from the previous expectation of $0.2 billion to $0.3 billion.",
+   "Cash and Investments: The Company now expects year-end 2026 cash and investments of approximately $8.1 billion to $8.3 billion, increased from its previous outlook of $4.7 billion to $5.2 billion.",
+   "This outlook excludes additional drawdowns from the approximately $0.9 billion remaining available under the Company's credit facility."
+  ]
+ },
+ "quanta-services": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/1050915/000119312526436949/d77812dex991.htm",
+  "status": "words",
+  "quotes": [
+   "Quanta also now expects diluted earnings per share attributable to common stock to range between $12.57 and $12.97 and adjusted diluted earnings per share attributable to common stock to range between $17.90 and $18.30.",
+   "Quanta now expects EBITDA to range between $3.99 billion and $4.09 billion and adjusted EBITDA to range between $4.40 billion and $4.49 billion."
+  ]
+ },
+ "marathon-petroleum": {
+  "filed": "2026-11-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/1510295/000151029526000069/mpcq32026earningsrelease.htm",
+  "status": "words",
+  "quotes": [
+   "MPLX increased its quarterly distribution by 12.5% for the third consecutive year, resulting in $3.1 billion of expected annual distributions to MPC",
+   "MPLX will receive $750 million of the proceeds, representing a 9x multiple on forecast 2027 adjusted EBITDA of the associated logistics assets.",
+   "MPC’s 2026 capital spending outlook (excluding MPLX) is $1.5 billion."
+  ]
+ },
+ "sandisk": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026068243/sndkq1-27ex991xpressrelease.htm",
+  "status": "words",
+  "quotes": [
+   "Expect second quarter 2027 revenue to be in the range of $12.2 billion to $12.6 billion, with expected Non-GAAP diluted net income per share on a pre-split basis in the range of $55.00 to $57.00 1 .",
+   "(1) Non-GAAP gross margin guidance excludes stock-based compensation expense, totaling approximately $9 million to $12 million.",
+   "The Company’s Non-GAAP operating expenses guidance excludes stock-based compensation expense, totaling approximately $137 million to $185 million.",
+   "Non-GAAP diluted net income per share guidance excludes these items totaling $146 million to $197 million."
+  ]
+ },
+ "howmet": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/4281/000110465926119857/tm2628456d1_ex99-1.htm",
+  "status": "none"
+ },
+ "phillips-66": {
+  "filed": "2026-10-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/1534701/000153470126000035/psx-2026930_ex991.htm",
+  "status": "none"
+ },
+ "comcast": {
+  "filed": "2026-10-22",
+  "url": "https://www.sec.gov/Archives/edgar/data/1166691/000162828026066783/ex991-9302026.htm",
+  "status": "none"
+ },
+ "three-m": {
+  "filed": "2026-10-20",
+  "url": "https://www.sec.gov/Archives/edgar/data/66740/000006674026000308/q32026-8kerexx991.htm",
+  "status": "words",
+  "quotes": [
+   "2026 adjusted EPS guidance raised to $9.10 to $9.15, incorporating new basis",
+   "Full-year 2026 guidance: Adjusted total sales growth 2 of >4.5 percent, reflecting adjusted organic sales growth 2 of >3.5 percent.",
+   "Full-year 2026 guidance: Adjusted EPS 2 of $9.10 to $9.15.",
+   "Full-year 2026 guidance: Adjusted operating cash flow 2 of ~$5.9 billion with adjusted free cash flow of ~$4.8 billion."
+  ]
+ },
+ "waste-management": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/823768/000110465926119188/tm2628322d1_ex99-1.htm",
+  "status": "words",
+  "quotes": [
+   "Through the first nine months of the year, the Company repurchased $1.58 billion of its shares and continues to expect to repurchase a total of $2 billion of its shares in 2026."
+  ]
+ },
+ "bny": {
+  "filed": "2026-10-15",
+  "url": "https://www.sec.gov/Archives/edgar/data/1390777/000139077726000104/ex991_earningsreleasex3q26.htm",
+  "status": "none"
+ },
+ "american-tower": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/1053507/000105350726000154/pressreleaseq32026.htm",
+  "status": "words",
+  "quotes": [
+   "As a result of Data Centers segment outperformance, the Company is raising the midpoint of its full year 2026 outlook for property revenue by $55 million.",
+   "The Company is maintaining the prior outlook midpoint of AFFO attributable to AMT common stockholders and raising the midpoint of AFFO attributable to AMT common stockholders per share by $0.02, primarily due to capital allocation decisions."
+  ]
+ },
+ "motorola-solutions": {
+  "filed": "2026-11-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/68505/000006850526000041/msiq32026pressrelease.htm",
+  "status": "none"
+ },
+ "corning": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/24741/000002474126000273/glw-20261027xex99xq32026.htm",
+  "status": "words",
+  "quotes": [
+   "In the fourth quarter, management expects to grow core sales approximately 19% year over year to a range of $5.2 billion to $5.3 billion and grow core EPS approximately 36% year over year to a range of $0.96 to $1.00."
+  ]
+ },
+ "csx": {
+  "filed": "2026-10-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/277948/000027794826000039/pressrelease_q32026.htm",
+  "status": "none"
+ },
+ "cintas": {
+  "filed": "2026-12-17",
+  "url": "https://www.sec.gov/Archives/edgar/data/723254/000072325426000052/ex992026-11x30.htm",
+  "status": "words",
+  "quotes": [
+   "We are raising our annual revenue expectations from a range of $12.15 billion to $12.27 billion to a range of $12.24 billion to $12.30 billion, and we are raising our adjusted diluted EPS expectations from a range of $5.45 to $5.54 to a range of $5.55 to $5.61.",
+   "Please note the following regarding the adjusted diluted EPS guidance: Fiscal year 2027 interest, net is expected to be approximately $104.0 million compared to $101.2 million in fiscal year 2026.",
+   "Please note the following regarding the adjusted diluted EPS guidance: Fiscal year 2027 effective tax rate is expected to be 20.4% compared to 20.2% in fiscal year 2026."
+  ]
+ },
+ "emerson": {
+  "filed": "2026-11-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/32604/000003260426000049/a2026q4release_ex991.htm",
+  "status": "words",
+  "quotes": [
+   "The following tables summarize the fiscal year 2027 guidance framework, which assumes returning ~$3.8B through ~$2.5B of share repurchases and ~$1.3B of dividends."
+  ]
+ },
+ "monster-beverage": {
+  "filed": "2026-11-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/865752/000110465926123387/tm2629095d1_ex99-1.htm",
+  "status": "none"
+ },
+ "ecolab": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/31462/000162828026067418/ecl_ex99x1.htm",
+  "status": "words",
+  "quotes": [
+   "2026 ADJUSTED DILUTED EPS OUTLOOK: $8.10 - $8.20, +8% - 9%",
+   "2026 OUTLOOK: 4Q 2026: Expect adjusted diluted EPS in the $2.13 to $2.23 range, +2% to 7%.",
+   "As expected, pricing strengthened to 5% as we leveraged total value delivered to mitigate higher commodity costs while improving customer performance.",
+   "We expect organic sales to grow at the upper end of our 5% to 7% target and Ecolab's adjusted operating income margin to reach 20%.",
+   "Pest Elimination's organic operating income margin over the next few quarters is expected to be in the high-teens to 20% range, reflecting growth investments to accelerate deployment of Ecolab's differentiated pest intelligence platform.",
+   "The company currently anticipates quantifiable special charges in 2026 to be approximately $0.83 per share, principally related to restructuring charges and acquisition and integration costs.",
+   "With continued strong pricing, further volume growth, and the acquisitions of Ovivo Electronics and CoolIT, Ecolab expects reported sales in the fourth quarter of 2026 to increase 12% to 14%.",
+   "Organic sales growth in the fourth quarter of 2026 is expected to remain strong in the 6% to 7% range.",
+   "The company anticipates adjusted operating income margin in the fourth quarter to be approximately 19% and an organic operating income margin to be approximately 20%.",
+   "As a result, Ecolab expects fourth quarter 2026 adjusted diluted earnings per share in the $2.13 to $2.23 range, rising 2% to 7% compared with adjusted diluted earnings per share of $2.08 a year ago.",
+   "The company currently expects quantifiable special charges in the fourth quarter of 2026 to be approximately $0.26 per share, principally related to acquisition and integration costs and restructuring charges."
+  ]
+ },
+ "simon-property": {
+  "filed": "2026-11-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/1063761/000110465926123325/tm2627777d2_ex99-1.htm",
+  "status": "words",
+  "quotes": [
+   "The Company is increasing its outlook for full year 2026 Real Estate FFO per diluted share to $13.30 to $13.40, an increase of $0.10 per diluted share from previous estimates."
+  ]
+ },
+ "sherwin-williams": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/89800/000008980026000054/shwearningsrelease3q2026.htm",
+  "status": "words",
+  "quotes": [
+   "Revising full year 2026 diluted net income per share guidance in the range of $10.92 to $11.22 per share, including Valspar acquisition-related amortization expense of $0.82 per share and severance and other restructuring expenses of $0.11 per share",
+   "Narrowing full year 2026 adjusted diluted net income per share guidance in the range of $11.85 to $12.15 per share",
+   "Diluted net income per share is expected to be in the range of $10.92 to $11.22 per share, including acquisition-related amortization expense of $0.82 per share and severance and other restructuring expenses of $0.11 per share, compared to $10.26 per share in 2025.",
+   "Full year 2026 adjusted diluted net income per share is expected to be in the range of $11.85 to $12.15 per share compared to $11.43 per share in 2025."
+  ]
+ },
+ "elevance-health": {
+  "filed": "2026-10-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000068/a3q2026elvearningsrelease.htm",
+  "status": "found",
+  "periods": [
+   {
+    "title": "Full Year 2026 Outlook",
+    "rows": [
+     {
+      "item": "Shareholders' earnings per diluted share",
+      "text": "At least $22.00"
+     }
+    ]
+   }
+  ]
+ },
+ "moodys": {
+  "filed": "2026-10-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/1059556/000162828026066594/a3q26earningsrelease.htm",
+  "status": "found",
+  "periods": [
+   {
+    "title": "Outlook",
+    "rows": [
+     {
+      "item": "Revenue",
+      "text": "Increase in the high-single-digit percent range | NC",
+      "values": [
+       "Increase in the high-single-digit percent range",
+       "NC"
+      ]
+     },
+     {
+      "item": "Operating Expenses",
+      "text": "Increase in the mid-single-digit percent range | NC",
+      "values": [
+       "Increase in the mid-single-digit percent range",
+       "NC"
+      ]
+     },
+     {
+      "item": "Operating Margin",
+      "text": "44% to 45% | NC",
+      "values": [
+       "44% to 45%",
+       "NC"
+      ]
+     },
+     {
+      "item": "Adjusted Operating Margin (1)",
+      "text": "52% to 53% | NC",
+      "values": [
+       "52% to 53%",
+       "NC"
+      ]
+     },
+     {
+      "item": "Interest Expense, Net",
+      "text": "$220 to $240 million | NC",
+      "values": [
+       "$220 to $240 million",
+       "NC"
+      ]
+     },
+     {
+      "item": "Non-operating (Expense)/Income (2)",
+      "text": "$70 to $90 million | NC",
+      "values": [
+       "$70 to $90 million",
+       "NC"
+      ]
+     },
+     {
+      "item": "Effective Tax Rate",
+      "text": "23% to 25% | NC",
+      "values": [
+       "23% to 25%",
+       "NC"
+      ]
+     },
+     {
+      "item": "Diluted EPS",
+      "text": "$16.00 to $16.50 | NC",
+      "values": [
+       "$16.00 to $16.50",
+       "NC"
+      ]
+     },
+     {
+      "item": "Adjusted Diluted EPS (1)",
+      "text": "$16.50 to $17.00 | NC",
+      "values": [
+       "$16.50 to $17.00",
+       "NC"
+      ]
+     },
+     {
+      "item": "Operating Cash Flow",
+      "text": "$3.15 to $3.35 billion | NC",
+      "values": [
+       "$3.15 to $3.35 billion",
+       "NC"
+      ]
+     },
+     {
+      "item": "Free Cash Flow (1)",
+      "text": "$2.7 to $2.9 billion | NC",
+      "values": [
+       "$2.7 to $2.9 billion",
+       "NC"
+      ]
+     },
+     {
+      "item": "Share Repurchases",
+      "text": "Up to $3.0 billion(subject to available cash, market conditions, M&A opportunitiesand other ongoing capital allocation decisions) | NC",
+      "values": [
+       "Up to $3.0 billion(subject to available cash, market conditions, M&A opportunitiesand other ongoing capital allocation decisions)",
+       "NC"
+      ]
+     },
+     {
+      "item": "Moody's Analytics (MA)",
+      "text": "Last Publicly Disclosed Guidance | Current Guidance",
+      "values": [
+       "Last Publicly Disclosed Guidance",
+       "Current Guidance"
+      ]
+     },
+     {
+      "item": "MA Revenue",
+      "text": "Increase in the mid-single-digit percent range | NC",
+      "values": [
+       "Increase in the mid-single-digit percent range",
+       "NC"
+      ]
+     },
+     {
+      "item": "MA Organic Constant Currency Revenue (3)",
+      "text": "Increase in the high-single-digit percent range | NC",
+      "values": [
+       "Increase in the high-single-digit percent range",
+       "NC"
+      ]
+     },
+     {
+      "item": "ARR (4)",
+      "text": "Increase in the high-single-digit percent range | NC",
+      "values": [
+       "Increase in the high-single-digit percent range",
+       "NC"
+      ]
+     },
+     {
+      "item": "MA Adjusted Operating Margin",
+      "text": "34% to 35% | NC",
+      "values": [
+       "34% to 35%",
+       "NC"
+      ]
+     },
+     {
+      "item": "Moody's Investors Service (MIS)",
+      "text": "Last Publicly Disclosed Guidance | Current Guidance",
+      "values": [
+       "Last Publicly Disclosed Guidance",
+       "Current Guidance"
+      ]
+     },
+     {
+      "item": "MIS Revenue",
+      "text": "Increase in the high-single-digit percent range | NC",
+      "values": [
+       "Increase in the high-single-digit percent range",
+       "NC"
+      ]
+     },
+     {
+      "item": "MIS Adjusted Operating Margin",
+      "text": "Approximately 65% | NC",
+      "values": [
+       "Approximately 65%",
+       "NC"
+      ]
+     }
+    ],
+    "cols": [
+     "Current",
+     "Current"
+    ]
+   }
+  ]
+ },
+ "servicenow": {
+  "filed": "2026-10-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000092/erq3fy26.htm",
+  "status": "none"
+ },
+ "royal-caribbean": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/884887/000088488726000042/a2026q3earningsrelease.htm",
+  "status": "words",
+  "quotes": [
+   "The company now expects full year Adjusted EPS to be in the range of $17.85 to $17.95.",
+   "Net Yields increased 0.9% as-reported and 0.6% in Constant Currency, driven by better-than-expected close-in demand in Europe and the Caribbean.",
+   "Full Year 2026 Outlook: Revenue is expected to grow 9% year over year.",
+   "Full Year 2026 Outlook: Net Yields are expected to increase approximately 2.7% as-reported and approximately 2.1% in Constant Currency.",
+   "Full Year 2026 Outlook: NCC, exclud ing Fuel, per APCD are expected to increase approximately 0.4% as-reported and be approximately flat in Constant Currency.",
+   "In line with the company's prior expectation, Net Yields are expected to be 4.4% to 4.9% as-reported and 4.2% to 4.7% in Constant Currency as compared to 2025.",
+   "Total revenue is expected to grow 9%.",
+   "NCC, excluding Fuel, per APCD is expected to decrease 1.5% to 1.0% as-reported and 1.4% to 0.9% in Constant Currency as compared to 2025.",
+   "Based on current fuel pricing, interest rates, currency exchange rates and the factors detailed above, the company expects fourth quarter Adjusted EPS to be in the range of $3.48 to $3.58.",
+   "Based on current fuel prices, the company has included $379 million of fuel expense in its fourth quarter guidance, which is 58% hedged via swaps at a forecasted consumption of 463,000 metric tons.",
+   "Forecasted consumption is 58%, 53%, 29%, and 14% hedged via swaps for 2026, 2027, 2028, and 2029 respectively.",
+   "Capital expenditures for the full year 2026 are expected to be approximately $4.6 billion, based on current foreign exchange rates, and are predominantly related to the company's new ship order book and land-based destination initiatives."
+  ]
+ },
+ "northrop-grumman": {
+  "filed": "2026-10-20",
+  "url": "https://www.sec.gov/Archives/edgar/data/1133421/000113342126000037/noc-09302026xearningsrelea.htm",
+  "status": "none"
+ },
+ "adobe": {
+  "filed": "2026-12-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000177/adbeex991q426.htm",
+  "status": "words",
+  "quotes": [
+   "Adobe’s FY2027 targets: Total revenue $27.90 billion to $28.10 billion",
+   "We expect the additional week to contribute approximately $520 million to Q1 and full-year revenue compared to a typical 52-week fiscal year.",
+   "In addition, for FY2027, we expect ending ARR to grow approximately 3%, Creativity subscription revenue to be relatively flat year over year, Productivity subscription revenue to grow high single digits year over year and CXO subscription revenue to grow low double digits year over year."
+  ]
+ },
+ "mondelez": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/1103982/000162828026068233/mdlzearningsreleasecontent.htm",
+  "status": "words",
+  "quotes": [
+   "The company also expects 2026 Free Cash Flow of approximately $3 billion."
+  ]
+ },
+ "pnc": {
+  "filed": "2026-10-15",
+  "url": "https://www.sec.gov/Archives/edgar/data/713676/000162828026065936/q32026financialhighlightsa.htm",
+  "status": "none"
+ },
+ "illinois-tool-works": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/49826/000004982626000057/a20260930-3q26ex991pressre.htm",
+  "status": "words",
+  "quotes": [
+   "Full Year 2026 GAAP EPS guidance raised $0.05 at the midpoint to a narrowed range of $11.45 to $11.55 per share, representing +10% growth year-over-year at the midpoint",
+   "Excluding this impact, the company estimates that the Welding organic revenue growth rate would have been approximately 15 percent, resulting in total company organic growth of approximately 5 percent.",
+   "Based on current demand levels and prevailing foreign exchange rates, the company is raising revenue growth guidance to 4.5 to 5.5 percent and reaffirming its organic growth guidance of 3 to 4 percent.",
+   "Operating margin is projected to be in the range of 26.5 to 27.5 percent, with enterprise initiatives contributing more than 100 basis points.",
+   "Free cash flow is projected to be approximately 100 percent of net income, and the company expects to repurchase approximately $1.5 billion of its own shares.",
+   "The projected effective tax rate is 23 to 24 percent."
+  ]
+ },
+ "hilton": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/1585689/000158568926000049/q32026earningsrelease.htm",
+  "status": "words",
+  "quotes": [
+   "Full year 2026 capital return is projected to be approximately $3.5 billion",
+   "System-wide comparable RevPAR, on a currency neutral basis, is projected to increase between 4.0 percent and 4.5 percent compared to 2025.",
+   "Diluted EPS is projected to be between $8.38 and $8.44.",
+   "Diluted EPS, adjusted for special items, is projected to be between $9.07 and $9.13.",
+   "Net income is projected to be between $1,909 million and $1,923 million.",
+   "Adjusted EBITDA is projected to be between $4,060 million and $4,080 million, which incorporates lower expectations for performance in the Middle East and timeshare license fees compared to our prior guidance.",
+   "Contract acquisition costs and capital expenditures, excluding amounts reimbursed by third parties, are projected to be between $350 million and $375 million.",
+   "Capital return is projected to be approximately $3.5 billion.",
+   "General and administrative expenses are projected to be approximately $400 million.",
+   "Net unit growth is projected to be between 6.0 percent and 7.0 percent, with expectations around the midpoint of the range, reflecting expected sequential growth in net additional rooms in the fourth quarter.",
+   "System-wide comparable RevPAR, on a currency neutral basis, is projected to increase between 3.0 percent and 3.5 percent compared to the fourth quarter of 2025.",
+   "Diluted EPS is projected to be between $2.25 and $2.31."
+  ]
+ },
+ "travelers": {
+  "filed": "2026-10-16",
+  "url": "https://www.sec.gov/Archives/edgar/data/86312/000008631226000180/a991pressrelease93026.htm",
+  "status": "none"
+ },
+ "general-motors": {
+  "filed": "2026-10-20",
+  "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785826000056/gmq32026pressreleaseandfin.htm",
+  "status": "words",
+  "quotes": [
+   "The company expects net income attributable to stockholders to be $8.9 billion to $9.5 billion; Automotive operating cash flow to be $17.3 billion to $20.3 billion; and EPS-diluted to be $9.72 to $10.72 based on its updated guidance and the impact of adjustments recorded year to date."
+  ]
  }
 }

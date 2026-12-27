@@ -1,0 +1,172 @@
+{
+  "id": "travelers",
+  "name": "Travelers",
+  "ticker": "TRV",
+  "cik": 86312,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000086312, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 34816000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 3662000000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 36884000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 2842000000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 41364000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 2991000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 46423000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 4999000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 48828000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 6288000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 10927000000,
+      "netIncome": 1626000000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 11228000000,
+      "netIncome": 1123000000,
+      "derived": false,
+      "fcf": 362000000,
+      "kept": 761000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 11283000000,
+      "netIncome": 534000000,
+      "derived": false,
+      "fcf": 415000000,
+      "kept": 119000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 11904000000,
+      "netIncome": 1260000000,
+      "derived": false,
+      "fcf": 403000000,
+      "kept": 857000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 12008000000,
+      "netIncome": 2082000000,
+      "derived": true,
+      "fcf": 380000000,
+      "kept": 1702000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 11810000000,
+      "netIncome": 395000000,
+      "derived": false,
+      "fcf": 467000000,
+      "kept": -72000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 12116000000,
+      "netIncome": 1509000000,
+      "derived": false,
+      "fcf": 665000000,
+      "kept": 844000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 12470000000,
+      "netIncome": 1888000000,
+      "derived": false,
+      "fcf": 788000000,
+      "kept": 1100000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 12432000000,
+      "netIncome": 2496000000,
+      "derived": true,
+      "fcf": 1805000000,
+      "kept": 691000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 11924000000,
+      "netIncome": 1711000000,
+      "derived": false,
+      "fcf": 2041000000,
+      "kept": -330000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 12153000000,
+      "netIncome": 2208000000,
+      "derived": false,
+      "fcf": 1483000000,
+      "kept": 725000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 12412000000,
+      "netIncome": 1917000000,
+      "derived": false,
+      "fcf": 1648000000,
+      "kept": 269000000,
+      "preferred": 0
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 48828000000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "cash": 842000000,
+    "debt": 9267000000,
+    "equity": 32894000000,
+    "netCash": -8425000000,
+    "shares": 204946347,
+    "sharesAsOf": "2026-10-09",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 210600000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.19343252950230888,
+    "capex": null,
+    "depreciation": 680000000,
+    "reinvestRateObserved": null
+  }
+}

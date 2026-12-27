@@ -1,0 +1,168 @@
+{
+  "id": "american-tower",
+  "name": "American Tower",
+  "ticker": "AMT",
+  "cik": 1053507,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001053507, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 9645400000,
+      "operatingIncome": 2738600000,
+      "operatingMargin": 0.2839280900740249,
+      "netIncome": 1696700000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 10012200000,
+      "operatingIncome": 3125500000,
+      "operatingMargin": 0.31216915363256825,
+      "netIncome": 1367100000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 10127200000,
+      "operatingIncome": 4516500000,
+      "operatingMargin": 0.44597717039260604,
+      "netIncome": 2280200000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 10644600000,
+      "operatingIncome": 4845800000,
+      "operatingMargin": 0.45523551847885313,
+      "netIncome": 2628500000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 2456100000,
+      "netIncome": 84900000,
+      "derived": false,
+      "fcf": 755200000,
+      "paid": 755200000,
+      "cfo": null
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 2512600000,
+      "netIncome": 921700000,
+      "derived": false,
+      "fcf": 792700000,
+      "paid": 792700000,
+      "cfo": 1283600000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 2544700000,
+      "netIncome": 908400000,
+      "derived": false,
+      "fcf": 756500000,
+      "paid": 756500000,
+      "cfo": 1338500000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 2522300000,
+      "netIncome": -780400000,
+      "derived": false,
+      "fcf": 756700000,
+      "paid": 756700000,
+      "cfo": 1469400000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 2547600000,
+      "netIncome": 1229600000,
+      "derived": false,
+      "fcf": 757000000,
+      "paid": 757000000,
+      "cfo": 1199000000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 2562800000,
+      "netIncome": 498600000,
+      "derived": false,
+      "fcf": 757100000,
+      "paid": 757100000,
+      "cfo": 1295000000
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 2626900000,
+      "netIncome": 380500000,
+      "derived": false,
+      "fcf": 795800000,
+      "paid": 795800000,
+      "cfo": 1281500000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 2717400000,
+      "netIncome": 912600000,
+      "derived": false,
+      "fcf": 796000000,
+      "paid": 796000000,
+      "cfo": 1460000000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 2737500000,
+      "netIncome": 836800000,
+      "derived": true,
+      "fcf": 796100000,
+      "paid": 796100000,
+      "cfo": 1427500000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 2737500000,
+      "netIncome": 878500000,
+      "derived": false,
+      "fcf": 792900000,
+      "paid": 792900000,
+      "cfo": 1400600000
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 2749100000,
+      "netIncome": 887500000,
+      "derived": false,
+      "fcf": 833900000,
+      "paid": 833900000,
+      "cfo": 1486800000
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 2785400000,
+      "netIncome": 780800000,
+      "derived": false,
+      "fcf": 834100000,
+      "paid": 834100000,
+      "cfo": 1392800000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 10644600000,
+    "operatingIncome": 4845800000,
+    "operatingMargin": 0.45523551847885313,
+    "cash": 1474800000,
+    "debt": 37220300000,
+    "equity": 3652500000,
+    "netCash": -35745500000,
+    "shares": 463763555,
+    "sharesAsOf": "2026-10-20",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 465758000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.13655475987123053,
+    "capex": 1680400000,
+    "depreciation": 2041600000,
+    "reinvestRateObserved": -0.08632716052266273
+  }
+}

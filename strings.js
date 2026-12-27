@@ -691,6 +691,7 @@ export const STRINGS = {
     finTitle: '{name}: reported figures',
     finNote: 'From its SEC filings. Latest quarter: {q}, ended {date}.',
     finFromRelease: 'From the results release, until the SEC’s data holds the full report: {qs}. Its cash flow shows then.',
+    finFromReleaseAll: 'From the results release, until the SEC’s data holds the full report: {qs}.',
     finLate: 'The company may have reported since; the SEC’s data feed does not show it yet.',
     finMillions: 'Millions of dollars',
     finProperty: 'For a property company, the free cash flow is the dividend it pays to its shareholders.',

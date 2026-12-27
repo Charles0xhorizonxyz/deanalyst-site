@@ -1,0 +1,119 @@
+{
+  "id": "applovin",
+  "name": "AppLovin",
+  "ticker": "APP",
+  "cik": 1751008,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001751008, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 1841762000,
+      "operatingIncome": 772411000,
+      "operatingMargin": 0.4193869783392208,
+      "netIncome": 356711000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 3224058000,
+      "operatingIncome": 1910956000,
+      "operatingMargin": 0.5927176248069979,
+      "netIncome": 1579776000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 5480717000,
+      "operatingIncome": 4151914000,
+      "operatingMargin": 0.757549422821868,
+      "netIncome": 3333751000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2024-03-31",
+      "revenue": 678370000,
+      "netIncome": 236183000,
+      "derived": false
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 711015000,
+      "netIncome": 309969000,
+      "derived": false
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 835186000,
+      "netIncome": 434420000,
+      "derived": false
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 999487000,
+      "netIncome": 599204000,
+      "derived": true
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 1158974000,
+      "netIncome": 576419000,
+      "derived": false
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 1258754000,
+      "netIncome": 819531000,
+      "derived": false
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 1405045000,
+      "netIncome": 835545000,
+      "derived": false
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 1657944000,
+      "netIncome": 1102256000,
+      "derived": true
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 1842449000,
+      "netIncome": 1205613000,
+      "derived": false
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 1923686000,
+      "netIncome": 1266538000,
+      "derived": false
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 2184815000,
+      "netIncome": 1438902000,
+      "derived": false
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 5480717000,
+    "operatingIncome": 4151914000,
+    "operatingMargin": 0.757549422821868,
+    "cash": 2487096000,
+    "debt": 3512987000,
+    "equity": 2134671000,
+    "netCash": -1025891000,
+    "shares": 334769000,
+    "sharesAsOf": "2026-09-30",
+    "sharesSource": "diluted average, last 10-Q",
+    "sharesDiluted": 334769000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.13147655777642295,
+    "capex": null,
+    "depreciation": 194778000,
+    "reinvestRateObserved": null
+  }
+}

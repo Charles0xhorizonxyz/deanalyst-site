@@ -1,0 +1,150 @@
+{
+  "id": "sandisk",
+  "name": "Sandisk",
+  "ticker": "SNDK",
+  "cik": 2023554,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0002023554, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2023-06-30",
+      "revenue": 6086000000,
+      "operatingIncome": -2035000000,
+      "operatingMargin": -0.33437397305290834,
+      "netIncome": -2143000000
+    },
+    {
+      "fiscalYearEnd": "2024-06-28",
+      "revenue": 6663000000,
+      "operatingIncome": -468000000,
+      "operatingMargin": -0.07023863124718595,
+      "netIncome": -672000000
+    },
+    {
+      "fiscalYearEnd": "2025-06-27",
+      "revenue": 7355000000,
+      "operatingIncome": -1377000000,
+      "operatingMargin": -0.18721957851801496,
+      "netIncome": -1641000000
+    },
+    {
+      "fiscalYearEnd": "2026-07-03",
+      "revenue": 20248000000,
+      "operatingIncome": 12389000000,
+      "operatingMargin": 0.61186290003951,
+      "netIncome": 11433000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2024-09-27",
+      "revenue": 1883000000,
+      "netIncome": 211000000,
+      "derived": false,
+      "fcf": -239000000,
+      "cfo": -131000000,
+      "capex": 67000000,
+      "stockPay": 41000000
+    },
+    {
+      "end": "2024-12-27",
+      "revenue": 1876000000,
+      "netIncome": 104000000,
+      "derived": false,
+      "fcf": -1000000,
+      "cfo": 95000000,
+      "capex": 48000000,
+      "stockPay": 48000000
+    },
+    {
+      "end": "2025-03-28",
+      "revenue": 1695000000,
+      "netIncome": -1933000000,
+      "derived": false,
+      "fcf": -62000000,
+      "cfo": 26000000,
+      "capex": 44000000,
+      "stockPay": 44000000
+    },
+    {
+      "end": "2025-06-27",
+      "revenue": 1901000000,
+      "netIncome": -23000000,
+      "derived": true,
+      "fcf": 0,
+      "cfo": 94000000,
+      "capex": 45000000,
+      "stockPay": 49000000
+    },
+    {
+      "end": "2025-10-03",
+      "revenue": 2308000000,
+      "netIncome": 112000000,
+      "derived": false,
+      "fcf": 385000000,
+      "cfo": 488000000,
+      "capex": 50000000,
+      "stockPay": 53000000
+    },
+    {
+      "end": "2026-01-02",
+      "revenue": 3025000000,
+      "netIncome": 803000000,
+      "derived": false,
+      "fcf": 922000000,
+      "cfo": 1019000000,
+      "capex": 39000000,
+      "stockPay": 58000000
+    },
+    {
+      "end": "2026-04-03",
+      "revenue": 5950000000,
+      "netIncome": 3615000000,
+      "derived": false,
+      "fcf": 2939000000,
+      "cfo": 3038000000,
+      "capex": 45000000,
+      "stockPay": 54000000
+    },
+    {
+      "end": "2026-07-03",
+      "revenue": 8965000000,
+      "netIncome": 6903000000,
+      "derived": true,
+      "fcf": 7016000000,
+      "cfo": 7126000000,
+      "capex": 43000000,
+      "stockPay": 67000000
+    },
+    {
+      "end": "2026-10-02",
+      "revenue": 11031000000,
+      "netIncome": 8101000000,
+      "derived": false,
+      "fcf": 6218000000,
+      "cfo": 6363000000,
+      "capex": 54000000,
+      "stockPay": 91000000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2026-07-03",
+    "revenue": 20248000000,
+    "operatingIncome": 12389000000,
+    "operatingMargin": 0.61186290003951,
+    "cash": 4762000000,
+    "debt": 0,
+    "equity": 15736000000,
+    "netCash": 4762000000,
+    "shares": 1138314920,
+    "sharesAsOf": "2026-10-26",
+    "sharesSource": "cover of the latest filing, times 8 for the split of 2026-11-19",
+    "sharesDiluted": 1232000000,
+    "sharesDilutedAsOf": "2026-10-02",
+    "effectiveTaxRate": 0.12168702466005993,
+    "capex": 177000000,
+    "depreciation": 149000000,
+    "reinvestRateObserved": 0.0025731937018726816
+  }
+}

@@ -380,6 +380,11 @@
     "ticker": "DHR"
   },
   {
+    "id": "applovin",
+    "name": "AppLovin",
+    "ticker": "APP"
+  },
+  {
     "id": "charles-schwab",
     "name": "Charles Schwab",
     "ticker": "SCHW"
@@ -493,5 +498,255 @@
     "id": "starbucks",
     "name": "Starbucks",
     "ticker": "SBUX"
+  },
+  {
+    "id": "parker-hannifin",
+    "name": "Parker-Hannifin",
+    "ticker": "PH"
+  },
+  {
+    "id": "bristol-myers-squibb",
+    "name": "Bristol Myers Squibb",
+    "ticker": "BMY"
+  },
+  {
+    "id": "cme-group",
+    "name": "CME Group",
+    "ticker": "CME"
+  },
+  {
+    "id": "stryker",
+    "name": "Stryker",
+    "ticker": "SYK"
+  },
+  {
+    "id": "booking",
+    "name": "Booking",
+    "ticker": "BKNG"
+  },
+  {
+    "id": "newmont",
+    "name": "Newmont",
+    "ticker": "NEM"
+  },
+  {
+    "id": "airbnb",
+    "name": "Airbnb",
+    "ticker": "ABNB"
+  },
+  {
+    "id": "regeneron",
+    "name": "Regeneron",
+    "ticker": "REGN"
+  },
+  {
+    "id": "hca-healthcare",
+    "name": "HCA Healthcare",
+    "ticker": "HCA"
+  },
+  {
+    "id": "snowflake",
+    "name": "Snowflake",
+    "ticker": "SNOW"
+  },
+  {
+    "id": "equinix",
+    "name": "Equinix",
+    "ticker": "EQIX"
+  },
+  {
+    "id": "marriott",
+    "name": "Marriott",
+    "ticker": "MAR"
+  },
+  {
+    "id": "capital-one",
+    "name": "Capital One",
+    "ticker": "COF"
+  },
+  {
+    "id": "general-dynamics",
+    "name": "General Dynamics",
+    "ticker": "GD"
+  },
+  {
+    "id": "cvs-health",
+    "name": "CVS Health",
+    "ticker": "CVS"
+  },
+  {
+    "id": "valero",
+    "name": "Valero",
+    "ticker": "VLO"
+  },
+  {
+    "id": "marsh",
+    "name": "Marsh",
+    "ticker": "MRSH"
+  },
+  {
+    "id": "intercontinental-exchange",
+    "name": "Intercontinental Exchange",
+    "ticker": "ICE"
+  },
+  {
+    "id": "moderna",
+    "name": "Moderna",
+    "ticker": "MRNA"
+  },
+  {
+    "id": "quanta-services",
+    "name": "Quanta Services",
+    "ticker": "PWR"
+  },
+  {
+    "id": "marathon-petroleum",
+    "name": "Marathon Petroleum",
+    "ticker": "MPC"
+  },
+  {
+    "id": "sandisk",
+    "name": "Sandisk",
+    "ticker": "SNDK"
+  },
+  {
+    "id": "howmet",
+    "name": "Howmet",
+    "ticker": "HWM"
+  },
+  {
+    "id": "phillips-66",
+    "name": "Phillips 66",
+    "ticker": "PSX"
+  },
+  {
+    "id": "comcast",
+    "name": "Comcast",
+    "ticker": "CMCSA"
+  },
+  {
+    "id": "three-m",
+    "name": "3M",
+    "ticker": "MMM"
+  },
+  {
+    "id": "waste-management",
+    "name": "Waste Management",
+    "ticker": "WM"
+  },
+  {
+    "id": "bny",
+    "name": "BNY",
+    "ticker": "BNY"
+  },
+  {
+    "id": "american-tower",
+    "name": "American Tower",
+    "ticker": "AMT"
+  },
+  {
+    "id": "motorola-solutions",
+    "name": "Motorola Solutions",
+    "ticker": "MSI"
+  },
+  {
+    "id": "corning",
+    "name": "Corning",
+    "ticker": "GLW"
+  },
+  {
+    "id": "csx",
+    "name": "CSX",
+    "ticker": "CSX"
+  },
+  {
+    "id": "cintas",
+    "name": "Cintas",
+    "ticker": "CTAS"
+  },
+  {
+    "id": "emerson",
+    "name": "Emerson",
+    "ticker": "EMR"
+  },
+  {
+    "id": "monster-beverage",
+    "name": "Monster Beverage",
+    "ticker": "MNST"
+  },
+  {
+    "id": "ecolab",
+    "name": "Ecolab",
+    "ticker": "ECL"
+  },
+  {
+    "id": "simon-property",
+    "name": "Simon Property",
+    "ticker": "SPG"
+  },
+  {
+    "id": "sherwin-williams",
+    "name": "Sherwin-Williams",
+    "ticker": "SHW"
+  },
+  {
+    "id": "elevance-health",
+    "name": "Elevance Health",
+    "ticker": "ELV"
+  },
+  {
+    "id": "moodys",
+    "name": "Moody's",
+    "ticker": "MCO"
+  },
+  {
+    "id": "servicenow",
+    "name": "ServiceNow",
+    "ticker": "NOW"
+  },
+  {
+    "id": "royal-caribbean",
+    "name": "Royal Caribbean",
+    "ticker": "RCL"
+  },
+  {
+    "id": "northrop-grumman",
+    "name": "Northrop Grumman",
+    "ticker": "NOC"
+  },
+  {
+    "id": "adobe",
+    "name": "Adobe",
+    "ticker": "ADBE"
+  },
+  {
+    "id": "mondelez",
+    "name": "Mondelez",
+    "ticker": "MDLZ"
+  },
+  {
+    "id": "pnc",
+    "name": "PNC",
+    "ticker": "PNC"
+  },
+  {
+    "id": "illinois-tool-works",
+    "name": "Illinois Tool Works",
+    "ticker": "ITW"
+  },
+  {
+    "id": "hilton",
+    "name": "Hilton",
+    "ticker": "HLT"
+  },
+  {
+    "id": "travelers",
+    "name": "Travelers",
+    "ticker": "TRV"
+  },
+  {
+    "id": "general-motors",
+    "name": "General Motors",
+    "ticker": "GM"
   }
 ]
