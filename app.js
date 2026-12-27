@@ -10,6 +10,7 @@ import { daysBetween, expectedRelease, fetchCalendar, orderResults, salesAhead, 
 import { SECTORS, SIZES, findStocks, sectorOf, sizeOf } from './groups.js';
 import { analystsMiddle, analystWeight, freshWorks, latestOfEach, varied, workKey } from './community.js';
 import { VERSION } from './version.js';
+import { layOver } from './fresh.js';
 import { historyOf } from './history.js';
 import { summaryOf, differences, checks, rootOf, versionsOf } from './review.js';
 import { factSheet, cashOver, returnBeside } from './factsheet.js';
@@ -4081,16 +4082,19 @@ async function init() {
   };
   const maybe = (name) => json(name).catch(() => null);
   const later = { guidance: json('guidance'), industries: maybe('industries'), sic: maybe('sic'), covered: maybe('covered'), ai: maybe('ai-analysts'),
-    companies: json('index').then((list) => Promise.all(list.map(async ({ id }) => [id, await json(id)]))) };
+    companies: json('index').then((list) => Promise.all(list.map(async ({ id }) => [id, await json(id)]))),
+    // Results the server found since the site was published (decision 146). Waited for a little; without them the page shows what it has.
+    fresh: Promise.race([fetch(`${API}/api/fresh`).then((r) => (r.ok ? r.json() : null)), new Promise((r) => { setTimeout(r, 2500, null); })]).catch(() => null) };
   for (const p of Object.values(later)) p.catch(() => {}); // a fault is said where the file is used
   state.treasury = await json('treasury');
   state.rf = toHorizon(quarterRates(state.treasury.par));
-  state.guidance = await later.guidance;
+  const read = layOver({ companies: await later.companies, guidance: await later.guidance, covered: await later.covered ?? {} }, await later.fresh);
+  state.guidance = read.guidance;
   // The SEC's industry codes: their names, and the code of each company. The page works without the file.
   state.industries = await later.industries;
-  state.covered = await later.covered ?? {};
+  state.covered = read.covered;
   state.sic = await later.sic ?? { names: {}, companies: {} };
-  for (const [id, c] of await later.companies) {
+  for (const [id, c] of read.companies) {
     state.companies[id] = c;
     state.order.push(id);
     state.models[id] = openModel(c);
