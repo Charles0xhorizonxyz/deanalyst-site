@@ -344,7 +344,7 @@ const expectedCols = () => [['growth', 'colGrowth'], ['margin', 'compareCash'], 
 /** The stocks of a sector or of an industry, the largest first; `more`: the way to all those listed. */
 function stocksHere(id, rows, every, more) {
   const some = rows.some((r) => r.c.marketPrice);
-  return el('div', { class: 'card', id }, el('h2', {}, t('stocksTitle'), ' ', el('span', { class: 'small muted num title-count' }, `(${rows.length.toLocaleString('en-GB')})`)), priceCall(),
+  return el('div', { class: 'card', id }, el('h2', {}, t('stocksTitle'), ' ', el('span', { class: 'small muted num title-count' }, `(${rows.length.toLocaleString('en-GB')})`)), help(fromWords('stocks'), fromWords('stocksPrice')), priceCall(),
     rows.length ? sortTable('sector-table', [
       { key: 'name', label: t('rankStock'), text: true, left: true, by: (r) => r.name, cell: (r) => [el('strong', {}, r.name), el('div', { class: 'small muted' }, r.ticker), r.size ? el('div', { class: 'small muted narrow' }, sizeName(r.size)) : null] },
       sizeCol(),
@@ -1942,7 +1942,7 @@ function renderGuidance(c, box) {
       const repeat = i > 0 && h && h === parts[i - 1][0] && shared(i);
       return el('p', { class: 'quote', style }, shared(i) && !repeat ? el('strong', {}, `${h}: `) : (h && !shared(i) ? `${h}: ` : ''), body);
     };
-    box.replaceChildren(el('h2', {}, t('guidanceTitle', { name: c.name })),
+    box.replaceChildren(el('h2', {}, t('guidanceTitle', { name: c.name })), help(fromWords('guidance')),
       el('p', { class: 'small' }, t('guidanceWords')),
       quote(0),
       g.quotes.length > 1 ? el('details', { id: 'guidance-more' }, el('summary', {}, t('guidanceMoreWords', { n: g.quotes.length })),
@@ -1951,7 +1951,7 @@ function renderGuidance(c, box) {
     return;
   }
   if (g?.status !== 'found') {
-    box.replaceChildren(el('h2', {}, t('guidanceTitle', { name: c.name })),
+    box.replaceChildren(el('h2', {}, t('guidanceTitle', { name: c.name })), help(fromWords('guidance')),
       el('p', { class: 'small' }, g?.status === 'call' ? t('guidanceCall') : g ? t('guidanceNone') : t('guidanceMissing')),
       g?.status === 'call' ? el('p', { class: 'quote' }, g.quote) : '', el('p', { class: 'small muted' }, src));
     return;
@@ -1967,7 +1967,7 @@ function renderGuidance(c, box) {
       ? p.cols.map((_, k) => el('td', {}, r.values[k] ?? ''))
       : [el('td', {}, r.text, r.prior ? el('div', { class: 'small muted' }, t('guidancePrior', { prior: r.prior })) : null)];
   box.replaceChildren(
-    el('h2', {}, t('guidanceTitle', { name: c.name })),
+    el('h2', {}, t('guidanceTitle', { name: c.name })), help(fromWords('guidance')),
     el('p', { class: 'guidance-head' }, `${p0.title}: ${first.item}, `, el('strong', {}, firstText), first.prior ? el('span', { class: 'muted small' }, ` ${t('guidancePrior', { prior: first.prior })}`) : null),
     el('details', { id: 'guidance-more' }, el('summary', {}, t('guidanceMore')),
       g.periods.map((p) => el('div', { class: 'calc-wrap' }, el('h3', { style: 'margin:10px 0 4px' }, p.title),
@@ -3172,7 +3172,7 @@ function renderAnalyst() {
     posts: () => [...(me ? [writeBox(t(posts.length ? 'talkWrite.all' : 'firstPost'), { re: null }, () => renderAnalyst())] : []),
       ...(posts.length ? posts.map((x) => postView(x)) : me ? [] : [el('p', { class: 'muted' }, t('noPosts'))])],
     answers: () => (answers.length ? answers.map(({ a, root }) => postView(a, { context: el('div', { class: 'answered small' }, el('span', { class: 'muted' }, t('answerTo')), ' ', root.gone ? t('postGone') : [analystLink(analyst(root.who)), ': ', root.text]) })) : el('p', { class: 'muted' }, t('noAnswers'))),
-    works: () => (me ? [givenCard(), ...[myWorkIds().length ? [priceCall() ?? '', el('div', { class: 'help-row' }, help(t('xNote'))), ...myWorkIds().map(myWorkCard)] : [el('p', { class: 'muted' }, t('noWorks'))]].flat()] : lines.length ? [priceCall() ?? '', sortTable('analyst-stocks', [{ key: 'name', label: t('rankStock'), text: true, by: (x) => x.c.name, cell: (x) => [el('strong', {}, x.c.name), el('div', { class: 'small muted' }, x.c.ticker)] }, { key: 'popular', label: t('colPopular'), wide: true, by: (x) => analystWeight(votesOn(x.v)), cell: (x) => starsText(votesOn(x.v)) }, ...viewCols()], lines, { sort: { key: 'date', dir: -1 }, open: (x) => openValuation(x.v) })] : el('p', { class: 'muted' }, t('noValuations'))),
+    works: () => (me ? [givenCard(), ...[myWorkIds().length ? [priceCall() ?? '', el('div', { class: 'help-row' }, help(t('xNote'))), ...myWorkIds().map(myWorkCard)] : [el('p', { class: 'muted' }, t('noWorks'))]].flat()] : lines.length ? [priceCall() ?? '', el('div', { class: 'help-row' }, help(fromWords('works'))), sortTable('analyst-stocks', [{ key: 'name', label: t('rankStock'), text: true, by: (x) => x.c.name, cell: (x) => [el('strong', {}, x.c.name), el('div', { class: 'small muted' }, x.c.ticker)] }, { key: 'popular', label: t('colPopular'), wide: true, by: (x) => analystWeight(votesOn(x.v)), cell: (x) => starsText(votesOn(x.v)) }, ...viewCols()], lines, { sort: { key: 'date', dir: -1 }, open: (x) => openValuation(x.v) })] : el('p', { class: 'muted' }, t('noValuations'))),
   };
   const follows = (me ? [...state.follows] : p.follows ?? []).map(analyst).filter(Boolean);
   views.follows = () => (follows.length ? follows.map((x) => el('div', { class: 'post' }, faceLink(x), el('div', { class: 'post-body' }, el('div', { class: 'post-head' }, el('strong', {}, analystLink(x)), aiTag(x), isReader(x) || x.ai ? null : el('span', { class: 'tag' }, t('colAnalyst')), el('span', { class: 'small muted num' }, t('followers', { n: x.followers.toLocaleString('en-US') }))), el('p', { class: 'small' }, x.bio)), followBtn(x.id))) : el('p', { class: 'muted' }, t('noFollows')));
@@ -3536,7 +3536,7 @@ function sectorsCard() {
       el('span', { class: 'small muted' }, t('sectorStocks', { n: x.rows.length })),
       x.next ? el('span', { class: 'small muted' }, t('sectorNext', { name: x.next.x.name, day: resultsDay(x.next.r) })) : null))));
 }
-const sectorFacts = (x) => el('div', { class: 'card key-facts', id: 'sector-facts' }, figure(t('sectorDay'), changeWords(x.change)), figure(t('sectorGapTitle'), x.gap == null ? noPrice() : gapWords(x.gap)), figure(t('sectorCovered'), String(x.rows.length)), x.next ? figure(t('nextResultsShort'), `${x.next.x.name}, ${resultsDay(x.next.r)}`) : null);
+const sectorFacts = (x) => el('div', { class: 'card key-facts', id: 'sector-facts' }, help(fromWords('sector')), figure(t('sectorDay'), changeWords(x.change)), figure(t('sectorGapTitle'), x.gap == null ? noPrice() : gapWords(x.gap)), figure(t('sectorCovered'), String(x.rows.length)), x.next ? figure(t('nextResultsShort'), `${x.next.x.name}, ${resultsDay(x.next.r)}`) : null);
 const sectorStocks = (k) => stocksHere('sector-stocks', sectorView(k).rows, () => listStocks({ sector: k }), t('seeAllSector'));
 /** Level 2: a sector. Where it stands, its history, its industries, its stocks, then its results and analyses (decision 175). */
 function renderSector() {
@@ -3609,8 +3609,10 @@ const openCompany = (id) => {
 const lineTo = (id) => ({ class: 'go', tabindex: '0', 'data-open': id, onclick: () => openCompany(id), onkeydown: (e) => { if (e.key === 'Enter') openCompany(id); } });
 const gapWords = (g) => (g == null ? '–' : Math.abs(g) < 0.005 ? t('rankEqual') : t(g < 0 ? 'rankBelow' : 'rankAbove', { pct: pct(Math.abs(g), 0) }));
 /** A short box over the list: a title and a few lines, each leading somewhere. */
+/** Where the figures of a list or a table come from (decision 241). */
+const fromWords = (k, more = {}) => t(`from.${k}`, { provider: provider.name, ...more });
 function shortBox(id, title, rows, note = null) {
-  return el('div', { class: 'card short-box', id }, el('h2', {}, title), note ? help(note) : null,
+  return el('div', { class: 'card short-box', id }, el('h2', {}, title), note ? help(...[note].flat()) : null,
     rows.length ? rows.map((r) => el('button', { class: 'short-line', title: [r.name, r.note].filter(Boolean).join(', '), onclick: r.open }, el('span', {}, el('strong', {}, r.name), r.note ? el('span', { class: 'small muted' }, ` ${r.note}`) : null), el('span', { class: 'num' }, r.value))) : el('p', { class: 'muted small' }, t('rankNone')));
 }
 /** Why no price shows, and the way to have one (decision 110): no key yet, prices switched off, or a key that does not answer. Null when prices come, or are on their way. */
@@ -3632,9 +3634,9 @@ function marketsCard() {
       el('span', { class: `v num ${ch > 0 ? 'up' : ch < 0 ? 'down' : ''}` }, ch == null ? t('noValue') : pctSigned(ch, 2)),
       el('span', { class: 'small muted num' }, q ? `${f.symbol} ${money(q.price)}` : f.symbol));
   });
-  // One slim bar: the title and the three indices side by side. Where the figures come from is said in About.
+  // One slim bar: the title and the three indices side by side.
   return el('div', { class: 'card market-bar', id: 'markets' },
-    el('h2', {}, t('marketsTitle')),
+    el('h2', {}, t('marketsTitle')), help(fromWords('markets')),
     el('div', { class: 'tiles' }, tiles));
 }
 // What the latest review of a stock did to the analysts' middle value: that value now against the one without it.
@@ -3745,7 +3747,7 @@ function topAnalysesCard(sector = null) {
   const tab = (key) => el('button', { role: 'tab', 'data-by': key, 'aria-selected': String(by === key), onclick: () => { state.analysesBy = key; const next = topAnalysesCard(sector); card.replaceWith(next); next.querySelector(`[data-by="${key}"]`).focus(); } }, t(`analysesBy.${key}`));
   const card = el('div', { class: 'card', id: 'top-analyses' },
     el('div', { class: 'card-head' }, el('h2', {}, t(orders.length > 1 ? 'analysesTitle' : 'analysesLatest')), orders.length > 1 ? el('div', { class: 'tabs mode-tabs', role: 'tablist' }, orders.map(tab)) : null,
-      sector ? null : el('button', { class: 'link-btn small', id: 'see-analysts', onclick: () => { if (state.allAnalysts) { state.allAnalysts = false; $('#all-analysts')?.remove(); } else toAllAnalysts(); } }, t('seeAnalysts'))),
+      sector ? null : el('button', { class: 'link-btn small', id: 'see-analysts', onclick: () => { if (state.allAnalysts) { state.allAnalysts = false; $('#all-analysts')?.remove(); } else toAllAnalysts(); } }, t('seeAnalysts'))), help(fromWords('analyses'), orders.length > 1 ? fromWords('analysesBy') : null),
     el('div', { class: 'works' }, (by === 'latest' ? varied(rows, 6) : rows.slice(0, 6)).map((v) => {
       const x = lineOf(v), r = votesOn(v), mv = moveOf(v, x.value);
       return el('div', { class: 'work-card', 'data-analysis': v.id },
@@ -3763,17 +3765,17 @@ function topAnalysesCard(sector = null) {
 function sideBoxes() {
   const SIDE_LINES = 5;
   const all = state.order.map((id) => ({ id, c: state.companies[id], k: consensus(id) })).filter((x) => x.k.value != null);
-  const box = (id, title, by, show) => {
+  const box = (id, title, from, by, show) => {
     const rows = all.map((x) => ({ ...x, by: by(x) })).filter((x) => Number.isFinite(x.by)).sort((a, b) => b.by - a.by).slice(0, SIDE_LINES);
-    return rows.length ? shortBox(id, t(title), rows.map((x) => ({ name: x.c.name, note: x.c.ticker, value: show(x), open: () => openCompany(x.id) }))) : null;
+    return rows.length ? shortBox(id, t(title), rows.map((x) => ({ name: x.c.name, note: x.c.ticker, value: show(x), open: () => openCompany(x.id) })), [fromWords(from), fromWords('five', { n: all.length })]) : null;
   };
   const strong = (v) => el('strong', {}, v), values = (x) => x.k.xs.map((y) => y.r.perShare), expected = new Map(all.map((x) => [x.id, viewsMiddle(x.k.xs.map((y) => y.v)).growth]));
   return [
-    box('side-moves', 'sideMoves', (x) => { const ch = x.c.marketPrice ? changeOf(x.c) : null; return ch == null ? NaN : Math.abs(ch); }, (x) => changeTag(x.c)),
-    box('side-apart', 'sideApart', (x) => (x.k.n > 1 ? (Math.max(...values(x)) - Math.min(...values(x))) / x.k.value : NaN), (x) => strong(t('to', { a: money(Math.min(...values(x))), b: money(Math.max(...values(x))) }))),
-    box('side-expected', 'sideExpected', (x) => expected.get(x.id), (x) => strong(signedPct(x.by))),
-    box('side-growth', 'sideGrowth', (x) => (x.c.entered ? NaN : facts(x.c).ttmGrowth), (x) => strong(signedPct(x.by))),
-    box('side-cash', 'sideCash', (x) => facts(x.c).cashMargin ?? NaN, (x) => strong(signedPct(x.by))),
+    box('side-moves', 'sideMoves', 'moves', (x) => { const ch = x.c.marketPrice ? changeOf(x.c) : null; return ch == null ? NaN : Math.abs(ch); }, (x) => changeTag(x.c)),
+    box('side-apart', 'sideApart', 'apart', (x) => (x.k.n > 1 ? (Math.max(...values(x)) - Math.min(...values(x))) / x.k.value : NaN), (x) => strong(t('to', { a: money(Math.min(...values(x))), b: money(Math.max(...values(x))) }))),
+    box('side-expected', 'sideExpected', 'expected', (x) => expected.get(x.id), (x) => strong(signedPct(x.by))),
+    box('side-growth', 'sideGrowth', 'growth', (x) => (x.c.entered ? NaN : facts(x.c).ttmGrowth), (x) => strong(signedPct(x.by))),
+    box('side-cash', 'sideCash', 'cash', (x) => facts(x.c).cashMargin ?? NaN, (x) => strong(signedPct(x.by))),
   ].filter(Boolean);
 }
 /** Prices are set: a key is there, switched on, and the provider takes it. */
@@ -3821,7 +3823,7 @@ function renderHome() {
   const rows = state.order.map((id) => { const c = state.companies[id]; const k = consensus(id); return { id, c, price: c.marketPrice, value: k.value, n: k.n }; }).filter((r) => r.value != null);
   const { under, over } = rankGaps(rows, 5), gapRow = (r) => ({ name: r.c.name, note: r.n > 2 ? r.c.ticker : `${r.c.ticker}, ${nAnalysts(r.n)}`, value: el('strong', {}, gapWords(r.gap)), open: () => openCompany(r.id) });
   const ranks = priced()
-    ? [shortBox('rank-under', t('rankUnderTitle'), under.map(gapRow), t('rankNote')), shortBox('rank-over', t('rankOverTitle'), over.map(gapRow), t('rankNote'))]
+    ? [shortBox('rank-under', t('rankUnderTitle'), under.map(gapRow), t('rankNote', { provider: provider.name })), shortBox('rank-over', t('rankOverTitle'), over.map(gapRow), t('rankNote', { provider: provider.name }))]
     : [];
   // A key being typed in the welcome is not lost when the page is drawn again.
   const typing = document.activeElement?.id === 'start-key', start = startCard();
@@ -3832,7 +3834,7 @@ function renderHome() {
     topAnalysesCard(),
     // The one way to the sectors (founder, decision 206): not in the header, nor in the menu.
     sectorsCard(),
-    state.allAnalysts ? el('div', { class: 'card', id: 'all-analysts' }, el('h2', {}, t('allAnalystsTitle', { n: state.social.analysts.length })), analystsTable()) : '',
+    state.allAnalysts ? el('div', { class: 'card', id: 'all-analysts' }, el('h2', {}, t('allAnalystsTitle', { n: state.social.analysts.length })), help(fromWords('analysts')), analystsTable()) : '',
     el('div', { class: 'home-lists' }, ranks, sideBoxes()),
     start ?? '',
     resultsCards(),
