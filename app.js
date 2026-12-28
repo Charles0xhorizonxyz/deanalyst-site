@@ -1365,7 +1365,7 @@ function playable(box) {
 }
 /** Keeps a dragged level where a value exists: the last period continues forever, so there the return stays 3 points above growth, in every scenario that moves. The boxes go further. */
 function limitLevel(m, s, p, k, v) {
-  const lim = { growth: [-0.5, 1], margin: [-0.9, 0.9], ret: s.retMode === 'spread' ? [0, 0.4] : [0.01, 0.6] }[k];
+  const lim = { growth: [-0.5, 1], margin: [-3, 0.9], ret: s.retMode === 'spread' ? [0, 0.4] : [0.01, 0.6] }[k];
   let [lo, hi] = lim;
   if (p === m.periods.at(-1) && k !== 'margin') {
     const moving = m.together ? m.scenarios : [s], room = Math.max(0, Math.min(...moving.map((x) => eff(x).ret.at(-1) - x.path.growth.at(-1))) - 0.03), now = s.path[k][p.start];

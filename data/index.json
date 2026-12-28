@@ -1265,6 +1265,11 @@
     "ticker": "DHI"
   },
   {
+    "id": "hershey",
+    "name": "Hershey",
+    "ticker": "HSY"
+  },
+  {
     "id": "extra-space",
     "name": "Extra Space Storage",
     "ticker": "EXR"
@@ -1288,5 +1293,95 @@
     "id": "zoetis",
     "name": "Zoetis",
     "ticker": "ZTS"
+  },
+  {
+    "id": "resmed",
+    "name": "ResMed",
+    "ticker": "RMD"
+  },
+  {
+    "id": "mettler-toledo",
+    "name": "Mettler-Toledo",
+    "ticker": "MTD"
+  },
+  {
+    "id": "pge",
+    "name": "PG&E",
+    "ticker": "PCG"
+  },
+  {
+    "id": "coupang",
+    "name": "Coupang",
+    "ticker": "CPNG"
+  },
+  {
+    "id": "coreweave",
+    "name": "CoreWeave",
+    "ticker": "CRWV"
+  },
+  {
+    "id": "centene",
+    "name": "Centene",
+    "ticker": "CNC"
+  },
+  {
+    "id": "steel-dynamics",
+    "name": "Steel Dynamics",
+    "ticker": "STLD"
+  },
+  {
+    "id": "labcorp",
+    "name": "Labcorp",
+    "ticker": "LH"
+  },
+  {
+    "id": "jabil",
+    "name": "Jabil",
+    "ticker": "JBL"
+  },
+  {
+    "id": "teledyne",
+    "name": "Teledyne",
+    "ticker": "TDY"
+  },
+  {
+    "id": "verisign",
+    "name": "Verisign",
+    "ticker": "VRSN"
+  },
+  {
+    "id": "american-water",
+    "name": "American Water",
+    "ticker": "AWK"
+  },
+  {
+    "id": "eqt",
+    "name": "EQT",
+    "ticker": "EQT"
+  },
+  {
+    "id": "ati",
+    "name": "ATI",
+    "ticker": "ATI"
+  },
+  {
+    "id": "dollar-general",
+    "name": "Dollar General",
+    "ticker": "DG"
+  },
+  {
+    "id": "dexcom",
+    "name": "Dexcom",
+    "ticker": "DXCM"
+  },
+  {
+    "id": "ameren",
+    "name": "Ameren",
+    "ticker": "AEE"
+  },
+  {
+    "id": "emcor",
+    "name": "EMCOR",
+    "ticker": "EME"
   }
 ]

@@ -14,6 +14,8 @@
 // Every rate is a fraction (0.08 means 8%). Quarter indexes start at 0 for the first forecast quarter.
 
 export const MAX_QUARTERS = 124; // 30 years, then a 31st whose levels are the long term (decision 052)
+/** The lowest cash margin a forecast can hold: a company that builds much may spend several times its sales in a year. */
+export const MIN_MARGIN = -5;
 export const MIN_SPREAD = 0.005; // required return must exceed long-term growth by at least half a point
 export const KEYS = ['growth', 'margin', 'ret'];
 /** Period lengths in quarters, e.g. [1, 1, 1, 1, 1, 1, 8, ...], to periods [{ start, length }], at most 124 quarters. */
@@ -114,7 +116,7 @@ export function checkScenario(base, path) {
   }
   for (let q = 0; q < H; q++) {
     if (path.growth[q] <= -1) return { code: 'growth', quarter: q, message: 'Sales cannot fall by 100% or more in a year.' };
-    if (path.margin[q] <= -1 || path.margin[q] >= 1) return { code: 'margin', quarter: q, message: 'A net margin must be between -100% and 100%.' };
+    if (path.margin[q] <= MIN_MARGIN || path.margin[q] >= 1) return { code: 'margin', quarter: q, message: 'A cash margin must be between -500% and 100%.' };
     if (path.ret[q] <= 0 || path.ret[q] > 1) return { code: 'ret', quarter: q, message: 'A required return must be above 0% and at most 100%.' };
   }
   const gT = path.growth[H - 1], rT = path.ret[H - 1];
@@ -330,7 +332,7 @@ export function impliedShift(base, scenarios, key, price, quarters = 40) {
     const moved = path[key].slice(0, quarters), H = path.growth.length, room = path.ret[H - 1] - path.growth[H - 1] - MIN_SPREAD;
     const least = Math.min(...moved), most = Math.max(...moved), reachesEnd = quarters >= H;
     if (key === 'growth') { lo = Math.max(lo, -0.99 - least); if (reachesEnd) hi = Math.min(hi, room - 1e-9); }
-    if (key === 'margin') { lo = Math.max(lo, -0.99 - least); hi = Math.min(hi, 0.99 - most); }
+    if (key === 'margin') { lo = Math.max(lo, MIN_MARGIN + 0.01 - least); hi = Math.min(hi, 0.99 - most); }
     if (key === 'ret') { lo = Math.max(lo, 1e-6 - least, reachesEnd ? 1e-9 - room : -1); hi = Math.min(hi, 1 - most); }
   }
   const f = (d) => valueWeighted(base, list.map((s) => ({ ...s, path: { ...s.path, [key]: s.path[key].map((v, q) => (q < quarters ? v + d : v)) } })));

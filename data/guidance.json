@@ -2859,5 +2859,246 @@
    "FULL YEAR 2026 FINANCIAL GUIDANCE: Raised adjusted net income to a range of $2.600 billion to $2.640 billion (organic operational growth of (7)% to (5)%)",
    "FULL YEAR 2026 FINANCIAL GUIDANCE: Raised adjusted diluted EPS to a range of $6.25 to $6.35"
   ]
+ },
+ "hershey": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/47111/000162828026068046/exhibit991_2026xq3.htm",
+  "status": "none"
+ },
+ "resmed": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/943819/000119312526437783/d170451dex991.htm",
+  "status": "found",
+  "periods": [
+   {
+    "title": "Fiscal Year 2027 guidance",
+    "rows": [
+     {
+      "item": "Revenue, core business, constant currency",
+      "text": "5 - 7% growth",
+      "prior": "5 - 7% growth"
+     },
+     {
+      "item": "Revenue, reported",
+      "text": "$5.75 - $5.85 Billion",
+      "prior": "$5.75 - $5.85 Billion"
+     },
+     {
+      "item": "Non-GAAP Diluted EPS",
+      "text": "$12.00 - $12.25",
+      "prior": "$12.00 - $12.25"
+     }
+    ]
+   }
+  ]
+ },
+ "mettler-toledo": {
+  "filed": "2026-11-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/1037646/000103764626000072/ex-991mtd8xkq32026.htm",
+  "status": "words",
+  "quotes": [
+   "Based on today's assessment, management anticipates local currency sales for the fourth quarter of 2026 will increase approximately 5%.",
+   "Adjusted EPS is forecast to be $14.84 to $15.04, a growth rate of 11% to 13%.",
+   "For the full year 2026, management anticipates local currency sales will increase approximately 5%, which excludes the impact of tariff refunds to customers.",
+   "Adjusted EPS is forecast to be in the range of $47.70 to $47.90, representing growth of approximately 12%.",
+   "The Company stated that based on its assessment of market conditions today, management anticipates local currency sales growth of approximately 5% in 2027.",
+   "This is expected to result in Adjusted EPS in the range of $52.50 to $53.50, representing growth of approximately 10% to 12%."
+  ]
+ },
+ "pge": {
+  "filed": "2026-10-22",
+  "url": "https://www.sec.gov/Archives/edgar/data/1004980/000100498026000056/pge-q32026pressrelease.htm",
+  "status": "words",
+  "quotes": [
+   "Full year 2026 and 2027 non-GAAP core EPS guidance reaffirmed at $1.64 to $1.66 per share and $1.78 to $1.82 per share, respectively. 1"
+  ]
+ },
+ "coupang": {
+  "filed": "2026-11-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/1834584/000183458426000084/cpng-09302026ex991.htm",
+  "status": "none"
+ },
+ "coreweave": {
+  "filed": "2026-11-10",
+  "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000461/coreweave3q26earningspress.htm",
+  "status": "words",
+  "quotes": [
+   "We are raising our full year 2026 revenue guidance to a range of $13.0 billion to $13.3 billion.",
+   "We are also raising our full year 2026 adjusted operating income 2 guidance to a range of $1.275 billion to $1.375 billion, representing a 26% increase at the midpoint compared with our prior guidance.",
+   "We now expect full year 2026 capital expenditures of $37 billion to $39 billion, raising the low end of our prior guidance range of $35 billion to $39 billion.",
+   "We expect interest expense for Q4 2026 in the range of $1.05 to $1.15 billion.",
+   "Finally, we are raising our annualized run-rate revenue 3 guidance to $20 billion to $21 billion to exit 2026."
+  ]
+ },
+ "centene": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173926000194/a20261027ex991pressrelease.htm",
+  "status": "words",
+  "quotes": [
+   "Increases 2026 full year adjusted diluted EPS guidance by $0.40.",
+   "Full year 2026 HBR mid-point expectation improved by 15 basis points to 90.75%.",
+   "The Company is updating its 2026 GAAP diluted EPS guidance floor to greater than $3.46 and its 2026 adjusted diluted EPS guidance floor to greater than $5.20.",
+   "Additionally, the Company is decreasing its HBR guidance range to 90.4% to 91.1% and its interest expense guidance range to $600 million to $620 million."
+  ]
+ },
+ "steel-dynamics": {
+  "filed": "2026-10-20",
+  "url": "https://www.sec.gov/Archives/edgar/data/1022671/000110465926117217/tm2627861d2_ex99-1.htm",
+  "status": "none"
+ },
+ "labcorp": {
+  "filed": "2026-10-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/920148/000092014826000213/form8-kexhibit9913q26.htm",
+  "status": "none"
+ },
+ "jabil": {
+  "filed": "2026-12-16",
+  "url": "https://www.sec.gov/Archives/edgar/data/898293/000162828026079456/jbl-20261216ex991.htm",
+  "status": "words",
+  "quotes": [
+   "“Given that momentum, we are raising our fiscal 2027 outlook to $50.4 billion in revenue, 6.5% core operating margin, $22.25 in core EPS and more than $1.8 billion in adjusted free cash flow,” Dastoor added.",
+   "“We now expect AI-related revenue of approximately $27.6 billion, up an impressive 92%, across a broader set of customers, capabilities and markets."
+  ]
+ },
+ "teledyne": {
+  "filed": "2026-10-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/1094285/000109428526000055/q3-2026earningsrelease.htm",
+  "status": "words",
+  "quotes": [
+   "Raising full year 2026 GAAP diluted earnings per share outlook to $21.71 to $21.87 compared with the prior outlook of $20.73 to $20.99, and raising full year 2026 non-GAAP earnings per share outlook to $25.40 to $25.50, compared with the prior outlook of $24.45 to $24.65",
+   "Based on its current outlook, the company’s management believes that fourth quarter 2026 GAAP diluted earnings per share will be in the range of $5.68 to $5.83, and full year 2026 GAAP diluted earnings per share will be in the range of $21.71 to $21.87."
+  ]
+ },
+ "verisign": {
+  "filed": "2026-10-22",
+  "url": "https://www.sec.gov/Archives/edgar/data/1014473/000101447326000038/q32026earningsrelease.htm",
+  "status": "none"
+ },
+ "american-water": {
+  "filed": "2026-10-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/1410636/000141063626000150/ex991-9302026q3pressrelease.htm",
+  "status": "words",
+  "quotes": [
+   "INITIATES STANDALONE 2027 EPS GUIDANCE, REFLECTING GROWTH OF 8%",
+   "2026 adjusted earnings per share (EPS) guidance range is narrowed to $6.07 to $6.12 from $6.02 to $6.12; long-term targets affirmed",
+   "Initiating standalone 2027 earnings per share guidance range of $6.53 to $6.63",
+   "2027 Standalone EPS Guidance and Long-Term Targets: 2027 standalone adjusted earnings per share guidance range of $6.53 to $6.63 established, 8% EPS growth at midpoint compared to 2026 adjusted EPS guidance range.",
+   "2027 Standalone EPS Guidance and Long-Term Targets: Long-term EPS growth of 7-9%",
+   "2027 Standalone EPS Guidance and Long-Term Targets: Long-term rate base growth of 8-9% (including acquisitions)",
+   "2027 Standalone EPS Guidance and Long-Term Targets: Acquired customer addition growth of 2%",
+   "2027 Standalone EPS Guidance and Long-Term Targets: Updated standalone capital investment plan of $20+ billion for 2026-2030 and $48+ billion for 2026-2035",
+   "2027 Standalone EPS Guidance and Long-Term Targets: 2027 standalone capital investment plan of $4.1 billion"
+  ]
+ },
+ "eqt": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/33213/000003321326000054/eqt-ex991earningsreleasexl.htm",
+  "status": "words",
+  "quotes": [
+   "The Company expects $540 – $610 million of maintenance capital expenditures in the fourth quarter of 2026.",
+   "Strategic growth capital expenditures in the fourth quarter of 2026 are expected to total $185 – $225 million."
+  ]
+ },
+ "ati": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/1018963/000101896326000004/form8-kq2026ex9911.htm",
+  "status": "found",
+  "periods": [
+   {
+    "title": "Fourth quarter 2026",
+    "rows": [
+     {
+      "item": "Adjusted EBITDA",
+      "text": "$345M - $355M"
+     },
+     {
+      "item": "Adjusted earnings a share",
+      "text": "$1.51 - $1.57"
+     }
+    ]
+   },
+   {
+    "title": "Full year 2026",
+    "rows": [
+     {
+      "item": "Adjusted EBITDA",
+      "text": "$1,190M - $1,200M",
+      "prior": "$1,135M - $1,185M"
+     },
+     {
+      "item": "Adjusted earnings a share",
+      "text": "$5.17 - $5.23",
+      "prior": "$4.90 - $5.18"
+     },
+     {
+      "item": "Adjusted free cash flow",
+      "text": "$550M - $600M",
+      "prior": "$550M - $600M"
+     }
+    ]
+   }
+  ]
+ },
+ "dollar-general": {
+  "filed": "2026-12-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/29534/000110465926134075/tm2630604d1_ex99.htm",
+  "status": "words",
+  "quotes": [
+   "Net sales growth in the range of approximately 4.1% to 4.3%, compared to its previous expectation in the range of 4.0% to 4.3%",
+   "Same-store sales growth in the range of approximately 2.6% to 2.9%, compared to its previous expectation in the range of 2.5% to 2.9%",
+   "Diluted EPS in the range of approximately $7.90 to $8.00, compared to its previous expectation in the range of $7.80 to $8.00",
+   "Diluted EPS guidance includes the estimated benefit from tariff refunds, after related reinvestments, of approximately $0.25 in the second quarter of fiscal 2026",
+   "Diluted EPS guidance assumes an effective tax rate of approximately 24.5%",
+   "The Company now expects capital expenditures, including those related to investments in the Company's strategic initiatives, of approximately $1.5 billion, compared to its previous expectation in the range of $1.4 billion to $1.5 billion."
+  ]
+ },
+ "dexcom": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/1093557/000109355726000193/dxcm09302026-exhibit991.htm",
+  "status": "words",
+  "quotes": [
+   "Fiscal year 2026 guidance: Revenue of $5.20 - $5.25 billion (approximately 12-13% growth)",
+   "Fiscal year 2026 guidance: Non-GAAP Operating Margin of approximately 24%",
+   "Fiscal year 2026 guidance: Adjusted EBITDA Margin of approximately 32%"
+  ]
+ },
+ "ameren": {
+  "filed": "2026-11-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/1002910/000100291026000030/q32026ex991earningsrelease.htm",
+  "status": "words",
+  "quotes": [
+   "Today, Ameren is raising its 2026 earnings guidance range to $5.35 to $5.55 from $5.25 to $5.45 per share.",
+   "Further, Ameren expects 2027 diluted earnings per share to be in a range of $5.70 to $5.90 per share, representing 8.4% growth from the original 2026 guidance midpoint.",
+   "Ameren expects diluted earnings per share to grow at an 8% to 10% compound annual rate from 2027 through 2031, using the 2027 guidance range midpoint of $5.80 per share as the base.",
+   "Ameren's multi-year earnings growth is expected to be driven by $38.1 billion of planned infrastructure investments underpinning projected rate base growth of approximately 13.3% compounded annually from 2026 through 2031.",
+   "Ameren expects to continue to grow its common dividend annually, with a payout ratio ranging between 45% and 55% of annual earnings per share."
+  ]
+ },
+ "emcor": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/105634/000010563426000132/eme-ex991_2026930xq3.htm",
+  "status": "found",
+  "periods": [
+   {
+    "title": "Full-Year 2026 Guidance",
+    "rows": [
+     {
+      "item": "Revenues",
+      "text": "$20.6 billion – $21.0 billion",
+      "prior": "$20.0 billion – $20.5 billion"
+     },
+     {
+      "item": "Non-GAAP Operating Margin",
+      "text": "~10%",
+      "prior": "9.5% – 9.8%"
+     },
+     {
+      "item": "Non-GAAP Diluted EPS",
+      "text": "$34.50 – $35.50",
+      "prior": "$32.00 – $33.25"
+     }
+    ]
+   }
+  ]
  }
 }
