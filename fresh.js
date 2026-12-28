@@ -5,6 +5,11 @@ export function newer(site, found) {
   if (!b || found.id !== site.id) return site;
   return b.end > a.end && Date.parse(b.end) - Date.parse(a.end) > 10 * 86400000 ? found : a.release && !b.release && Math.abs(Date.parse(b.end) - Date.parse(a.end)) <= 10 * 86400000 ? found : site;
 }
+/** The government's curve and the days kept: those of the site, with the ones the server read since. found: { date, par, days } or nothing. */
+export function newerRates({ treasury, days }, found) {
+  const all = Object.fromEntries(Object.entries({ ...found?.days, ...days }).sort(([a], [b]) => a.localeCompare(b)));
+  return found?.par?.length >= 10 && found.date > treasury.date ? { treasury: { ...treasury, date: found.date, par: found.par }, days: all } : { treasury, days: Object.fromEntries(Object.entries(all).filter(([d]) => d <= treasury.date)) };
+}
 export const newerGuidance = (site, found) => (found?.filed && !(site?.filed >= found.filed) ? found : site);
 /** The analyses of the AI analysts, with the reviews published on the server since. ai: { valuations, curves, … }; more: { valuations, curves } or nothing. */
 export function withReviews(ai, more) {

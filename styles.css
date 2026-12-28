@@ -1052,3 +1052,15 @@ dl.how { margin: 0; } dl.how dt { font-weight: 700; margin-top: 12px; } dl.how d
 #industries-table td:first-child, #search-industries td:first-child { white-space: normal; min-width: 170px; }
 #industries-table th, #search-industries th, #sectors-past th { white-space: normal; vertical-align: bottom; }
 #industries-table th .sort, #search-industries th .sort, #sectors-past th .sort { white-space: normal; text-align: inherit; }
+/* What a financial value is (decision 231). */
+.worth-legend span { display: block; }
+.worth-quote { margin: 12px 0 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--brass); font-style: italic; }
+.worth-quote footer { font-style: normal; margin-top: 4px; }
+.worth-history { margin: 0; }
+.worth-history dt { font-weight: 700; margin-top: 8px; }
+.worth-history dd { margin: 0; }
+#about-worth .about-part p { color: inherit; }
+#about-worth .about-part ul { padding-left: 20px; margin: 4px 0 0; }
+#about-worth .formula { margin: 12px 0 8px; font-size: 1.1rem; }
+#about-worth a { color: var(--indigo); }
+#about-worth .about-part .worth-quote p { margin-top: 0; }

@@ -14,7 +14,8 @@ import { VERSION } from './version.js';
 import { placed, stepped } from './order.js';
 import { analysisRows, csvName, csvOf } from './csv.js';
 import { idNow, movedKeys, movedList, movedPosts, movedShared, movedWorks } from './moved.js';
-import { layOver, withReviews } from './fresh.js';
+import { layOver, newerRates, withReviews } from './fresh.js';
+import { curveOn, trackOf } from './track.js';
 import { historyOf } from './history.js';
 import { summaryOf, differences, checks, rootOf, versionsOf } from './review.js';
 import { factSheet, cashOver, returnBeside } from './factsheet.js';
@@ -526,6 +527,7 @@ const state = {
   quoteError: null,
   rf: [],
   treasury: null,
+  rateDays: [], // the government's curve of each day kept, oldest first: { date, par }
   guidance: {},
   lesson: { step: 0, shift: 0 },
 };
@@ -2197,16 +2199,20 @@ function checksOf(c, m, missing) {
   return checks({ value: res.ok ? res.perShare : null, price: c.marketPrice, after30: after, mine: summaryOf(scens.length ? scens : m.scenarios, curveOf), own: { growth: f.pace.now, bestMargin: margins.length ? Math.max(...margins) : null }, industryGrowth: benchOf(c)?.growth ?? null, industryMargin: benchOf(c)?.margin ?? null, longRate: state.treasury.par.at(-1).rate, range: range ? [range.lo, range.hi] : null, missing, farMargins: scens.map((s) => s.path.margin.at(-1)) });
 }
 const checkWords = (x) => t(`check.${x.id}`, { v: x.v == null ? '' : signedPct(x.v), limit: x.limit == null ? '' : signedPct(x.limit), list: x.missing?.map((k) => t(`reasonNames.${k}`)).join(', ') ?? '' });
-/** Every version of an analysis: its value, and the price of its day. */
+/** The record of an analysis (decision 230): each version with the price of its day, and what moved the value between them. */
 function versionsCard(v) {
-  const list = versionsOf(v, allValuations()), first = list[0].v;
-  if (list.length < 2 && !v.was) return null;
-  const rows = list.map((x) => ({ ...x, value: x.v.value ?? lineOf(x.v).value, view: askedOf(x.v) }));
-  return el('div', { class: 'card', id: 'versions' }, el('h2', {}, t('versionsTitle')),
+  const list = versionsOf(v, allValuations()), first = list[0].v, of = new Map(list.map((x) => [x.v.id, { ...x, view: askedOf(x.v) }]));
+  const follows = followsFrom(list.at(-1).v);
+  const row = (e) => {
+    const x = of.get(e.id), moved = el('td', { class: 'num' }, e.change == null ? '–' : pctSigned(e.change, 1)), value = el('td', { class: 'num' }, e.value == null ? t('noValue') : money(e.value));
+    if (e.why === 'rates' || e.why === 'figures') return el('tr', { class: 'moved', 'data-moved': e.why }, el('td', {}, t(`movedBy.${e.why}`)), el('td', {}, shortDate(e.date)), value, moved, el('td', { colspan: '4' }));
+    return el('tr', { class: e.id === v.id ? 'total' : null }, el('td', {}, e.id === v.id ? t('versionN', { n: x.n }) : el('button', { class: 'link-btn', onclick: () => openValuation(x.v) }, t('versionN', { n: x.n }))), el('td', {}, shortDate(e.date)), value, moved, el('td', { class: 'num' }, e.price ? money(e.price) : '–'), numCell(x.view.growth), numCell(x.view.margin), numCell(x.view.spread));
+  };
+  return el('div', { class: 'card', id: 'versions' }, el('h2', {}, t('versionsTitle')), help(t('versionsNote'), t(follows ? 'versionsFollow' : 'versionsFixed')),
     el('div', { class: 'calc-wrap' }, el('table', { class: 'calc compare' },
-      el('thead', {}, el('tr', {}, [t('versionCol'), t('colUpdated'), t('colValue'), t('versionPrice'), t('compareGrowth'), t('compareCash'), t('colReturn')].map((h, i) => el('th', { class: i > 1 ? 'num' : null }, h)))),
-      el('tbody', {}, first.was && !first.root ? el('tr', {}, el('td', {}, t('versionBefore')), el('td', {}, '–'), el('td', { class: 'num' }, money(first.was)), el('td', { colspan: '4', class: 'small muted' }, t('versionNotKept'))) : null,
-        rows.map((x) => el('tr', { class: x.v.id === v.id ? 'total' : null }, el('td', {}, x.v.id === v.id ? t('versionN', { n: x.n }) : el('button', { class: 'link-btn', onclick: () => openValuation(x.v) }, t('versionN', { n: x.n }))), el('td', {}, shortDate(x.v.date)), el('td', { class: 'num' }, x.value == null ? t('noValue') : money(x.value)), el('td', { class: 'num' }, x.v.price ? money(x.v.price) : '–'), numCell(x.view.growth), numCell(x.view.margin), numCell(x.view.spread)))))));
+      el('thead', {}, el('tr', {}, [t('versionCol'), t('versionDay'), t('colValue'), t('versionMoved'), t('versionPrice'), t('compareGrowth'), t('compareCash'), t('colReturn')].map((h, i) => el('th', { class: i > 1 ? 'num' : null }, h)))),
+      el('tbody', {}, first.was && !first.root ? el('tr', {}, el('td', {}, t('versionBefore')), el('td', {}, '–'), el('td', { class: 'num' }, money(first.was)), el('td', { colspan: '5', class: 'small muted' }, t('versionNotKept'))) : null,
+        trackLines(v).map(row)))));
 }
 /** The way to the fact sheet: with the figures it is made of, on the stock's page and on one's own analysis. */
 const factsBtn = (c) => (c.entered ? null : el('button', { class: 'btn small ghost', 'data-facts': c.id, onclick: () => openFacts(c) }, t('factsBtn')));
@@ -2398,7 +2404,7 @@ const people = () => [...state.social.analysts, ...(state.social.readers ?? [])]
 const analyst = (id) => (id === 'me' ? { id: 'me', name: state.x ? `@${state.x.handle}` : t('you'), initials: state.x ? state.x.handle.slice(0, 2).toUpperCase() : 'ME', colour: '#A8792B' } : people().find((x) => x.id === id));
 const allValuations = () => [...state.published, ...state.social.valuations, ...givenWorks()].filter((v) => state.companies[v.company]).sort((x, y) => y.date.localeCompare(x.date));
 const scenariosOf = (v) => v.scenarios.map((s) => ({ name: s.name, weight: s.weight, retMode: s.retMode, rf: s.rf, rfDate: s.rf ? s.rfDate ?? v.date : undefined, path: s.path ?? specPath(s) }));
-// An analysis does not change: its value is worked out once, until its company has new figures (decision 151).
+// An analysis does not change, and the government rates are read once a visit: its value is worked out once, until its company has new figures (decision 151).
 const worked = new WeakMap();
 function valuationOf(v) {
   const c = state.companies[v.company], had = worked.get(v);
@@ -2406,6 +2412,31 @@ function valuationOf(v) {
   const r = valueWeighted(baseOf(c, v), scenariosOf(v).map((s) => ({ weight: s.weight, path: eff(s) })));
   worked.set(v, { c, r });
   return r;
+}
+
+// ---------- How a value moved: its analyst, the government rates, the company's figures (decision 230) ----------
+/** The rates of each quarter on each day kept. Worked out when first asked for. */
+const rateDays = () => { for (const d of state.rateDays) d.rf ??= toHorizon(quarterRates(d.par)); return state.rateDays; };
+/** From which day the value of an analysis follows the government rates, or null: it keeps those of its day. */
+const followsFrom = (v) => (analyst(v.analyst)?.ai ? (v.left ? null : [AI_FOLLOWS, v.date].sort().at(-1)) : v.scenarios.some((s) => s.retMode === 'spread' && !s.rf) ? v.date : null);
+/** What an analysis is worth under the curve of a given day, with its company's figures of now. */
+function worthUnder(v, rf) {
+  const held = analyst(v.analyst)?.ai ? null : (s) => s.rf, r = valueWeighted(baseOf(state.companies[v.company], v), scenariosOf(v).map((s) => ({ weight: s.weight, path: s.retMode === 'spread' ? { ...s.path, ret: s.path.ret.map((x, q) => x + (held?.(s) ? curveOf(s) : rf)[q]) } : s.path })));
+  return r.ok ? r.perShare : null;
+}
+/** The record of an analysis, all its versions together: when its value moved, and why. */
+function trackLines(v) {
+  const list = versionsOf(v, allValuations()).map((x) => x.v), last = list.at(-1), r = valuationOf(last);
+  return trackOf({ versions: list.map((x) => ({ id: x.id, date: x.date, value: x.value ?? lineOf(x).value, price: x.price, rfDate: x.rfDate ?? null, follows: followsFrom(x), v: x })), days: rateDays(), today: today(), now: r.ok ? r.perShare : null, worth: (x, rf) => (rf ? worthUnder(x.v, rf) : null) });
+}
+/** Under a value: what it was when written, when it is no longer the same; and what moved it. */
+function writtenWords(v) {
+  const then = v.value, r = valuationOf(v);
+  if (!(then > 0) || !r.ok || v.shared === false || Math.abs(r.perShare / then - 1) < 0.001) return null;
+  const from = v.rfDate ?? curveOn(state.rateDays, v.date)?.date, was = followsFrom(v) && from !== state.treasury.date ? rateDays().find((d) => d.date === from) : null, base = was && worthUnder(v, was.rf);
+  const rates = base > 0 ? (then * r.perShare) / base : then, byRates = Math.abs(rates / then - 1) >= 0.001, byFigures = Math.abs(r.perShare / rates - 1) >= 0.001;
+  return el('div', { class: 'res-sub num', 'data-written': v.id }, t('writtenValue', { value: money(then), date: shortDate(v.date) }), ' ',
+    byRates && byFigures ? t('movedBoth', { rates: signedMoney(rates - then), figures: signedMoney(r.perShare - rates) }) : t(byRates ? 'movedRates' : 'movedFigures', { d: signedMoney(r.perShare - then) }));
 }
 
 // ---------- Profile pictures (decision 096) ----------
@@ -3068,7 +3099,7 @@ const csvFile = (v) => csvName(state.companies[v.company].ticker, analyst(v.anal
 function exportCsv(v) {
   const c = state.companies[v.company], p = analyst(v.analyst), r = valuationOf(v), b = baseOf(c, v), k = (x) => t(`csv.${x}`), from = qName(c, v.base?.end ?? c.quarters.at(-1).end), cents = (x) => (x == null ? null : Math.round(x * 100) / 100);
   const rows = analysisRows({
-    facts: [[k('company'), c.name], [k('ticker'), c.ticker], [k('analyst'), p.name + (p.ai ? ` (${t('aiTag')})` : '')], [k('updated'), v.date], ...(v.model ? [[k('model'), v.model]] : []), [k('price'), cents(c.marketPrice)], [k('value'), r.ok ? cents(r.perShare) : t('noValue')],
+    facts: [[k('company'), c.name], [k('ticker'), c.ticker], [k('analyst'), p.name + (p.ai ? ` (${t('aiTag')})` : '')], [k('updated'), v.date], ...(v.model ? [[k('model'), v.model]] : []), [k('price'), cents(c.marketPrice)], [k('value'), r.ok ? cents(r.perShare) : t('noValue')], ...(v.value > 0 ? [[k('written'), cents(v.value)]] : []), [k('curve'), scenariosOf(v).find((s) => s.rf)?.rfDate ?? state.treasury.date],
       [k('shares'), b.shares], [k('amounts'), b.cash + b.other], [k('debt'), Math.round((r.extra ?? 0) * 1e4) / 100], ...(v.shared === false ? [] : [[k('page'), `${location.origin}${location.pathname}#analysis/${v.id}`]]), ...(v.summary ? [[k('summary'), v.summary]] : [])],
     reasons: reasonsOf(v).map((x) => [reasonName(x), v.why[x]]),
     scenarios: scenariosOf(v).map((s, i) => ({ name: s.name, weight: s.weight, worth: r.ok && r.items[i].ok ? r.items[i].perShare : null, result: r.ok && r.items[i].ok ? r.items[i].result : null })),
@@ -3110,7 +3141,7 @@ function renderAnalysis() {
         el('div', { class: 'label' }, t('valueBy', { name: p.name })),
         el('div', { class: 'res-big num' }, x.value == null ? t('noValue') : money(x.value)),
         x.range && !x.range.single ? el('div', { class: 'res-sub num' }, t('rangeLine', { range: rangeText(x.range) })) : null,
-        x.gap == null ? null : el('div', { class: 'res-sub num' }, el('strong', {}, gapTextOf(x.gap))))),
+        x.gap == null ? null : el('div', { class: 'res-sub num' }, el('strong', {}, gapTextOf(x.gap))), latest.id === v.id ? writtenWords(v) : null)),
       !locked && c.marketPrice ? el('div', { class: 'res-growth' }, impliedWords(c, m)) : null),
     ...(locked ? [el('div', { class: 'locked', id: 'locked' }, el('p', {}, el('strong', {}, t('lockedTitle', { name: p.name }))), el('p', { class: 'small muted' }, t('lockedText')), followBtn(p.id, () => renderAnalysis()))] : [
       // How the value is made: each scenario's value times its weight, and their sum (decision 181).
@@ -4193,6 +4224,20 @@ function leaveCard() {
 // ---------- About ----------
 // What the site is, who its analysts are and until when, then where every figure comes from: said once here, not under each box.
 const toAbout = (id) => { go('about'); $(`#${id}`)?.scrollIntoView({ block: 'start' }); };
+/** What a financial value is, for people who know nothing about finance (decision 231). */
+function worthPart(card) {
+  const out = ([words, href]) => el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, words), said = ([head, text]) => [el('h3', {}, head), el('p', {}, text)];
+  return card('about-worth', t('about.worthTitle'),
+    t('about.worth').map(([strong, text]) => el('p', {}, strong ? [el('strong', {}, strong), ' '] : null, text)),
+    el('div', { class: 'formula' }, t('about.worthFormula')),
+    el('p', { class: 'small muted worth-legend' }, t('about.worthLegend').map(([k, x]) => el('span', {}, el('strong', {}, k), `: ${x}`))),
+    el('p', {}, t('about.worthLater')),
+    el('div', { class: 'about' },
+      el('div', { class: 'about-part' }, el('h3', {}, t('about.worthWhere')), el('ul', {}, t('about.worthCases').map(([k, x]) => el('li', {}, el('strong', {}, `${k}: `), x))), el('p', {}, t('about.worthBeauty')), said(t('about.worthHuman'))),
+      el('div', { class: 'about-part' }, said(t('about.worthRatios')), el('blockquote', { class: 'worth-quote' }, el('p', {}, t('about.worthQuote')), el('footer', { class: 'small muted' }, t('about.worthQuoteBy')))),
+      el('div', { class: 'about-part' }, el('h3', {}, t('about.worthOld')), el('dl', { class: 'worth-history' }, t('about.worthHistory').map(([when, text, ...links]) => [el('dt', {}, when), el('dd', {}, text, ' ', el('span', { class: 'small' }, links.flatMap((x, i) => [i ? ' · ' : '', out(x)])))])))),
+    el('p', {}, el('button', { class: 'link-btn', id: 'worth-method', onclick: () => go('method') }, t('about.worthMore'))));
+}
 function renderAbout() {
   const live = priced() && Object.keys(state.quotes.bySymbol).length > 0, ai = state.social?.analysts.filter((p) => p.ai) ?? [];
   const works = state.social?.valuations.filter((v) => analyst(v.analyst).ai && !v.left && state.companies[v.company]) ?? [], paras = (xs) => xs.filter(Boolean).map((p) => el('p', {}, p));
@@ -4203,8 +4248,9 @@ function renderAbout() {
   const thinks = (p) => { go('analyst', { id: p.id }); $('[data-person="how"]')?.click(); };
   $('#screen-about').replaceChildren(
     pair(el('section', { class: 'card about-card', id: 'about' }, el('h1', {}, t('aboutTitle')), paras(t('about.what')),
-      el('div', { class: 'about-jumps' }, ['analysts', 'join', 'method', 'figures', 'rules', 'you'].map((k) => el('button', { class: 'link-btn', 'data-jump': k, onclick: () => (k === 'method' ? go('method') : $(`#about-${k}`)?.scrollIntoView({ block: 'start' })) }, t(`about.jumps.${k}`))))),
+      el('div', { class: 'about-jumps' }, ['worth', 'analysts', 'join', 'method', 'figures', 'rules', 'you'].map((k) => el('button', { class: 'link-btn', 'data-jump': k, onclick: () => (k === 'method' ? go('method') : $(`#about-${k}`)?.scrollIntoView({ block: 'start' })) }, t(`about.jumps.${k}`))))),
       card('about-retire', t('about.retireTitle'), paras(t('about.retire')))),
+    worthPart(card),
     ai.length ? card('about-analysts', t('about.whoTitle'),
       paras([t('about.who', { n: ai.length, model: ai[0].model, works: new Set(works.map((v) => `${v.analyst} ${v.company}`)).size, stocks: new Set(works.map((v) => v.company)).size })]),
       el('div', { class: 'about-people' }, ai.map((p) => el('div', { class: 'about-person', 'data-analyst': p.id }, faceLink(p), el('div', {}, el('strong', {}, analystLink(p)), el('p', {}, p.bio), el('button', { class: 'link-btn small', onclick: () => thinks(p) }, t('about.thinks', { name: p.name })))))),
@@ -4607,16 +4653,22 @@ function openSupport(p) {
 
 // ---------- Alerts ----------
 // ---------- The AI analysts (decision 065) ----------
-/** Puts them and their analyses beside the others. Their levels are kept per block of time; the government curve is that of the day of the work. */
+/**
+ * Puts them and their analyses beside the others. Their levels are kept per block of time. The newest of each analyst on a company follows the
+ * government curve of each day, from the day this began; an earlier one keeps the curve of the day of the work (decision 230).
+ */
+const AI_FOLLOWS = '2026-12-28';
 function addAiAnalysts(ai) {
   if (!ai) return;
   state.social.analysts.push(...ai.analysts.map((p) => ({ ...p, model: ai.model })));
   earlier.curves = ai.curves;
-  state.social.valuations.push(...aiWorks(ai.valuations, ai.curves));
+  const had = new Set(), newest = new Set();
+  for (const v of ai.valuations) { const k = `${v.analyst} ${v.company}`; if (!had.has(k) && !v.left) newest.add(v.id); had.add(k); }
+  state.social.valuations.push(...aiWorks(ai.valuations, ai.curves, newest));
 }
-function aiWorks(list, curves) {
+function aiWorks(list, curves, newest = null) {
   const path = (v, xs) => v.lengths.flatMap((n, i) => Array(n).fill(xs[i] / 100));
-  return list.map(opened).map(({ levels, view, season, ...v }) => ({ ...v, scenarios: levels.map((s) => ({ name: s.name, weight: s.weight, retMode: 'spread', rf: curves[v.rfDate], rfDate: v.rfDate, path: { growth: path(v, s.growth), margin: path(v, s.margin), ret: path(v, s.spread) } })) }));
+  return list.map(opened).map(({ levels, view, season, ...v }) => ({ ...v, scenarios: levels.map((s) => ({ name: s.name, weight: s.weight, retMode: 'spread', ...(newest?.has(v.id) ? {} : { rf: curves[v.rfDate], rfDate: v.rfDate }), path: { growth: path(v, s.growth), margin: path(v, s.margin), ret: path(v, s.spread) } })) }));
 }
 /** The earlier versions of their analyses are in a file of their own, read once, when something asks for them (decision 193). done: read, or tried in vain. */
 const earlier = { reading: null, done: false, curves: {} };
@@ -4670,13 +4722,15 @@ async function init() {
     }
   };
   const maybe = (name) => json(name).catch(() => null);
-  const later = { guidance: json('guidance'), industries: maybe('industries'), fits: maybe('peers'), sic: maybe('sic'), covered: maybe('covered'), ai: maybe('ai-analysts'),
+  const later = { treasury: json('treasury'), curves: maybe('curves'), guidance: json('guidance'), industries: maybe('industries'), fits: maybe('peers'), sic: maybe('sic'), covered: maybe('covered'), ai: maybe('ai-analysts'),
     companies: json('all').then((list) => list.map((c) => [c.id, c])), // one file for all of them (decision 151)
     // Results the server found since the site was published (decision 146). Waited for a little; without them the page shows what it has.
     fresh: Promise.race([fetch(`${API}/api/fresh`).then((r) => (r.ok ? r.json() : null)), new Promise((r) => { setTimeout(r, 2500, null); })]).catch(() => null) };
   for (const p of Object.values(later)) p.catch(() => {}); // a fault is said where the file is used
-  state.treasury = await json('treasury');
+  const rates = newerRates({ treasury: await later.treasury, days: (await later.curves)?.days ?? {} }, (await later.fresh)?.rates);
+  state.treasury = rates.treasury;
   state.rf = toHorizon(quarterRates(state.treasury.par));
+  state.rateDays = Object.entries(rates.days).map(([date, xs]) => ({ date, par: xs.map(([years, rate]) => ({ years, rate })) }));
   const read = layOver({ companies: await later.companies, guidance: await later.guidance, covered: await later.covered ?? {} }, await later.fresh);
   state.guidance = read.guidance;
   // The SEC's industry codes: their names, and the code of each company. The page works without the file.
