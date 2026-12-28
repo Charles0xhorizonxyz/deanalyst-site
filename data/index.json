@@ -1383,5 +1383,50 @@
     "id": "emcor",
     "name": "EMCOR",
     "ticker": "EME"
+  },
+  {
+    "id": "corpay",
+    "name": "Corpay",
+    "ticker": "CPAY"
+  },
+  {
+    "id": "rubrik",
+    "name": "Rubrik",
+    "ticker": "RBRK"
+  },
+  {
+    "id": "quest-diagnostics",
+    "name": "Quest Diagnostics",
+    "ticker": "DGX"
+  },
+  {
+    "id": "copart",
+    "name": "Copart",
+    "ticker": "CPRT"
+  },
+  {
+    "id": "raymond-james",
+    "name": "Raymond James",
+    "ticker": "RJF"
+  },
+  {
+    "id": "archer-daniels-midland",
+    "name": "Archer-Daniels-Midland",
+    "ticker": "ADM"
+  },
+  {
+    "id": "hp",
+    "name": "HP",
+    "ticker": "HPQ"
+  },
+  {
+    "id": "kraft-heinz",
+    "name": "Kraft Heinz",
+    "ticker": "KHC"
+  },
+  {
+    "id": "caseys",
+    "name": "Casey's",
+    "ticker": "CASY"
   }
 ]

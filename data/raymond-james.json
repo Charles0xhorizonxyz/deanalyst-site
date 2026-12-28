@@ -1,0 +1,172 @@
+{
+  "id": "raymond-james",
+  "name": "Raymond James",
+  "ticker": "RJF",
+  "cik": 720005,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000720005, 10-K filings",
+  "extractedAt": "2026-12-28",
+  "years": [
+    {
+      "fiscalYearEnd": "2022-09-30",
+      "revenue": 11003000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 1509000000
+    },
+    {
+      "fiscalYearEnd": "2023-09-30",
+      "revenue": 11619000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 1739000000
+    },
+    {
+      "fiscalYearEnd": "2024-09-30",
+      "revenue": 12821000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 2068000000
+    },
+    {
+      "fiscalYearEnd": "2025-09-30",
+      "revenue": 14065000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 2135000000
+    },
+    {
+      "fiscalYearEnd": "2026-09-30",
+      "revenue": 15791000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 2368000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 3013000000,
+      "netIncome": 498000000,
+      "derived": false
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 3118000000,
+      "netIncome": 476000000,
+      "derived": false,
+      "fcf": 249000000,
+      "kept": 225000000,
+      "preferred": 2000000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 3228000000,
+      "netIncome": 492000000,
+      "derived": false,
+      "fcf": 285000000,
+      "kept": 206000000,
+      "preferred": 1000000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 3462000000,
+      "netIncome": 602000000,
+      "derived": true,
+      "fcf": 340000000,
+      "kept": 261000000,
+      "preferred": 1000000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 3537000000,
+      "netIncome": 600000000,
+      "derived": false,
+      "fcf": 196000000,
+      "kept": 403000000,
+      "preferred": 1000000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 3403000000,
+      "netIncome": 495000000,
+      "derived": false,
+      "fcf": 313000000,
+      "kept": 180000000,
+      "preferred": 2000000
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 3398000000,
+      "netIncome": 436000000,
+      "derived": false,
+      "fcf": 51000000,
+      "kept": 384000000,
+      "preferred": 1000000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 3727000000,
+      "netIncome": 604000000,
+      "derived": true,
+      "fcf": 401000000,
+      "kept": 202000000,
+      "preferred": 1000000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 3735000000,
+      "netIncome": 563000000,
+      "derived": false,
+      "fcf": 543000000,
+      "kept": 19000000,
+      "preferred": 1000000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 3859000000,
+      "netIncome": 544000000,
+      "derived": false,
+      "fcf": 525000000,
+      "kept": 17000000,
+      "preferred": 2000000
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 3928000000,
+      "netIncome": 595000000,
+      "derived": false,
+      "fcf": 450000000,
+      "kept": 145000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 4269000000,
+      "netIncome": 666000000,
+      "derived": true,
+      "fcf": 117000000,
+      "kept": 549000000,
+      "preferred": 0
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2026-09-30",
+    "revenue": 15791000000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "cash": 9749000000,
+    "debt": 4282000000,
+    "equity": 13128000000,
+    "netCash": 5467000000,
+    "shares": 191128182,
+    "sharesAsOf": "2026-11-20",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 198300000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": null,
+    "capex": 232000000,
+    "depreciation": 213000000,
+    "reinvestRateObserved": null
+  }
+}

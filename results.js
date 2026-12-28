@@ -9,12 +9,14 @@ export const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) 
 
 /**
  * When the next results are expected, from the days of the past ones, newest first: the same weekday a year after the ones of last year, or
- * thirteen weeks after the last when last year's are not known. A day already past gives `due`: they may come any day.
+ * thirteen weeks after the last when last year's are not known. Many companies also file a notice some weeks before their results (first sales
+ * figures, a conference, a new chief): of two days close together, the later is taken, if it is near thirteen weeks after the last (228). A day already past gives `due`: they may come any day.
  */
 export function expectedRelease(released, today) {
   const last = released?.[0];
   if (!last) return null;
-  const year = released.map((d) => plus(d, 364)).filter((d) => daysBetween(last, d) > 45).sort()[0];
+  const [first, second] = released.map((d) => plus(d, 364)).filter((d) => daysBetween(last, d) > 40).sort();
+  const year = second && daysBetween(first, second) < 50 && Math.abs(daysBetween(plus(last, 91), second)) <= 35 ? second : first;
   const date = year && daysBetween(last, year) < 140 ? year : plus(last, 91);
   if (daysBetween(date, today) > 30) return null; // nothing came for a month after the day: the past days are out of date
   return date < today ? { date: today, sure: false, due: true } : { date, sure: false };

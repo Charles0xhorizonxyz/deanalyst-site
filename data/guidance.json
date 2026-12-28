@@ -3100,5 +3100,194 @@
     ]
    }
   ]
+ },
+ "corpay": {
+  "filed": "2026-11-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/1175454/000117545426000054/ex991q3_2026.htm",
+  "status": "found",
+  "periods": [
+   {
+    "title": "Fourth quarter 2026",
+    "rows": [
+     {
+      "item": "Revenue, about",
+      "text": "$1.37 billion"
+     },
+     {
+      "item": "Net income a share",
+      "text": "$5.59 to $5.79"
+     },
+     {
+      "item": "Adjusted net income a share",
+      "text": "$7.55 to $7.75"
+     }
+    ]
+   },
+   {
+    "title": "Full year 2026",
+    "rows": [
+     {
+      "item": "Revenue",
+      "text": "$5.340 to $5.360 billion"
+     },
+     {
+      "item": "Net income",
+      "text": "$1.337 to $1.357 billion"
+     },
+     {
+      "item": "Adjusted net income a share",
+      "text": "$27.90 to $28.10"
+     }
+    ]
+   }
+  ]
+ },
+ "rubrik": {
+  "filed": "2026-11-30",
+  "url": "https://www.sec.gov/Archives/edgar/data/1943896/000194389626000063/rubrikinc-991pressrelease1.htm",
+  "status": "words",
+  "quotes": [
+   "Fourth Quarter Fiscal 2027 Outlook: Revenue of $456 million to $458 million.",
+   "Fourth Quarter Fiscal 2027 Outlook: Non-GAAP subscription ARR contribution margin of approximately 17.5%.",
+   "Fourth Quarter Fiscal 2027 Outlook: Non-GAAP net income per share of $0.07 to $0.09.",
+   "Fiscal Year 2027 Outlook: Subscription ARR between $1,900 million and $1,904 million.",
+   "Fiscal Year 2027 Outlook: Revenue of $1,732 million to $1,734 million.",
+   "Fiscal Year 2027 Outlook: Non-GAAP subscription ARR contribution margin of approximately 17.5%.",
+   "Fiscal Year 2027 Outlook: Non-GAAP net income per share of $0.70 to $0.72.",
+   "Fiscal Year 2027 Outlook: Free cash flow of $332 million to $342 million."
+  ]
+ },
+ "quest-diagnostics": {
+  "filed": "2026-10-22",
+  "url": "https://www.sec.gov/Archives/edgar/data/1022079/000102207926000097/dgx093020268-kex991.htm",
+  "status": "found",
+  "periods": [
+   {
+    "title": "Full year 2026",
+    "rows": [
+     {
+      "item": "Net revenues",
+      "text": "$12.065 to $12.105 billion",
+      "prior": "$11.95 to $12.05 billion"
+     },
+     {
+      "item": "Reported earnings a share",
+      "text": "$10.21 to $10.31",
+      "prior": "$9.97 to $10.17"
+     },
+     {
+      "item": "Adjusted earnings a share",
+      "text": "$11.25 to $11.35",
+      "prior": "$11.05 to $11.25"
+     },
+     {
+      "item": "Cash provided by operations",
+      "text": "about $1.90 billion",
+      "prior": "about $1.80 billion"
+     },
+     {
+      "item": "Capital expenditures",
+      "text": "about $550 million",
+      "prior": "about $550 million"
+     }
+    ]
+   }
+  ]
+ },
+ "copart": {
+  "filed": "2026-12-01",
+  "url": "https://www.sec.gov/Archives/edgar/data/900075/000119312526482831/cprt-ex99_1.htm",
+  "status": "none"
+ },
+ "raymond-james": {
+  "filed": "2026-10-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/720005/000072000526000080/rjf0930q426supplement.htm",
+  "status": "none"
+ },
+ "archer-daniels-midland": {
+  "filed": "2026-11-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/7084/000000708426000054/adm-ex991_20260930xq3.htm",
+  "status": "words",
+  "quotes": [
+   "Full-year 2026 outlook: ADM now expects 2026 adjusted EPS 1,2 of approximately $5.50 to $5.80, up from the prior adjusted EPS guidance range of $5.15 to $5.60",
+   "Full-year 2026 outlook: Capital expenditures now projected to be in the range of $1.2 to $1.3 billion, revised from the prior range of $1.3 to $1.5 billion, reflecting the company’s continued prioritization of high-return investments"
+  ]
+ },
+ "hp": {
+  "filed": "2026-11-24",
+  "url": "https://www.sec.gov/Archives/edgar/data/47217/000004721726000054/hp103126exhibit991q426.htm",
+  "status": "words",
+  "quotes": [
+   "For the fiscal 2027 first quarter, HP estimates non-GAAP diluted net EPS to be in the range of $0.66 to $0.76.",
+   "For fiscal 2027, HP estimates non-GAAP diluted net EPS to be in the range of $3.15 to $3.45.",
+   "For fiscal 2027, HP estimates free cash flow to be in the range of $2.9 to $3.1 billion."
+  ]
+ },
+ "kraft-heinz": {
+  "filed": "2026-11-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/1637459/000163745926000078/ex991-erq32026.htm",
+  "status": "found",
+  "periods": [
+   {
+    "title": "Guidance",
+    "rows": [
+     {
+      "item": "Organic Net Sales",
+      "text": "(1.25)% to (0.5)%",
+      "prior": "(2)% to (0.5)%"
+     },
+     {
+      "item": "Constant Currency Adjusted Operating Income",
+      "text": "(18)% to (16)%",
+      "prior": "(18)% to (16)%"
+     },
+     {
+      "item": "Adjusted Gross Profit Margin",
+      "text": "Low End of (50)bps to (10)bps",
+      "prior": "(50)bps to (10)bps"
+     },
+     {
+      "item": "Adjusted EPS",
+      "text": "$2.07 to $2.13",
+      "prior": "$2.03 to $2.09"
+     },
+     {
+      "item": "Effective Tax Rate on Adjusted EPS",
+      "text": "~23.5%",
+      "prior": "~24.5%"
+     },
+     {
+      "item": "Interest Expense",
+      "text": "~$890M",
+      "prior": "~$890M"
+     },
+     {
+      "item": "Other Expense/(Income)",
+      "text": "~$(210)M",
+      "prior": "~$(200)M"
+     },
+     {
+      "item": "Free Cash Flow Conversion",
+      "text": "~110%",
+      "prior": "~110%"
+     }
+    ]
+   }
+  ]
+ },
+ "caseys": {
+  "filed": "2026-12-08",
+  "url": "https://www.sec.gov/Archives/edgar/data/726958/000072695826000093/q2fy2027earningspressrelea.htm",
+  "status": "words",
+  "quotes": [
+   "The Company now expects EBITDA to increase 10% to 12%.",
+   "The Company now expects inside same-store sales to increase 3% to 4.5%.",
+   "The Company now expects same-store fuel gallons sold to be negative 2% to flat.",
+   "The tax rate is now expected to be approximately 23% to 25% for the year.",
+   "The Company expects an inside margin above 42%.",
+   "Total operating expenses are expected to increase approximately 5% to 7%.",
+   "Net interest expense is expected to be approximately $95 million.",
+   "Depreciation and amortization is expected to be approximately $490 million and the purchase of property and equipment is expected to be approximately $800 million."
+  ]
  }
 }
