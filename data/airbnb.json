@@ -54,67 +54,122 @@
       "end": "2024-03-31",
       "revenue": 2142000000,
       "netIncome": 264000000,
-      "derived": false
+      "derived": false,
+      "fcf": 1623750000,
+      "cfo": 1923000000,
+      "capex": 4250000,
+      "stockPay": 295000000,
+      "capexFromWear": true
     },
     {
       "end": "2024-06-30",
       "revenue": 2748000000,
       "netIncome": 555000000,
-      "derived": false
+      "derived": false,
+      "fcf": 664750000,
+      "cfo": 1051000000,
+      "capex": 4250000,
+      "stockPay": 382000000,
+      "capexFromWear": true
     },
     {
       "end": "2024-09-30",
       "revenue": 3732000000,
       "netIncome": 1368000000,
-      "derived": false
+      "derived": false,
+      "fcf": 711750000,
+      "cfo": 1078000000,
+      "capex": 4250000,
+      "stockPay": 362000000,
+      "capexFromWear": true
     },
     {
       "end": "2024-12-31",
       "revenue": 2480000000,
       "netIncome": 461000000,
-      "derived": true
+      "derived": true,
+      "fcf": 93750000,
+      "cfo": 466000000,
+      "capex": 4250000,
+      "stockPay": 368000000,
+      "capexFromWear": true
     },
     {
       "end": "2025-03-31",
       "revenue": 2272000000,
       "netIncome": 154000000,
-      "derived": false
+      "derived": false,
+      "fcf": 1426750000,
+      "cfo": 1789000000,
+      "capex": 4250000,
+      "stockPay": 358000000,
+      "capexFromWear": true
     },
     {
       "end": "2025-06-30",
       "revenue": 3096000000,
       "netIncome": 642000000,
-      "derived": false
+      "derived": false,
+      "fcf": 546750000,
+      "cfo": 975000000,
+      "capex": 4250000,
+      "stockPay": 424000000,
+      "capexFromWear": true
     },
     {
       "end": "2025-09-30",
       "revenue": 4095000000,
       "netIncome": 1374000000,
-      "derived": false
+      "derived": false,
+      "fcf": 952750000,
+      "cfo": 1356000000,
+      "capex": 4250000,
+      "stockPay": 399000000,
+      "capexFromWear": true
     },
     {
       "end": "2025-12-31",
       "revenue": 2778000000,
       "netIncome": 341000000,
-      "derived": true
+      "derived": true,
+      "fcf": 110750000,
+      "cfo": 526000000,
+      "capex": 4250000,
+      "stockPay": 411000000,
+      "capexFromWear": true
     },
     {
       "end": "2026-03-31",
       "revenue": 2678000000,
       "netIncome": 160000000,
-      "derived": false
+      "derived": false,
+      "fcf": 1293750000,
+      "cfo": 1708000000,
+      "capex": 4250000,
+      "stockPay": 410000000,
+      "capexFromWear": true
     },
     {
       "end": "2026-06-30",
       "revenue": 3608000000,
       "netIncome": 816000000,
-      "derived": false
+      "derived": false,
+      "fcf": 778750000,
+      "cfo": 1270000000,
+      "capex": 4250000,
+      "stockPay": 487000000,
+      "capexFromWear": true
     },
     {
       "end": "2026-09-30",
       "revenue": 4869000000,
       "netIncome": 1890000000,
-      "derived": false
+      "derived": false,
+      "fcf": 1041750000,
+      "cfo": 1508000000,
+      "capex": 4250000,
+      "stockPay": 462000000,
+      "capexFromWear": true
     }
   ],
   "latest": {
@@ -122,10 +177,11 @@
     "revenue": 12241000000,
     "operatingIncome": 2544000000,
     "operatingMargin": 0.20782615799362797,
-    "cash": 11014000000,
-    "debt": 1999000000,
-    "equity": 8199000000,
-    "netCash": 9015000000,
+    "balanceAsOf": "2026-09-30",
+    "cash": 12590000000,
+    "debt": 2371000000,
+    "equity": 9312000000,
+    "netCash": 10219000000,
     "shares": 597000000,
     "sharesAsOf": "2026-09-30",
     "sharesSource": "diluted average, last 10-Q",
@@ -134,6 +190,10 @@
     "effectiveTaxRate": 0.1995537137392413,
     "capex": null,
     "depreciation": 17000000,
-    "reinvestRateObserved": null
+    "reinvestRateObserved": null,
+    "yearEnd": {
+      "cash": 11014000000,
+      "debt": 1999000000
+    }
   }
 }

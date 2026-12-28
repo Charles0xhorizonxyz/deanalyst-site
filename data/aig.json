@@ -1,0 +1,170 @@
+{
+  "id": "aig",
+  "name": "AIG",
+  "ticker": "AIG",
+  "cik": 5272,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000005272, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 29996000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 10227000000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 27938000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 3643000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 27251000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": -1404000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 26775000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 3096000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 6526000000,
+      "netIncome": 93000000,
+      "derived": false
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 6763000000,
+      "netIncome": 1216000000,
+      "derived": false,
+      "fcf": 2328000000,
+      "kept": -1134000000,
+      "preferred": 22000000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 6560000000,
+      "netIncome": -3977000000,
+      "derived": false,
+      "fcf": 2267000000,
+      "kept": -6244000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 6751000000,
+      "netIncome": 459000000,
+      "derived": false,
+      "fcf": 1708000000,
+      "kept": -1249000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 7177000000,
+      "netIncome": 898000000,
+      "derived": false,
+      "fcf": 2039000000,
+      "kept": -1141000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 6783000000,
+      "netIncome": 698000000,
+      "derived": false,
+      "fcf": 2423000000,
+      "kept": -1725000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 7091000000,
+      "netIncome": 1144000000,
+      "derived": false,
+      "fcf": 1990000000,
+      "kept": -846000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 6351000000,
+      "netIncome": 519000000,
+      "derived": false,
+      "fcf": 1437000000,
+      "kept": -918000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 6550000000,
+      "netIncome": 735000000,
+      "derived": true,
+      "fcf": 740000000,
+      "kept": -5000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 6650000000,
+      "netIncome": 763000000,
+      "derived": false,
+      "fcf": 769000000,
+      "kept": -6000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 7085000000,
+      "netIncome": 948000000,
+      "derived": false,
+      "fcf": 856000000,
+      "kept": 92000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 7443000000,
+      "netIncome": 849000000,
+      "derived": false,
+      "fcf": 724000000,
+      "kept": 125000000,
+      "preferred": 0
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 26775000000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "balanceAsOf": "2026-09-30",
+    "cash": 1787000000,
+    "debt": 10246000000,
+    "equity": 38883000000,
+    "netCash": -8459000000,
+    "yearEnd": {
+      "cash": 1345000000,
+      "debt": 9191000000
+    },
+    "shares": 518438878,
+    "sharesAsOf": "2026-10-29",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 527224651,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.20159835009022944,
+    "capex": null,
+    "depreciation": 3455000000,
+    "reinvestRateObserved": null
+  }
+}

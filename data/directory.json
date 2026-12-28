@@ -1,4 +1,4 @@
-{"source":"SEC EDGAR","date":"2026-12-27","rows":[
+{"source":"SEC EDGAR","date":"2026-12-28","rows":[
 [320193,"AAPL","Apple Inc.",3571,416161000000,3647099000000],
 [1652044,"GOOGL","Alphabet Inc.",7370,402836000000,1900000000000],
 [789019,"MSFT","Microsoft Corp",7372,281724000000,3600000000000],
@@ -228,7 +228,7 @@
 [1792789,"DASH","DoorDash, Inc.",7389,13717000000,90800000000],
 [1132597,"ITUB","Itau Unibanco Holding S.A.",0,0,0],
 [1122411,"ASX","Ase Technology Holding Co., Ltd.",0,0,0],
-[1060391,"RSG","Republic Services, Inc.",4953,19027000000,77000000000],
+[1060391,"RSG","Republic Services, Inc.",4953,16591000000,77000000000],
 [1099590,"MELI","Mercadolibre Inc",7389,28893000000,122885000000],
 [1129137,"AMX","America Movil Sab De CV",0,0,0],
 [1674101,"VRT","Vertiv Holdings Co",3679,10229900000,48225000000],
@@ -6208,7 +6208,7 @@
 [1179821,"BGICF","Birks Group Inc.",5944,177807000,0],
 [1500198,"NMTC","Neuroone Medical Technologies Corp",0,9097692,38000000],
 [1279704,"CLRB","Cellectar Biosciences, Inc.",0,0,13000000],
-[1022505,"SDCH","SideChannel, Inc.",0,7351000,0],
+[1022505,"SDCH","SideChannel, Inc.",0,7351000,5000000],
 [1684688,"ATCX","Atlas Critical Minerals Corp",0,92491,0],
 [1979407,"ORKT","Orangekloud Technology Inc.",0,4419348,0],
 [1254435,"PEXZF","Pacific Ridge Exploration LTD",0,0,0],

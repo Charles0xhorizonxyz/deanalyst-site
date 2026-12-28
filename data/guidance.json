@@ -511,8 +511,8 @@
    "Year-to-date orders, revenue and total engine deliveries up over 20%, raising full-year guidance",
    "We are raising our 2026 guidance across the board, and we now expect 2027 commercial services to grow low-double-digits supported by our over $170 billion commercial services backlog.”",
    "In 2026, CES now expects revenue growth of low 20s, up from our prior guide of ~20%, driven by higher services revenue, which we now expect to grow at the higher end of our prior guide of low 20s, and equipment revenue growth of low 20s, up from ~20%.",
-   "Operating profit is expected to be in the range of $10.5-$10.6 billion, up from our prior guide of $10.25-$10.35 billion, driven by higher services growth and reduced GE9X impact.",
-   "In 2026, DPT continues to expect revenue growth of low double digits and operating profit of $1.6-$1.7 billion."
+   "In 2026, Commercial Engines & Services (CES), before group costs: Operating profit is expected to be in the range of $10.5-$10.6 billion, up from our prior guide of $10.25-$10.35 billion, driven by higher services growth and reduced GE9X impact.",
+   "In 2026, Defense & Propulsion Technologies (DPT) continues to expect revenue growth of low double digits and operating profit of $1.6-$1.7 billion."
   ]
  },
  "merck": {
@@ -1787,9 +1787,9 @@
    "Full Year 2026 Outlook: Revenue is expected to grow 9% year over year.",
    "Full Year 2026 Outlook: Net Yields are expected to increase approximately 2.7% as-reported and approximately 2.1% in Constant Currency.",
    "Full Year 2026 Outlook: NCC, exclud ing Fuel, per APCD are expected to increase approximately 0.4% as-reported and be approximately flat in Constant Currency.",
-   "In line with the company's prior expectation, Net Yields are expected to be 4.4% to 4.9% as-reported and 4.2% to 4.7% in Constant Currency as compared to 2025.",
-   "Total revenue is expected to grow 9%.",
-   "NCC, excluding Fuel, per APCD is expected to decrease 1.5% to 1.0% as-reported and 1.4% to 0.9% in Constant Currency as compared to 2025.",
+   "Fourth Quarter 2026: In line with the company's prior expectation, Net Yields are expected to be 4.4% to 4.9% as-reported and 4.2% to 4.7% in Constant Currency as compared to 2025.",
+   "Fourth Quarter 2026: Total revenue is expected to grow 9%.",
+   "Fourth Quarter 2026: NCC, excluding Fuel, per APCD is expected to decrease 1.5% to 1.0% as-reported and 1.4% to 0.9% in Constant Currency as compared to 2025.",
    "Based on current fuel pricing, interest rates, currency exchange rates and the factors detailed above, the company expects fourth quarter Adjusted EPS to be in the range of $3.48 to $3.58.",
    "Based on current fuel prices, the company has included $379 million of fuel expense in its fourth quarter guidance, which is 58% hedged via swaps at a forecasted consumption of 463,000 metric tons.",
    "Forecasted consumption is 58%, 53%, 29%, and 14% hedged via swaps for 2026, 2027, 2028, and 2029 respectively.",
@@ -2311,6 +2311,553 @@
   "status": "words",
   "quotes": [
    "2026 Financial Guidance: For the full year 2026, Wabtec continues to expect revenues to be between $12.30 billion to $12.60 billion, up 11.5% at the midpoint versus prior year."
+  ]
+ },
+ "ubiquiti": {
+  "filed": "2026-11-06",
+  "url": "https://www.sec.gov/Archives/edgar/data/1511737/000151173726000076/exhibit991-093026.htm",
+  "status": "none"
+ },
+ "ford": {
+  "filed": "2026-10-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799626000190/exhibit99tooctober282026.htm",
+  "status": "words",
+  "quotes": [
+   "Full-Year 2026 Outlook Reflecting confidence in its full-year trajectory and planned investment cadence, Ford now expects full-year adjusted EBIT between $10.5 billion and $11 billion.",
+   "By segment, the company now expects Ford Blue EBIT of about $5.5 billion; Ford Pro EBIT of about $7 billion; Ford Model e losses of about $4 billion; and Ford Credit EBT of about $2.8 billion."
+  ]
+ },
+ "coherent": {
+  "filed": "2026-11-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/820318/000119312526447200/d176836dex991.htm",
+  "status": "words",
+  "quotes": [
+   "We expect fiscal 2027 pro forma revenue growth to exceed 60%.”",
+   "We expect to achieve our first quarter with non-GAAP gross margin above 45% before the end of calendar 2028.”",
+   "Revenue for the second quarter of fiscal 2027 is expected to be between $2.55 billion and $2.75 billion.",
+   "Gross margin percentage for the second quarter of fiscal 2027 is expected to be between 40% and 42% on a non-GAAP basis.",
+   "Total operating expenses for the second quarter of fiscal 2027 are expected to be between $430 million and $450 million on a non-GAAP basis.",
+   "EPS for the second quarter of fiscal 2027 is expected to be between $2.28 and $2.48 on a non-GAAP basis.",
+   "Expect to achieve our first $3 billion revenue quarter by the end of fiscal 2027.",
+   "Expect first $4 billion revenue quarter in fiscal 2028."
+  ]
+ },
+ "vistra": {
+  "filed": "2026-11-06",
+  "url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000023/vistra-20260930xearningsre.htm",
+  "status": "words",
+  "quotes": [
+   "Initiated 2027 Ongoing Operations Adjusted EBITDA 1 and Ongoing Operations Adjusted FCFbG 1 guidance ranges of $7.7 billion to $8.5 billion and $4.3 billion to $5.1 billion, respectively."
+  ]
+ },
+ "devon-energy": {
+  "filed": "2026-11-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/1090012/000119312526449884/d120646dex991.htm",
+  "status": "words",
+  "quotes": [
+   "Expect 2027 oil production growth of 1-3%, with approximately 525,000 barrels per day of oil and 1,600,000 Boe (barrels of oil equivalent) per day for total capital of approximately $5.3 billion, pro forma for the Eagle Ford sale",
+   "The company expects share repurchases to step up to more than $1 billion in the fourth quarter and to rise further in 2027, fueled in part by the net proceeds from the Eagle Ford sale.",
+   "The company now expects approximately $700 million of average synergies in 2027, up from $600 million, and continues to expect at least $1.0 billion of annual pre-tax run-rate synergies by year-end 2027.",
+   "Capital spending in the fourth quarter is expected to be between $1,290 million and $1,395 million."
+  ]
+ },
+ "ventas": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/740260/000074026026000026/q32026earningsrelease.htm",
+  "status": "words",
+  "quotes": [
+   "Select Guidance Assumptions: October YTD completed investments of $5.2 billion focused on senior housing, vs. previous guidance of ~$4.5 billion",
+   "Select Guidance Assumptions: Interest expense of ~$648 million at midpoint, vs. previous ~$646 million",
+   "Select Guidance Assumptions: FAD capital expenditures of ~$400 million at midpoint, unchanged"
+  ]
+ },
+ "heico": {
+  "filed": "2026-12-15",
+  "url": "https://www.sec.gov/Archives/edgar/data/46619/000004661926000023/a10312026ex991earningsrele.htm",
+  "status": "none"
+ },
+ "autozone": {
+  "filed": "2026-12-08",
+  "url": "https://www.sec.gov/Archives/edgar/data/866787/000117184326007951/exh_991.htm",
+  "status": "none"
+ },
+ "baker-hughes": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/1701605/000170160526000033/earningsreleaseex991093020.htm",
+  "status": "words",
+  "quotes": [
+   "Broad-based demand across data centers, space, LNG and gas infrastructure, together with ongoing capacity expansions, reinforces our long-term growth outlook and supports raising our full-year IET order guidance and Horizon 2 (1) IET order outlook to $50 billion plus."
+  ]
+ },
+ "keurig-dr-pepper": {
+  "filed": "2026-11-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/1418135/000141813526000064/ex991-keurigdrpepperreport.htm",
+  "status": "words",
+  "quotes": [
+   "For 2026, KDP expects net sales of $25.9-$26.4 billion and constant currency Adjusted diluted EPS growth in a low-double-digit range.",
+   "This guidance now includes approximately $8.3-$8.4 billion in net sales and a 7 to 8 percentage point EPS growth contribution from the JDE Peet’s acquisition, as well as 3-5% constant currency EPS growth for KDP's legacy business, due to revised expectations for U.S."
+  ]
+ },
+ "zscaler": {
+  "filed": "2026-11-23",
+  "url": "https://www.sec.gov/Archives/edgar/data/1713683/000119312526470942/d255961dex991.htm",
+  "status": "none"
+ },
+ "paypal": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/1633917/000163391726000086/pypl3q-26earningsrelease.htm",
+  "status": "none"
+ },
+ "everpure": {
+  "filed": "2026-11-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/1474432/000147443226000110/everpure-ex991q3fy2027xpre.htm",
+  "status": "found",
+  "periods": [
+   {
+    "title": "FY27 outlook",
+    "rows": [
+     {
+      "item": "Revenue",
+      "text": "$5.20B to $5.21B",
+      "prior": "$5.03B to $5.07B"
+     },
+     {
+      "item": "Revenue YoY Growth Rate",
+      "text": "42%",
+      "prior": "37% to 38%"
+     },
+     {
+      "item": "Non-GAAP Operating Income",
+      "text": "$1.08B to $1.09B",
+      "prior": "$940M to $960M"
+     },
+     {
+      "item": "Non-GAAP Operating Income YoY Growth Rate",
+      "text": "71% to 72%",
+      "prior": "48% to 51%"
+     }
+    ]
+   }
+  ]
+ },
+ "msci": {
+  "filed": "2026-10-20",
+  "url": "https://www.sec.gov/Archives/edgar/data/1408198/000140819826000054/exhibit991earningsrelease-.htm",
+  "status": "none"
+ },
+ "live-nation": {
+  "filed": "2026-11-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/1335258/000133525826000052/lyv-2026q3xex991er.htm",
+  "status": "words",
+  "quotes": [
+   "Venue Nation attendance for the year now expected to exceed 75 million, up more than 15% year-over-year",
+   "Depreciation and amortization expected to grow 12–15%",
+   "Net interest expense is expected to be approximately $280 million"
+  ]
+ },
+ "iqvia": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/1478242/000162828026067406/iqv-q3x2026earningspressre.htm",
+  "status": "words",
+  "quotes": [
+   "The company expects approximately $9.4 billion of this backlog to convert to revenue in the next twelve months, representing growth of 10% year-over-year.",
+   "The company is raising its full-year 2026 guidance for revenue to be between $17,350 million and $17,500 million, for Adjusted EBITDA to be between $4,025 million and $4,055 million and for Adjusted Diluted Earnings per Share to be between $12.90 and $13.00.",
+   "This revenue guidance now anticipates 250 basis points of contribution from acquisitions, including acquisitions the company expects to complete by the end of the year, and approximately 20 basis points of tailwind from foreign exchange."
+  ]
+ },
+ "natera": {
+  "filed": "2026-11-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/1604821/000160482126000032/ntra-20260930xex991.htm",
+  "status": "words",
+  "quotes": [
+   "Raised 2026 annual revenue guidance by $140 million at the midpoint, from $2.850 billion - $2.910 billion to $3.005 billion - $3.035 billion.",
+   "Natera anticipates 2026 total revenue of $3.005 billion to $3.035 billion; gross margin 1 to be approximately 64% to 66%; selling, general and administrative costs to be approximately $1.225 billion to $1.300 billion; research and development costs to be $825 million to $925 million; and cash flow to be positive."
+  ]
+ },
+ "autodesk": {
+  "filed": "2026-11-24",
+  "url": "https://www.sec.gov/Archives/edgar/data/769397/000076939726000069/q327pressrelease.htm",
+  "status": "none"
+ },
+ "yum-brands": {
+  "filed": "2026-11-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/1041061/000104106126000195/a8kex9919302026.htm",
+  "status": "none"
+ },
+ "biogen": {
+  "filed": "2026-10-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/875045/000087504526000094/exhibit991-q32026pressrele.htm",
+  "status": "words",
+  "quotes": [
+   "Biogen expects combined Non-GAAP R&D expense and Non-GAAP SG&A expense to be approximately $4.95 billion for the full year 2026."
+  ]
+ },
+ "block": {
+  "filed": "2026-11-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/1512673/000162828026069513/q32026shareholderletter.htm",
+  "status": "words",
+  "quotes": [
+   "We expect Adjusted Operating Income to grow 30% year over year to $4.575 billion as we expand margins while still investing meaningfully to sustain long-term growth.",
+   "We've delivered over 20% constant currency GPV growth in each quarter for the past six years, and we expect to sustain that strength in 2027.",
+   "For 2026, we now expect $12.626 billion in gross profit, up 22% year over year, and Adjusted Operating Income of $3.519 billion, or 28% margin, growing 69% year over year.",
+   "We also expect Adjusted Diluted EPS to grow 75% to $4.15."
+  ]
+ },
+ "roper": {
+  "filed": "2026-10-22",
+  "url": "https://www.sec.gov/Archives/edgar/data/882835/000088283526000042/a2026q3earningsrelease.htm",
+  "status": "words",
+  "quotes": [
+   "Roper now expects full year 2026 adjusted DEPS of $22.35 - $22.40, compared to previous guidance of $22.15 - $22.30.",
+   "For the fourth quarter of 2026, the Company expects adjusted DEPS of $5.95 - $6.00.",
+   "All actual and forecasted non-GAAP adjustments are taxed at 21% with the exception of the financial impacts associated with minority investments."
+  ]
+ },
+ "rockwell-automation": {
+  "filed": "2026-11-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/1024478/000102447826000045/fy2026ex99.htm",
+  "status": "found",
+  "periods": [
+   {
+    "title": "Fiscal Year 2027 Outlook",
+    "cols": [
+     "Current"
+    ],
+    "rows": [
+     {
+      "item": "Reported sales growth",
+      "text": "4.5% - 7.5%",
+      "values": [
+       "4.5% - 7.5%"
+      ]
+     },
+     {
+      "item": "Organic sales growth",
+      "text": "6% - 9%",
+      "values": [
+       "6% - 9%"
+      ]
+     },
+     {
+      "item": "Diluted EPS",
+      "text": "$13.78 - $14.78",
+      "values": [
+       "$13.78 - $14.78"
+      ]
+     },
+     {
+      "item": "Adjusted EPS",
+      "text": "$14.50 - $15.50",
+      "values": [
+       "$14.50 - $15.50"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "waste-connections": {
+  "filed": "2026-10-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/1318220/000110465926117838/wcn-ex99d1.htm",
+  "status": "none"
+ },
+ "ebay": {
+  "filed": "2026-10-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/1065088/000106508826000209/exhibit991erebayq32026.htm",
+  "status": "none"
+ },
+ "state-street": {
+  "filed": "2026-10-14",
+  "url": "https://www.sec.gov/Archives/edgar/data/93751/000009375126000592/a3q26earningspressrelease.htm",
+  "status": "none"
+ },
+ "fifth-third": {
+  "filed": "2026-10-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/35527/000003552726000229/q32026earningsrelease.htm",
+  "status": "none"
+ },
+ "ameriprise": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/820027/000082002726000050/q32026er.htm",
+  "status": "words",
+  "quotes": [
+   "We anticipate approximately $32 billion of Huntington assets transitioning to our platform through mid-2027."
+  ]
+ },
+ "comfort-systems": {
+  "filed": "2026-10-22",
+  "url": "https://www.sec.gov/Archives/edgar/data/1035983/000110465926118156/fix-ex99d1.htm",
+  "status": "none"
+ },
+ "carnival": {
+  "filed": "2026-12-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/815097/000081509726000121/a20264qearningsrelease8-k.htm",
+  "status": "words",
+  "quotes": [
+   "For the full year 2027, the company expects: Operational improvement of $0.40 in adjusted earnings per share compared to 2026, or 18%, overcoming an $0.11 unfavorable impact mainly from currency rates and $0.07 from the Loyalty Impact.",
+   "Full year 2027 outlook reflects continued operational improvement, with 2.8% net yield growth.",
+   "For the first quarter 2027, the company expects net yields (in constant currency) down approximately 0.9 percent compared to record 2026 levels."
+  ]
+ },
+ "okta": {
+  "filed": "2026-12-01",
+  "url": "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000086/okta-10312026_ex991.htm",
+  "status": "none"
+ },
+ "kroger": {
+  "filed": "2026-12-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/56873/000110465926134087/tm2630942d1_ex99-1.htm",
+  "status": "words",
+  "quotes": [
+   "We are increasing our adjusted EPS guidance to $5.20 to $5.35, primarily reflecting lower LIFO expectations."
+  ]
+ },
+ "netapp": {
+  "filed": "2026-12-01",
+  "url": "https://www.sec.gov/Archives/edgar/data/1002047/000119312526483686/ntap-ex99_1.htm",
+  "status": "found",
+  "periods": [
+   {
+    "title": "Fiscal Year 2027 Financial Outlook",
+    "rows": [
+     {
+      "item": "Consolidated gross margins are expected to be in the range of:",
+      "text": "65.7% - 66.7% | 66.7% - 67.7%",
+      "values": [
+       "65.7% - 66.7%",
+       "66.7% - 67.7%"
+      ]
+     },
+     {
+      "item": "Operating margins are expected to be in the range of:",
+      "text": "24.8% - 25.8% | 30.8% - 31.8%",
+      "values": [
+       "24.8% - 25.8%",
+       "30.8% - 31.8%"
+      ]
+     },
+     {
+      "item": "Earnings per share is expected to be in the range of:",
+      "text": "$8.70 - $9.00 | $11.10 - $11.40",
+      "values": [
+       "$8.70 - $9.00",
+       "$11.10 - $11.40"
+      ]
+     }
+    ],
+    "cols": [
+     "GAAP",
+     "Non-GAAP"
+    ]
+   }
+  ]
+ },
+ "cbre": {
+  "filed": "2026-10-22",
+  "url": "https://www.sec.gov/Archives/edgar/data/1138118/000113811826000028/cbre-20261022x8kexx991.htm",
+  "status": "none"
+ },
+ "martin-marietta": {
+  "filed": "2026-11-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/916076/000119312526446178/mlm-ex99_1.htm",
+  "status": "words",
+  "quotes": [
+   "With the closing of LNA, we have updated the midpoints of our full-year 2026 Revenue and Adjusted EBITDA guidance to $7.80 billion and $2.48 billion, respectively, as acquisition contributions are anticipated to more than offset lower near-term expectations for our heritage operations."
+  ]
+ },
+ "paychex": {
+  "filed": "2026-12-22",
+  "url": "https://www.sec.gov/Archives/edgar/data/723531/000072353126000011/payx-ex99_1.htm",
+  "status": "none"
+ },
+ "aig": {
+  "filed": "2026-11-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/5272/000000527226000101/q32026earningsrelease.htm",
+  "status": "none"
+ },
+ "workday": {
+  "filed": "2026-11-24",
+  "url": "https://www.sec.gov/Archives/edgar/data/1327811/000132781126000057/wday-10312026x991.htm",
+  "status": "words",
+  "quotes": [
+   "Workday is providing guidance for the fiscal 2027 fourth quarter ending January 31, 2027 as follows: Subscription revenues of $2.600 billion, representing growth of 10%",
+   "Workday is providing guidance for the fiscal 2027 fourth quarter ending January 31, 2027 as follows: Non-GAAP operating margin of 31.7% 1",
+   "Workday is updating guidance for the fiscal 2027 full year ending January 31, 2027 as follows: Subscription revenues of $9.958 billion, representing growth of 13%",
+   "Workday is updating guidance for the fiscal 2027 full year ending January 31, 2027 as follows: Non-GAAP operating margin of 31.5% 1"
+  ]
+ },
+ "take-two": {
+  "filed": "2026-11-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/946581/000162828026072175/ttwo2q27earningsrelease.htm",
+  "status": "words",
+  "quotes": [
+   "Company updates fiscal year 2027 outlook and reiterates expectation for Net Bookings of $8.0 to $8.2 billion"
+  ]
+ },
+ "crown-castle": {
+  "filed": "2026-10-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/1051470/000105147026000085/q32026earningsrelease.htm",
+  "status": "none"
+ },
+ "wec-energy": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/783325/000078332526000104/a2026q3wecearningsreleasee.htm",
+  "status": "words",
+  "quotes": [
+   "Largely due to favorable weather and capital investment supported by the VLCs, the company is raising and narrowing its earnings guidance for 2026 to a range of $5.60 to $5.64 per share."
+  ]
+ },
+ "prudential-financial": {
+  "filed": "2026-11-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/1137774/000113777426000219/exhibit991-3q26earningspre.htm",
+  "status": "none"
+ },
+ "rocket-lab": {
+  "filed": "2026-11-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/1819994/000181999426000073/rklb-11092026ex991.htm",
+  "status": "none"
+ },
+ "ciena": {
+  "filed": "2026-12-10",
+  "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078279/ex9912026q4earningspressre.htm",
+  "status": "words",
+  "quotes": [
+   "Raising revenue guidance for fiscal year 2027 to $8.60 billion plus or minus $200 million, a 33% increase at the midpoint",
+   "Providing guidance for revenue in the range of $1.85 billion plus or minus $50 million for the first fiscal quarter of 2027"
+  ]
+ },
+ "insmed": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/1104506/000114036126041097/ef20084500_ex99-1.htm",
+  "status": "words",
+  "quotes": [
+   "The Company raised its full-year 2026 revenue guidance for BRINSUPRI to a range of $1.35 billion to $1.4 billion from the previous guidance of $1.25 billion to $1.4 billion.",
+   "The Company raised its full-year 2026 revenue guidance for ARIKAYCE to a range of $460 million to $470 million from the previous guidance of $450 million to $470 million.",
+   "The Company continues to anticipate peak revenues for BRINSUPRI to be more than $7 billion, TPIP to be more than $6 billion, and ARIKAYCE to be more than $1 billion."
+  ]
+ },
+ "vulcan-materials": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/1396009/000114036126041095/ef20084525_ex99-1.htm",
+  "status": "words",
+  "quotes": [
+   "Backed by our operational and commercial discipline, we expect to deliver approximately $2.4 billion in Adjusted EBITDA for the full year."
+  ]
+ },
+ "microchip": {
+  "filed": "2026-11-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/827054/000082705426000061/exhibit991q2fy27.htm",
+  "status": "words",
+  "quotes": [
+   "We expect net sales for the December quarter to be between down 3% and up 1% sequentially, with a midpoint of down 1%.",
+   "The midpoint of our December quarter guidance represents year-over-year growth of approximately 35.4%.",
+   "We expect non-GAAP gross margin to be between 64% and 65% and GAAP gross margin to be between 62.9% and 63.9%.",
+   "Capital expenditures for all of fiscal 2027 are expected to be approximately $100 million."
+  ]
+ },
+ "astera-labs": {
+  "filed": "2026-11-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629726000044/q326exhibit991.htm",
+  "status": "words",
+  "quotes": [
+   "Fourth Quarter of Fiscal 2026 Financial Outlook: Revenue within a range of $730 million to $750 million",
+   "Fourth Quarter of Fiscal 2026 Financial Outlook: GAAP gross margin of approximately 72%",
+   "Fourth Quarter of Fiscal 2026 Financial Outlook: GAAP operating expenses within a range of approximately $273 million to $279 million",
+   "Fourth Quarter of Fiscal 2026 Financial Outlook: GAAP tax rate of approximately 20%",
+   "Fourth Quarter of Fiscal 2026 Financial Outlook: GAAP diluted net income per share of approximately $1.13 to $1.17 on weighted-average diluted shares outstanding of approximately 187 million",
+   "Non-GAAP Financial Outlook (2): Non-GAAP gross margin of approximately 72%",
+   "Non-GAAP Financial Outlook (2): Non-GAAP operating expenses within a range of approximately $194 million to $200 million",
+   "Non-GAAP Financial Outlook (2): Non-GAAP tax rate of approximately 12%",
+   "Non-GAAP Financial Outlook (2): Non-GAAP dilu ted net income per share of approximately $1.62 to $1.66 on weighted-average diluted shares outstanding of approximately 187 million"
+  ]
+ },
+ "ge-healthcare": {
+  "filed": "2026-10-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/1932393/000193239326000058/release3q26earnings.htm",
+  "status": "none"
+ },
+ "axon": {
+  "filed": "2026-11-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/1069183/000162828026071086/axon-20261105xex991.htm",
+  "status": "words",
+  "quotes": [
+   "We expect fourth-quarter revenue in a range of $990 million to $1.01 billion and Adjusted EBITDA of $245 million to $250 million.",
+   "Our updated full-year outlook excludes approximately $130 million of revenue from the Federal Dedrone deployments discussed above, including the $30 million deployment previously expected in the third quarter and two additional deployments totaling $100 million previously expected in the fourth quarter.",
+   "Revenue: Our fourth-quarter revenue guidance implies full-year 2026 revenue of approximately $3.61 billion to $3.63 billion, representing approximately 30% annual growth.",
+   "Adjusted EBITDA: Our fourth-quarter Adjusted EBITDA guidance implies full-year 2026 Adjusted EBITDA of $924 million to $929 million.",
+   "Free cash flow: We expect full-year 2026 free cash flow of $350 million to $400 million, modestly below our prior target of $450 million due to our accelerated inventory investment to strengthen product availability and supply chain resilience."
+  ]
+ },
+ "old-dominion": {
+  "filed": "2026-10-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/878927/000087892726000031/odfl-ex99_1.htm",
+  "status": "words",
+  "quotes": [
+   "The Company expects its aggregate capital expenditures for 2026 to total approximately $380 million, including planned expenditures of $180 million for real estate and service center expansion projects; $155 million for tractors and trailers; and $45 million for information technology and other assets."
+  ]
+ },
+ "illumina": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/1110803/000111080326000202/q326earningsrelease.htm",
+  "status": "words",
+  "quotes": [
+   "Total revenue of $4.64-$4.66 billion versus prior guidance of $4.60-$4.64 billion.",
+   "Organic revenue growth greater than 4% and ROW organic revenue growth greater than 5%, both unchanged versus prior guidance.",
+   "Non-GAAP operating margin of 23.6% versus prior guidance of 23.4%-23.6%.",
+   "Non-GAAP diluted EPS of $5.40-$5.45 versus prior guidance of $5.30-$5.40."
+  ]
+ },
+ "united-airlines": {
+  "filed": "2026-10-20",
+  "url": "https://www.sec.gov/Archives/edgar/data/100517/000010051726000184/ual_erx09302026xex991.htm",
+  "status": "words",
+  "quotes": [
+   "United expects Q4 total operating revenue growth to accelerate versus Q3 and set another record with an over 20% year-over-year increase"
+  ]
+ },
+ "dr-horton": {
+  "filed": "2026-10-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/882184/000088218426000119/a9302026exhibit991.htm",
+  "status": "words",
+  "quotes": [
+   "Horton is providing initial guidance for fiscal 2027 including: Consolidated revenues in the range of $30.0 billion to $32.0 billion",
+   "Horton is providing initial guidance for fiscal 2027 including: Income tax rate of approximately 25.5%",
+   "Horton is providing initial guidance for fiscal 2027 including: Consolidated cash flow provided by operations of approximately $3.5 billion",
+   "Horton is providing initial guidance for fiscal 2027 including: Share repurchases of approximately $3.0 billion",
+   "Horton is providing initial guidance for fiscal 2027 including: Dividend payments of approximately $500 million"
+  ]
+ },
+ "extra-space": {
+  "filed": "2026-10-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/1289490/000128949026000061/q32026ex991earningsrelease.htm",
+  "status": "none"
+ },
+ "hartford": {
+  "filed": "2026-10-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/874766/000087476626000079/ex991earningsnewsrelease93.htm",
+  "status": "none"
+ },
+ "iron-mountain": {
+  "filed": "2026-11-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/1020569/000102056926000081/q32026earningspressrelea.htm",
+  "status": "none"
+ },
+ "teradyne": {
+  "filed": "2026-10-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/97210/000119312526434981/ter-ex99_1.htm",
+  "status": "words",
+  "quotes": [
+   "Guidance for the fourth quarter of 2026 is revenue of $1,250 million to $1,350 million, with GAAP net income attributable to Teradyne of $1.88 to $2.18 per diluted share and non-GAAP net income attributable to Teradyne of $1.95 to $2.25 per diluted share."
+  ]
+ },
+ "zoetis": {
+  "filed": "2026-11-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/1555280/000155528026000048/exhibit99q32026.htm",
+  "status": "words",
+  "quotes": [
+   "FULL YEAR 2026 FINANCIAL GUIDANCE: Narrowed revenue to a range of $9.220 billion to $9.320 billion (organic operational growth of (2)% to (1)%)",
+   "FULL YEAR 2026 FINANCIAL GUIDANCE: Raised adjusted net income to a range of $2.600 billion to $2.640 billion (organic operational growth of (7)% to (5)%)",
+   "FULL YEAR 2026 FINANCIAL GUIDANCE: Raised adjusted diluted EPS to a range of $6.25 to $6.35"
   ]
  }
 }

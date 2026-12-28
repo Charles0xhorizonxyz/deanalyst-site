@@ -17,7 +17,7 @@
 // No company is taken to lose money for ever (decisions 072 and 073, founder). When the usual profit is a loss, growth is what the price
 // decides: the margin reaches that of a good company of the industry by year 5, and the page looks for the sales growth, at the usual
 // spread, that makes the company worth its price.
-import { MAX_QUARTERS, impliedShift, valueWeighted } from './valuation.js';
+import { MAX_QUARTERS, debtReturn, impliedShift, valueWeighted } from './valuation.js';
 
 export const START_LENGTHS = [20, 20, 84]; // 5 years, 5 years, then the rest
 // The plan a stock opens with (decisions 051 and 052): 12 quarters, then years 4 to 10 one by one, years 11 to 15, 16 to 20
@@ -43,6 +43,13 @@ export function moneyEarns({ profit, equity, debt = 0 }) {
   const capital = equity == null ? NaN : equity + (debt ?? 0);
   return profit > 0 && capital > 0 ? profit / capital : null;
 }
+/**
+ * The debt a higher return is asked for (decision 185): what a company owes less its cash. 0 for a bank, an insurer or a broker, whose trade is borrowing, for a regulated
+ * utility, whose customers pay for it, and where the debt is not known: the same companies as in spareCash. 0 too for a maker that lends to its buyers: most of what it owes
+ * it has lent on, and the filings read here do not tell the two apart.
+ */
+export const LENDS_TO_BUYERS = new Set(['general-motors', 'ford', 'deere', 'caterpillar', 'paccar']);
+export const owedOf = ({ id, cash, debt, finance = false }) => (finance || LENDS_TO_BUYERS.has(id) || !Number.isFinite(debt) ? 0 : Math.max(0, debt - (Number.isFinite(cash) ? cash : 0)));
 /**
  * The cash of a company that can be added to the value of its future cash flows (decision 108). It is its cash and securities less
  * its debt, less what it has used since that date, less today's worth of the interest that cash earns, which is already in its free cash flow.
@@ -70,6 +77,17 @@ export function cashWindow(quarters) {
   const xs = quarters.slice(Math.max(0, n - 4), n);
   return xs.length === 4 && xs.every((x) => Number.isFinite(x.fcf)) ? xs : null;
 }
+/**
+ * The four quarters of sales a forecast grows from (decision 176): the last four. When sales rose in each of them and the last one alone runs at
+ * more than `RUNNING` times their average (Anthropic: 1.9), the quarter of a year before says nothing of the next one: the last quarter stands for all four, and growth is
+ * counted from its pace. No other company of the first 198 is one: Moderna's last quarter is high each year.
+ */
+export const RUNNING = 1.6;
+export function salesBase(quarters) {
+  const xs = quarters.slice(-4).map((x) => x.revenue);
+  return isRunning(quarters) ? xs.map(() => xs[3]) : xs;
+}
+export const isRunning = (quarters) => { const xs = quarters.slice(-5).map((x) => x.revenue), four = xs.slice(-4); return xs.length === 5 && xs.every((x, i) => !i || x > xs[i - 1]) && four[3] * 4 > RUNNING * four.reduce((a, b) => a + b, 0); };
 /** The profit of a quarter that belongs to the common shares. A bank's preferred dividends are already set apart in its free cash flow. */
 export const ownProfit = (x) => x.netIncome - (x.kept == null ? x.preferred ?? 0 : 0);
 /**
@@ -78,7 +96,7 @@ export const ownProfit = (x) => x.netIncome - (x.kept == null ? x.preferred ?? 0
  * lie on the same side of the middle, the nearer year is taken.
  */
 export function usualMargin(quarters) {
-  const q = quarters.slice(-8), ms = q.map((x) => ownProfit(x) / x.revenue), s = [...ms].sort((a, b) => a - b), n = s.length;
+  const q = quarters.slice(-8).filter((x) => x.netIncome != null), ms = q.map((x) => ownProfit(x) / x.revenue), s = [...ms].sort((a, b) => a - b), n = s.length;
   const middle = n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
   if (n < 8) return middle;
   const seasonal = [0, 1, 2, 3].every((i) => Math.abs(ms[i + 4] - ms[i]) <= (s[7] - s[0]) / 4);
@@ -169,6 +187,9 @@ export const startGrowth = (own) => growthLevels(nextGrowth(own));
  * what met the price: 'return', 'growth', 'margin' (a loss only; `good` is the margin it would have had), or null (no price, or a price that nothing here can meet).
  */
 export function startingPoint({ base, growth, margin, price = null, curve, cashMargin = null, cashUsual = cashMargin, earns = null, goodMargin = null }) {
+  // The price already pays for the debt: the start's own return is what it pays beyond that (decision 185).
+  const forDebt = price > 0 ? debtReturn(base, price) : 0;
+  if (forDebt) { curve = curve.map((x) => x + forDebt); base = { ...base, owed: 0 }; }
   const levels = startGrowth(growth);
   const loss = !(margin > 0), near = clamp(cashMargin == null ? margin : loss ? cashMargin : nextMargin(cashMargin, cashUsual, margin), -0.8, 0.8);
   const m = clamp(loss ? goodMargin ?? GOOD_MARGIN : cashMargin == null ? margin : matureMargin(cashUsual ?? cashMargin, margin, levels[2], earns), 0, 0.8);

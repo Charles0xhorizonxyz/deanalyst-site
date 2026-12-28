@@ -171,12 +171,33 @@ export function valueScenario(base, path) {
 }
 
 /**
+ * More debt, a higher return asked (decision 185, founder): half a point for each 30% that a company's debt less cash comes to beside what the analyst says it is worth,
+ * at most 3 points. Debt that brings growth and cash raises that worth, and so weighs less. `owed` in the base is that debt; 0 where the rule does not hold (start.js).
+ */
+export const FOR_DEBT = 0.005 / 0.3, MOST_FOR_DEBT = 0.03;
+export const debtReturn = (base, perShare) => (!(base?.owed > 0) ? 0 : perShare > 0 ? Math.min(MOST_FOR_DEBT, (FOR_DEBT * base.owed) / (perShare * base.shares)) : MOST_FOR_DEBT);
+const without = (base) => ({ ...base, owed: 0 });
+const asking = (path, extra) => (extra ? { ...path, ret: path.ret.map((r) => r + extra) } : path);
+
+/**
  * Weighted value of several scenarios [{ path, weight }]. Weights are shares of the total (they need not add to 100).
  * Any scenario that cannot be valued makes the whole result an error naming it.
  * A share is never worth less than zero: shareholders can lose what they put in and no more (decision 075). A scenario
  * whose cash adds up to less than nothing counts as 0, marked `floored`; its `result` keeps the figure before that.
+ * `extra`: the return added for debt, the same in every scenario and quarter. It and the value depend on each other: they are worked out until they agree.
  */
 export function valueWeighted(base, scenarios) {
+  let extra = 0, r = weigh(base, scenarios);
+  if (!(base?.owed > 0) || !r.ok) return { ...r, extra };
+  for (let i = 0; i < 80; i++) {
+    const next = debtReturn(base, r.perShare), done = Math.abs(next - extra) < 1e-9;
+    if (done) break;
+    extra = next; r = weigh(base, scenarios.map((s) => ({ ...s, path: asking(s.path, extra) })));
+    if (!r.ok) break;
+  }
+  return { ...r, extra };
+}
+function weigh(base, scenarios) {
   const list = scenarios ?? [];
   const totalWeight = list.reduce((s, x) => s + (x.weight > 0 ? x.weight : 0), 0);
   if (!(totalWeight > 0)) return err('weights', 'Give at least one scenario a weight above zero.');
@@ -267,7 +288,8 @@ export function solveImplied(base, path, trend, key, price, anchor = 5) {
   };
   let [lo, hi] = ranges[key];
   if (!(hi > lo)) return err('range', 'With these other assumptions no level can be tried: raise the required return of the last period.');
-  const f = (x) => valueScenario(base, make(x));
+  // At the price, the return added for debt is known.
+  const extra = debtReturn(base, price), f = (x) => valueScenario(base, asking(make(x), extra));
   const fLo = f(lo), fHi = f(hi);
   if (!fLo.ok || !fHi.ok) return { ok: false, error: (fLo.ok ? fHi : fLo).error };
   const rising = key !== 'ret';
@@ -297,7 +319,9 @@ export function solveImplied(base, path, trend, key, price, anchor = 5) {
 export function impliedShift(base, scenarios, key, price, quarters = 40) {
   if (!KEYS.includes(key)) return err('key', 'Choose growth, margin or required return to solve.');
   if (!(price > 0)) return err('price', 'A market price above zero is needed.');
-  const list = (scenarios ?? []).filter((s) => s.weight > 0);
+  // At the price, the return added for debt is known: it is put in the paths, and the rest is solved without it.
+  const extra = debtReturn(base, price), list = (scenarios ?? []).filter((s) => s.weight > 0).map((s) => ({ ...s, path: asking(s.path, extra) }));
+  base = without(base);
   const start = valueWeighted(base, list);
   if (!start.ok) return start;
   // How far the move can go before a scenario stops having a value.

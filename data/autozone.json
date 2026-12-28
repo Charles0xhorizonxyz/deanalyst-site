@@ -1,0 +1,168 @@
+{
+  "id": "autozone",
+  "name": "AutoZone",
+  "ticker": "AZO",
+  "cik": 866787,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000866787, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2022-08-27",
+      "revenue": 16252230000,
+      "operatingIncome": 3270729000,
+      "operatingMargin": 0.20124801334955264,
+      "netIncome": 2429604000
+    },
+    {
+      "fiscalYearEnd": "2023-08-26",
+      "revenue": 17457209000,
+      "operatingIncome": 3473986000,
+      "operatingMargin": 0.19900008071164182,
+      "netIncome": 2528426000
+    },
+    {
+      "fiscalYearEnd": "2024-08-31",
+      "revenue": 18490268000,
+      "operatingIncome": 3788708000,
+      "operatingMargin": 0.20490281698458887,
+      "netIncome": 2662427000
+    },
+    {
+      "fiscalYearEnd": "2025-08-30",
+      "revenue": 18938717000,
+      "operatingIncome": 3610156000,
+      "operatingMargin": 0.1906230501253068,
+      "netIncome": 2498247000
+    },
+    {
+      "fiscalYearEnd": "2026-08-29",
+      "revenue": 20338555000,
+      "operatingIncome": 3723314000,
+      "operatingMargin": 0.18306679112650825,
+      "netIncome": 2572777000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2024-08-31",
+      "revenue": 6205380000,
+      "netIncome": 902208000,
+      "derived": true
+    },
+    {
+      "end": "2024-11-23",
+      "revenue": 4279641000,
+      "netIncome": 564933000,
+      "derived": false,
+      "fcf": 538651000,
+      "cfo": 811803000,
+      "capex": 247035000,
+      "stockPay": 26117000
+    },
+    {
+      "end": "2025-02-15",
+      "revenue": 3952012000,
+      "netIncome": 487923000,
+      "derived": false,
+      "fcf": 260647000,
+      "cfo": 583749000,
+      "capex": 292702000,
+      "stockPay": 30400000
+    },
+    {
+      "end": "2025-05-10",
+      "revenue": 4464339000,
+      "netIncome": 608440000,
+      "derived": false,
+      "fcf": 394144000,
+      "cfo": 769030000,
+      "capex": 345886000,
+      "stockPay": 29000000
+    },
+    {
+      "end": "2025-08-30",
+      "revenue": 6242725000,
+      "netIncome": 836951000,
+      "derived": true,
+      "fcf": 471988000,
+      "cfo": 952755000,
+      "capex": 441634000,
+      "stockPay": 39133000
+    },
+    {
+      "end": "2025-11-22",
+      "revenue": 4628630000,
+      "netIncome": 530823000,
+      "derived": false,
+      "fcf": 599271000,
+      "cfo": 944171000,
+      "capex": 314173000,
+      "stockPay": 30727000
+    },
+    {
+      "end": "2026-02-14",
+      "revenue": 4274098000,
+      "netIncome": 468860000,
+      "derived": false,
+      "fcf": -1075000,
+      "cfo": 373429000,
+      "capex": 337804000,
+      "stockPay": 36700000
+    },
+    {
+      "end": "2026-05-09",
+      "revenue": 4840950000,
+      "netIncome": 641491000,
+      "derived": false,
+      "fcf": 426278000,
+      "cfo": 801987000,
+      "capex": 345509000,
+      "stockPay": 30200000
+    },
+    {
+      "end": "2026-08-29",
+      "revenue": 6594877000,
+      "netIncome": 931603000,
+      "derived": true,
+      "fcf": 654266000,
+      "cfo": 1129530000,
+      "capex": 436101000,
+      "stockPay": 39163000
+    },
+    {
+      "end": "2026-11-21",
+      "revenue": 4961535000,
+      "netIncome": 615760000,
+      "derived": false,
+      "fcf": 609536000,
+      "cfo": 971354000,
+      "capex": 326297000,
+      "stockPay": 35521000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2026-08-29",
+    "revenue": 20338555000,
+    "operatingIncome": 3723314000,
+    "operatingMargin": 0.18306679112650825,
+    "balanceAsOf": "2026-11-21",
+    "cash": 293050000,
+    "debt": 9326800000,
+    "equity": -2928490000,
+    "netCash": -9033750000,
+    "shares": 15891531,
+    "sharesAsOf": "2026-12-11",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 16416000,
+    "sharesDilutedAsOf": "2026-11-21",
+    "effectiveTaxRate": 0.20854677454086812,
+    "capex": 1433587000,
+    "depreciation": 684265000,
+    "reinvestRateObserved": 0.2542807987372565,
+    "yearEnd": {
+      "cash": 326115000,
+      "debt": 9125000000
+    }
+  }
+}

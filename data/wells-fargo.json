@@ -55,99 +55,99 @@
       "revenue": 20863000000,
       "netIncome": 4619000000,
       "derived": false,
-      "fcf": 8445000000,
+      "fcf": 8139000000,
       "kept": -3826000000,
-      "preferred": 0
+      "preferred": 306000000
     },
     {
       "end": "2024-06-30",
       "revenue": 20689000000,
       "netIncome": 4910000000,
       "derived": false,
-      "fcf": 9248000000,
+      "fcf": 8978000000,
       "kept": -4338000000,
-      "preferred": 0
+      "preferred": 270000000
     },
     {
       "end": "2024-09-30",
       "revenue": 20366000000,
       "netIncome": 5114000000,
       "derived": false,
-      "fcf": 2628000000,
+      "fcf": 2366000000,
       "kept": 2486000000,
-      "preferred": 0
+      "preferred": 262000000
     },
     {
       "end": "2024-12-31",
       "revenue": 20378000000,
       "netIncome": 5079000000,
       "derived": true,
-      "fcf": 5420000000,
+      "fcf": 5142000000,
       "kept": -341000000,
-      "preferred": 0
+      "preferred": 278000000
     },
     {
       "end": "2025-03-31",
       "revenue": 20149000000,
       "netIncome": 4894000000,
       "derived": false,
-      "fcf": 5102000000,
+      "fcf": 4824000000,
       "kept": -208000000,
-      "preferred": 0
+      "preferred": 278000000
     },
     {
       "end": "2025-06-30",
       "revenue": 20822000000,
       "netIncome": 5494000000,
       "derived": false,
-      "fcf": 6105000000,
+      "fcf": 5825000000,
       "kept": -611000000,
-      "preferred": 0
+      "preferred": 280000000
     },
     {
       "end": "2025-09-30",
       "revenue": 21436000000,
       "netIncome": 5589000000,
       "derived": false,
-      "fcf": 7265000000,
+      "fcf": 7017000000,
       "kept": -1676000000,
-      "preferred": 0
+      "preferred": 248000000
     },
     {
       "end": "2025-12-31",
       "revenue": 21292000000,
       "netIncome": 5361000000,
       "derived": true,
-      "fcf": 6372000000,
+      "fcf": 6125000000,
       "kept": -1011000000,
-      "preferred": 0
+      "preferred": 247000000
     },
     {
       "end": "2026-03-31",
       "revenue": 21446000000,
       "netIncome": 5253000000,
       "derived": false,
-      "fcf": 6725000000,
+      "fcf": 6472000000,
       "kept": -1472000000,
-      "preferred": 0
+      "preferred": 253000000
     },
     {
       "end": "2026-06-30",
       "revenue": 22622000000,
       "netIncome": 6407000000,
       "derived": false,
-      "fcf": 4258000000,
+      "fcf": 4011000000,
       "kept": 2149000000,
-      "preferred": 0
+      "preferred": 247000000
     },
     {
       "end": "2026-09-30",
       "revenue": 21870000000,
       "netIncome": 5951000000,
       "derived": false,
-      "fcf": 2146000000,
+      "fcf": 1898000000,
       "kept": 3805000000,
-      "preferred": 0
+      "preferred": 248000000
     }
   ],
   "latest": {
@@ -155,10 +155,11 @@
     "revenue": 83699000000,
     "operatingIncome": null,
     "operatingMargin": null,
-    "cash": 39182000000,
-    "debt": 193035000000,
-    "equity": 181117000000,
-    "netCash": -153853000000,
+    "balanceAsOf": "2026-09-30",
+    "cash": 40556000000,
+    "debt": 221043000000,
+    "equity": 175760000000,
+    "netCash": -180487000000,
     "shares": 3001850317,
     "sharesAsOf": "2026-10-19",
     "sharesSource": "cover of the latest filing",
@@ -167,6 +168,10 @@
     "effectiveTaxRate": 0.1524266835985555,
     "capex": null,
     "depreciation": 7713000000,
-    "reinvestRateObserved": null
+    "reinvestRateObserved": null,
+    "yearEnd": {
+      "cash": 39182000000,
+      "debt": 193035000000
+    }
   }
 }

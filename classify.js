@@ -82,6 +82,15 @@ export function benchmark(code, levels = {}, min = 5, names = {}) {
   }
   return null;
 }
+/**
+ * What a company is compared with (decision 203): the group chosen for it where its official industry does not fit, else its official industry.
+ * Returns { bench, peers, past }: the averages, the largest companies, and the industry code whose past fits it. fits: mockup/data/peers.json, or null; id: ours.
+ */
+export function comparedWith({ id, code, levels = {}, names = {}, fits = null }) {
+  const f = fits?.companies?.[id];
+  if (f) return { bench: { ...f, level: 'chosen' }, peers: f.peers, past: f.code ?? code };
+  return { bench: benchmark(code, levels, 5, names), peers: levels[`industry:${classify(code, names)?.[3]?.code}`]?.peers ?? [], past: code };
+}
 /** The net margin only one company in four of the industry does better than, itself left out; null with fewer than four others, or when it is a loss. */
 export function goodMargin(peers, cik) {
   const xs = (peers ?? []).filter((p) => p.cik !== cik && Number.isFinite(p.margin)).map((p) => p.margin).sort((a, b) => b - a), m = xs[Math.floor(xs.length / 4)];

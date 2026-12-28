@@ -58,6 +58,40 @@ export function latestOfEach(all, company) {
   return [...latest.values()];
 }
 
+// Which analyses count in the middle value (decision 190).
+/** Days an analysis still counts after the company's next results. */
+export const DAYS_AFTER = 30;
+/** Letters a reason needs at least: "ok" is not one. */
+export const LEAST_REASON = 15;
+const DAY = 86400000, plusDays = (iso, n) => new Date(Date.parse(iso) + n * DAY).toISOString().slice(0, 10), daysTo = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
+/**
+ * The first results a company published after an analysis was made. days: the days of its results, in any order. Results of the same day
+ * are later ones when the analysis still stands on the quarter before (its end more than 92 days back). When none is known, the day is
+ * reckoned: results come about every 91 days, and 15 more are left for a late one.
+ */
+export function resultsAfter({ date, end }, days = []) {
+  const known = [...days].sort(), next = known.find((d) => d > date || (d === date && !!end && daysTo(end, d) > 92));
+  if (next) return next;
+  let from = known.at(-1) ?? (end ? plusDays(end, 45) : date);
+  while (from <= date) from = plusDays(from, 91);
+  return plusDays(from, 15);
+}
+/**
+ * Why an analysis does not count, or null when it does. 'reasons': it does not say why it sets sales growth, margin and required return
+ * as it does; 'checks': a scenario loses money for ever, which the site does not publish; 'old': the company's next results came more than
+ * 30 days ago and it was not updated. farMargins: the long-term margin of each scenario.
+ */
+export function notCounted(v, { days = [], today, farMargins = [] }) {
+  if (['growth', 'margin', 'ret'].some((k) => !((v.why?.[k] ?? '').trim().length >= LEAST_REASON))) return 'reasons';
+  if (farMargins.some((x) => x < 0)) return 'checks';
+  return daysTo(resultsAfter({ date: v.date, end: v.base?.end }, days), today) > DAYS_AFTER ? 'old' : null;
+}
+/** The analyses the middle value is made of: those that count; when all that could count are old, the old ones, and it is said. xs: [{ no }], each with what notCounted gave. */
+export function countedOf(xs) {
+  const now = xs.filter((x) => !x.no), old = xs.filter((x) => x.no === 'old');
+  return now.length || !old.length ? { xs: now, old: false } : { xs: old, old: true };
+}
+
 /** One name for an analysis as it stands: a new version of the same analysis has another. */
 export const workKey = (v) => `${v.id}@${v.at ?? v.date}`;
 

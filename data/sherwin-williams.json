@@ -166,10 +166,11 @@
     "revenue": 23574300000,
     "operatingIncome": null,
     "operatingMargin": null,
-    "cash": 207200000,
-    "debt": 10871300000,
-    "equity": 4598300000,
-    "netCash": -10664100000,
+    "balanceAsOf": "2026-09-30",
+    "cash": 264200000,
+    "debt": 11795100000,
+    "equity": 3976700000,
+    "netCash": -11530900000,
     "shares": 241588072,
     "sharesAsOf": "2026-09-30",
     "sharesSource": "cover of the latest filing",
@@ -178,6 +179,10 @@
     "effectiveTaxRate": 0.23057336289018035,
     "capex": null,
     "depreciation": 340300000,
-    "reinvestRateObserved": null
+    "reinvestRateObserved": null,
+    "yearEnd": {
+      "cash": 207200000,
+      "debt": 10871300000
+    }
   }
 }

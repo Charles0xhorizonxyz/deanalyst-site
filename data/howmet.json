@@ -55,11 +55,12 @@
       "revenue": 1824000000,
       "netIncome": 243000000,
       "derived": false,
-      "fcf": 79250000,
+      "fcf": 78250000,
       "cfo": 177000000,
       "capex": 82000000,
       "stockPay": 15750000,
-      "payYearly": true
+      "payYearly": true,
+      "preferred": 1000000
     },
     {
       "end": "2024-06-30",
@@ -77,11 +78,12 @@
       "revenue": 1835000000,
       "netIncome": 332000000,
       "derived": false,
-      "fcf": 146250000,
+      "fcf": 145250000,
       "cfo": 244000000,
       "capex": 82000000,
       "stockPay": 15750000,
-      "payYearly": true
+      "payYearly": true,
+      "preferred": 1000000
     },
     {
       "end": "2024-12-31",
@@ -99,11 +101,12 @@
       "revenue": 1942000000,
       "netIncome": 344000000,
       "derived": false,
-      "fcf": 115750000,
+      "fcf": 114750000,
       "cfo": 253000000,
       "capex": 119000000,
       "stockPay": 18250000,
-      "payYearly": true
+      "payYearly": true,
+      "preferred": 1000000
     },
     {
       "end": "2025-06-30",
@@ -121,11 +124,12 @@
       "revenue": 2089000000,
       "netIncome": 385000000,
       "derived": false,
-      "fcf": 404750000,
+      "fcf": 403750000,
       "cfo": 531000000,
       "capex": 108000000,
       "stockPay": 18250000,
-      "payYearly": true
+      "payYearly": true,
+      "preferred": 1000000
     },
     {
       "end": "2025-12-31",
@@ -177,10 +181,11 @@
     "revenue": 8252000000,
     "operatingIncome": 2046000000,
     "operatingMargin": 0.24793989335918565,
-    "cash": 742000000,
-    "debt": 3050000000,
-    "equity": 5353000000,
-    "netCash": -2308000000,
+    "balanceAsOf": "2026-09-30",
+    "cash": 507000000,
+    "debt": 4443000000,
+    "equity": 5762000000,
+    "netCash": -3936000000,
     "shares": 397660490,
     "sharesAsOf": "2026-10-26",
     "sharesSource": "cover of the latest filing",
@@ -189,6 +194,10 @@
     "effectiveTaxRate": 0.18043478260869567,
     "capex": 453000000,
     "depreciation": 283000000,
-    "reinvestRateObserved": 0.10138174765538503
+    "reinvestRateObserved": 0.10138174765538503,
+    "yearEnd": {
+      "cash": 742000000,
+      "debt": 3050000000
+    }
   }
 }

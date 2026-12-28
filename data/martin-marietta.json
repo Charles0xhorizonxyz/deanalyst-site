@@ -1,0 +1,174 @@
+{
+  "id": "martin-marietta",
+  "name": "Martin Marietta",
+  "ticker": "MLM",
+  "cik": 916076,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000916076, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 5851000000,
+      "operatingIncome": 1333000000,
+      "operatingMargin": 0.22782430353785676,
+      "netIncome": 1169000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 5662000000,
+      "operatingIncome": 2479000000,
+      "operatingMargin": 0.43783115506888026,
+      "netIncome": 1995000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 6150000000,
+      "operatingIncome": 1437000000,
+      "operatingMargin": 0.23365853658536587,
+      "netIncome": 1137000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 1459133168,
+      "netIncome": 283000000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 1056000000,
+      "netIncome": 1045000000,
+      "derived": false,
+      "fcf": -43000000,
+      "cfo": 172000000,
+      "capex": 200000000,
+      "stockPay": 15000000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 1552000000,
+      "netIncome": 293000000,
+      "derived": false,
+      "fcf": -156000000,
+      "cfo": 1000000,
+      "capex": 139000000,
+      "stockPay": 18000000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 1642000000,
+      "netIncome": 363000000,
+      "derived": false,
+      "fcf": 302000000,
+      "cfo": 600000000,
+      "capex": 283000000,
+      "stockPay": 15000000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 1412000000,
+      "netIncome": 294000000,
+      "derived": false,
+      "fcf": 443000000,
+      "cfo": 686000000,
+      "capex": 233000000,
+      "stockPay": 10000000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 1162000000,
+      "netIncome": 116000000,
+      "derived": false,
+      "fcf": -46000000,
+      "cfo": 218000000,
+      "capex": 233000000,
+      "stockPay": 31000000
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 1609000000,
+      "netIncome": 328000000,
+      "derived": false,
+      "fcf": 202000000,
+      "cfo": 387000000,
+      "capex": 179000000,
+      "stockPay": 6000000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 1846000000,
+      "netIncome": 414000000,
+      "derived": false,
+      "fcf": 356000000,
+      "cfo": 551000000,
+      "capex": 190000000,
+      "stockPay": 5000000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 1534000000,
+      "netIncome": 279000000,
+      "derived": false,
+      "fcf": 420000000,
+      "cfo": 629000000,
+      "capex": 205000000,
+      "stockPay": 4000000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 1362000000,
+      "netIncome": 1513000000,
+      "derived": false,
+      "fcf": 10000000,
+      "cfo": 227000000,
+      "capex": 186000000,
+      "stockPay": 31000000
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 1947000000,
+      "netIncome": 251000000,
+      "derived": false,
+      "fcf": -26000000,
+      "cfo": 112000000,
+      "capex": 128000000,
+      "stockPay": 10000000
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 2369000000,
+      "netIncome": 256000000,
+      "derived": false,
+      "fcf": 418000000,
+      "cfo": 557000000,
+      "capex": 131000000,
+      "stockPay": 8000000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 6150000000,
+    "operatingIncome": 1437000000,
+    "operatingMargin": 0.23365853658536587,
+    "balanceAsOf": "2026-09-30",
+    "cash": 140000000,
+    "debt": 12823000000,
+    "equity": 17659000000,
+    "netCash": -12683000000,
+    "shares": 71118485,
+    "sharesAsOf": "2026-10-30",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 65100000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.19249592169657423,
+    "capex": 807000000,
+    "depreciation": 637000000,
+    "reinvestRateObserved": 0.14650330725487304,
+    "yearEnd": {
+      "cash": 67000000,
+      "debt": 5323000000
+    }
+  }
+}

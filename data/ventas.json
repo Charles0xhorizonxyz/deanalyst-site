@@ -1,0 +1,177 @@
+{
+  "id": "ventas",
+  "name": "Ventas",
+  "ticker": "VTR",
+  "cik": 740260,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000740260, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 3828007000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 56559000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 4129193000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": -40931000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 4497827000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": -30297000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 4924266000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 88351000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 5833980000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 261518000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 1164392000,
+      "netIncome": -84716000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 1199914000,
+      "netIncome": -12540000,
+      "derived": false,
+      "fcf": 182854000,
+      "paid": 182854000,
+      "cfo": 266448000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 1200980000,
+      "netIncome": 21168000,
+      "derived": false,
+      "fcf": 182309000,
+      "paid": 182309000,
+      "cfo": 335872000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 1236315000,
+      "netIncome": 20996000,
+      "derived": false,
+      "fcf": 186206000,
+      "paid": 186206000,
+      "cfo": 353664000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 1287057000,
+      "netIncome": 58727000,
+      "derived": true,
+      "fcf": 188957000,
+      "paid": 188957000,
+      "cfo": 373641000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 1358074000,
+      "netIncome": 48356000,
+      "derived": false,
+      "fcf": 199025000,
+      "paid": 199025000,
+      "cfo": 321144000
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 1420893000,
+      "netIncome": 71462000,
+      "derived": false,
+      "fcf": 216964000,
+      "paid": 216964000,
+      "cfo": 475338000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 1488996000,
+      "netIncome": 68708000,
+      "derived": false,
+      "fcf": 218387000,
+      "paid": 218387000,
+      "cfo": 378581000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 1566017000,
+      "netIncome": 72992000,
+      "derived": true,
+      "fcf": 225684000,
+      "paid": 225684000,
+      "cfo": 471663000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 1656944000,
+      "netIncome": 59046000,
+      "derived": false,
+      "fcf": 230188000,
+      "paid": 230188000,
+      "cfo": 394607000
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 1729614000,
+      "netIncome": 72222000,
+      "derived": false,
+      "fcf": 253350000,
+      "paid": 253350000,
+      "cfo": 556549000
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 1831791000,
+      "netIncome": 67281000,
+      "derived": false,
+      "fcf": 267044000,
+      "paid": 267044000,
+      "cfo": 489603000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 5833980000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "balanceAsOf": "2026-09-30",
+    "cash": 202009000,
+    "debt": 12436652000,
+    "equity": 15807063000,
+    "netCash": -12234643000,
+    "shares": 528820000,
+    "sharesAsOf": "2026-10-27",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 518937000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": -0.06925377225052735,
+    "capex": null,
+    "depreciation": 1379140000,
+    "reinvestRateObserved": null,
+    "yearEnd": {
+      "cash": 741067000,
+      "debt": 13011016000
+    }
+  }
+}

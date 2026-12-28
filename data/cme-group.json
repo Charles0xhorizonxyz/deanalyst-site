@@ -174,10 +174,15 @@
     "revenue": 6520600000,
     "operatingIncome": 4229500000,
     "operatingMargin": 0.6486366285311168,
-    "cash": 4541900000,
+    "balanceAsOf": "2026-09-30",
+    "cash": 2329500000,
     "debt": 3450000000,
-    "equity": 28728200000,
-    "netCash": 1091900000,
+    "equity": 26560300000,
+    "netCash": -1120500000,
+    "yearEnd": {
+      "cash": 4541900000,
+      "debt": 3450000000
+    },
     "shares": 358641000,
     "sharesAsOf": "2026-09-30",
     "sharesSource": "diluted average, last 10-Q",

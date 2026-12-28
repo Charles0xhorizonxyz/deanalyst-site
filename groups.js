@@ -40,11 +40,11 @@ export function sectorOf(code, cik = null) {
 const plain = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9& ]/g, ' ').replace(/\s+/g, ' ').trim();
 /**
  * The stocks that answer a search: `q`, words of the name or the start of a ticker; `size`, `sector`, and `covered`, only those analysed
- * here. rows: { name, ticker, size, sector, covered }. An exact ticker comes first, then the order given.
+ * here; `code`, an industry's four digits. rows: { name, ticker, size, sector, code, covered }. An exact ticker comes first, then the order given.
  */
-export function findStocks(rows, { q = '', size = '', sector = '', covered = false } = {}) {
+export function findStocks(rows, { q = '', size = '', sector = '', code = '', covered = false } = {}) {
   const words = plain(q), tk = q.trim().toLowerCase();
-  const out = rows.filter((r) => (!size || r.size === size) && (!sector || r.sector === sector) && (!covered || r.covered)
+  const out = rows.filter((r) => (!size || r.size === size) && (!sector || r.sector === sector) && (!code || r.code === code) && (!covered || r.covered)
     && (!tk || r.ticker.toLowerCase().startsWith(tk) || (words && ` ${plain(r.name)}`.includes(` ${words}`))));
   return tk ? [...out.filter((r) => r.ticker.toLowerCase() === tk), ...out.filter((r) => r.ticker.toLowerCase() !== tk)] : out;
 }

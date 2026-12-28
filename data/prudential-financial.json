@@ -1,0 +1,177 @@
+{
+  "id": "prudential-financial",
+  "name": "Prudential Financial",
+  "ticker": "PRU",
+  "cik": 1137774,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001137774, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 71247000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 8868000000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 56881000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": -1647000000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 53979000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 2488000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 70405000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 2727000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 60774000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 3576000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 15084000000,
+      "netIncome": 1317000000,
+      "derived": false
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 23509000000,
+      "netIncome": 1138000000,
+      "derived": false,
+      "fcf": 592000000,
+      "kept": 546000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 14883000000,
+      "netIncome": 1198000000,
+      "derived": false,
+      "fcf": 611000000,
+      "kept": 587000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 19490000000,
+      "netIncome": 448000000,
+      "derived": false,
+      "fcf": 645000000,
+      "kept": -197000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 12523000000,
+      "netIncome": -57000000,
+      "derived": true,
+      "fcf": 721000000,
+      "kept": -778000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 13470000000,
+      "netIncome": 707000000,
+      "derived": false,
+      "fcf": 666000000,
+      "kept": 41000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 13726000000,
+      "netIncome": 533000000,
+      "derived": false,
+      "fcf": 654000000,
+      "kept": -121000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 17888000000,
+      "netIncome": 1431000000,
+      "derived": false,
+      "fcf": 665000000,
+      "kept": 766000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 15690000000,
+      "netIncome": 905000000,
+      "derived": true,
+      "fcf": 659000000,
+      "kept": 246000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 15526000000,
+      "netIncome": 597000000,
+      "derived": false,
+      "fcf": 687000000,
+      "kept": -90000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 15661000000,
+      "netIncome": 985000000,
+      "derived": false,
+      "fcf": 773000000,
+      "kept": 212000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 14449000000,
+      "netIncome": 1388000000,
+      "derived": false,
+      "fcf": 659000000,
+      "kept": 729000000,
+      "preferred": 0
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 60774000000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "balanceAsOf": "2026-09-30",
+    "cash": 18692000000,
+    "debt": 20730000000,
+    "equity": 29512000000,
+    "netCash": -2038000000,
+    "shares": 343000000,
+    "sharesAsOf": "2026-10-30",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 346400000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": null,
+    "capex": null,
+    "depreciation": 128000000,
+    "reinvestRateObserved": null,
+    "yearEnd": {
+      "cash": 19712000000,
+      "debt": 20299000000
+    }
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "id": "biogen",
+  "name": "Biogen",
+  "ticker": "BIIB",
+  "cik": 875045,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000875045, 10-K filings",
+  "extractedAt": "2026-12-27",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 10981700000,
+      "operatingIncome": 2840700000,
+      "operatingMargin": 0.25867579700774923,
+      "netIncome": 1556100000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 10173400000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 3046900000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 9835600000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 1161100000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 9675900000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 1632200000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 9890600000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 1292900000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 2386300000,
+      "netIncome": 249700000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 2290500000,
+      "netIncome": 393400000,
+      "derived": false,
+      "fcf": 434500000,
+      "cfo": 553200000,
+      "capex": 45900000,
+      "stockPay": 72800000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 2464900000,
+      "netIncome": 583600000,
+      "derived": false,
+      "fcf": 665200000,
+      "cfo": 625800000,
+      "capex": 33500000,
+      "stockPay": -72900000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 2465800000,
+      "netIncome": 388500000,
+      "derived": false,
+      "fcf": 975600000,
+      "cfo": 935600000,
+      "capex": 35000000,
+      "stockPay": -75000000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 2454700000,
+      "netIncome": 266700000,
+      "derived": true,
+      "fcf": 646500000,
+      "cfo": 760900000,
+      "capex": 39300000,
+      "stockPay": 75100000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 2431000000,
+      "netIncome": 240500000,
+      "derived": false,
+      "fcf": 141200000,
+      "cfo": 259300000,
+      "capex": 37100000,
+      "stockPay": 81000000
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 2645500000,
+      "netIncome": 634800000,
+      "derived": false,
+      "fcf": 59400000,
+      "cfo": 160900000,
+      "capex": 26600000,
+      "stockPay": 74900000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 2534700000,
+      "netIncome": 466500000,
+      "derived": false,
+      "fcf": 1151000000,
+      "cfo": 1272500000,
+      "capex": 46200000,
+      "stockPay": 75300000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 2279400000,
+      "netIncome": -48900000,
+      "derived": true,
+      "fcf": 408400000,
+      "cfo": 511900000,
+      "capex": 43900000,
+      "stockPay": 59600000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 2477800000,
+      "netIncome": 319500000,
+      "derived": false,
+      "fcf": 510300000,
+      "cfo": 645500000,
+      "capex": 51200000,
+      "stockPay": 84000000
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 2736000000,
+      "netIncome": 97500000,
+      "derived": false,
+      "fcf": 330600000,
+      "cfo": 448900000,
+      "capex": 40900000,
+      "stockPay": 77400000
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 2804100000,
+      "netIncome": -20600000,
+      "derived": false,
+      "fcf": 518900000,
+      "cfo": 640800000,
+      "capex": 40400000,
+      "stockPay": 81500000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 9890600000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "balanceAsOf": "2026-09-30",
+    "cash": 1303900000,
+    "debt": 7692000000,
+    "equity": 18922100000,
+    "netCash": -6388100000,
+    "shares": 147820223,
+    "sharesAsOf": "2026-10-26",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 147800000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.1693543205910697,
+    "capex": 153800000,
+    "depreciation": 779900000,
+    "reinvestRateObserved": null,
+    "yearEnd": {
+      "cash": 4247600000,
+      "debt": 6286800000
+    }
+  }
+}
