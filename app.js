@@ -1459,9 +1459,9 @@ const unsaved = (id) => { const d = store.get('drafts', {})[id]; return !!d && !
 function keptOf(c, m, { scenarios, why, summary, talk }) {
   const last = myVersions(c.id)[0], again = last && seenBy(last) === 'me' ? last : null, before = again ? null : last, was = again ? again.was : before && (before.value ?? valuationOf(before).perShare), root = again ? again.root : before && rootOf(before);
   return {
-    // A new version of the same analysis: the earlier ones stay, each with the figures and the price of its day (decision 061).
+    // A new version of the same analysis: the earlier ones stay, each with the figures of its day (decision 061); never the market price, which is each reader's own (236).
     ...(root ? { root } : {}), ...(was > 0 ? { was } : {}),
-    value: weightedOf(c, m).perShare, price: c.marketPrice ?? null, priceLive: !!c.livePrice, market: marketView(c),
+    value: weightedOf(c, m).perShare, 
     base: { recent: salesBase(c.quarters), end: c.quarters.at(-1).end },
     id: again?.id ?? `mine-${Date.now()}`, analyst: 'me', company: c.id, date: new Date().toISOString().slice(0, 10), at: new Date().toISOString(),
     lengths: [...m.lengths], shares: c.entered && m.shares.basis !== 'own' ? { basis: 'own', n: c.latest.shares } : { ...m.shares }, cash: { ...m.cash }, other: otherKept(m), scenarios,
@@ -1474,7 +1474,7 @@ const keptScenarios = (m, follows = false) => m.scenarios.map((s) => ({ name: s.
 function putKept(kept) {
   const again = state.published.some((v) => v.id === kept.id);
   state.published = [kept, ...state.published.filter((v) => v.id !== kept.id)]; keepPublished();
-  if (!again) noteEvent(kept.company, 'kept', { id: kept.id, value: kept.value, price: kept.price });
+  if (!again) noteEvent(kept.company, 'kept', { id: kept.id, value: kept.value });
 }
 /** Save: one press, nothing asked. It stays in this browser, and one goes on working. */
 function saveWork() {
@@ -2199,19 +2199,19 @@ function checksOf(c, m, missing) {
   return checks({ value: res.ok ? res.perShare : null, price: c.marketPrice, after30: after, mine: summaryOf(scens.length ? scens : m.scenarios, curveOf), own: { growth: f.pace.now, bestMargin: margins.length ? Math.max(...margins) : null }, industryGrowth: benchOf(c)?.growth ?? null, industryMargin: benchOf(c)?.margin ?? null, longRate: state.treasury.par.at(-1).rate, range: range ? [range.lo, range.hi] : null, missing, farMargins: scens.map((s) => s.path.margin.at(-1)) });
 }
 const checkWords = (x) => t(`check.${x.id}`, { v: x.v == null ? '' : signedPct(x.v), limit: x.limit == null ? '' : signedPct(x.limit), list: x.missing?.map((k) => t(`reasonNames.${k}`)).join(', ') ?? '' });
-/** The record of an analysis (decision 230): each version with the price of its day, and what moved the value between them. */
+/** The record of an analysis (decision 230): each version, and what moved the value between them. */
 function versionsCard(v) {
   const list = versionsOf(v, allValuations()), first = list[0].v, of = new Map(list.map((x) => [x.v.id, { ...x, view: askedOf(x.v) }]));
   const follows = followsFrom(list.at(-1).v);
   const row = (e) => {
     const x = of.get(e.id), moved = el('td', { class: 'num' }, e.change == null ? '–' : pctSigned(e.change, 1)), value = el('td', { class: 'num' }, e.value == null ? t('noValue') : money(e.value));
-    if (e.why === 'rates' || e.why === 'figures') return el('tr', { class: 'moved', 'data-moved': e.why }, el('td', {}, t(`movedBy.${e.why}`)), el('td', {}, shortDate(e.date)), value, moved, el('td', { colspan: '4' }));
-    return el('tr', { class: e.id === v.id ? 'total' : null }, el('td', {}, e.id === v.id ? t('versionN', { n: x.n }) : el('button', { class: 'link-btn', onclick: () => openValuation(x.v) }, t('versionN', { n: x.n }))), el('td', {}, shortDate(e.date)), value, moved, el('td', { class: 'num' }, e.price ? money(e.price) : '–'), numCell(x.view.growth), numCell(x.view.margin), numCell(x.view.spread));
+    if (e.why === 'rates' || e.why === 'figures') return el('tr', { class: 'moved', 'data-moved': e.why }, el('td', {}, t(`movedBy.${e.why}`)), el('td', {}, shortDate(e.date)), value, moved, el('td', { colspan: '3' }));
+    return el('tr', { class: e.id === v.id ? 'total' : null }, el('td', {}, e.id === v.id ? t('versionN', { n: x.n }) : el('button', { class: 'link-btn', onclick: () => openValuation(x.v) }, t('versionN', { n: x.n }))), el('td', {}, shortDate(e.date)), value, moved, numCell(x.view.growth), numCell(x.view.margin), numCell(x.view.spread));
   };
   return el('div', { class: 'card', id: 'versions' }, el('h2', {}, t('versionsTitle')), help(t('versionsNote'), t(follows ? 'versionsFollow' : 'versionsFixed')),
     el('div', { class: 'calc-wrap' }, el('table', { class: 'calc compare' },
-      el('thead', {}, el('tr', {}, [t('versionCol'), t('versionDay'), t('colValue'), t('versionMoved'), t('versionPrice'), t('compareGrowth'), t('compareCash'), t('colReturn')].map((h, i) => el('th', { class: i > 1 ? 'num' : null }, h)))),
-      el('tbody', {}, first.was && !first.root ? el('tr', {}, el('td', {}, t('versionBefore')), el('td', {}, '–'), el('td', { class: 'num' }, money(first.was)), el('td', { colspan: '5', class: 'small muted' }, t('versionNotKept'))) : null,
+      el('thead', {}, el('tr', {}, [t('versionCol'), t('versionDay'), t('colValue'), t('versionMoved'), t('compareGrowth'), t('compareCash'), t('colReturn')].map((h, i) => el('th', { class: i > 1 ? 'num' : null }, h)))),
+      el('tbody', {}, first.was && !first.root ? el('tr', {}, el('td', {}, t('versionBefore')), el('td', {}, '–'), el('td', { class: 'num' }, money(first.was)), el('td', { colspan: '4', class: 'small muted' }, t('versionNotKept'))) : null,
         trackLines(v).map(row)))));
 }
 /** The way to the fact sheet: with the figures it is made of, on the stock's page and on one's own analysis. */
@@ -2427,7 +2427,7 @@ function worthUnder(v, rf) {
 /** The record of an analysis, all its versions together: when its value moved, and why. */
 function trackLines(v) {
   const list = versionsOf(v, allValuations()).map((x) => x.v), last = list.at(-1), r = valuationOf(last);
-  return trackOf({ versions: list.map((x) => ({ id: x.id, date: x.date, value: x.value ?? lineOf(x).value, price: x.price, rfDate: x.rfDate ?? null, follows: followsFrom(x), v: x })), days: rateDays(), today: today(), now: r.ok ? r.perShare : null, worth: (x, rf) => (rf ? worthUnder(x.v, rf) : null) });
+  return trackOf({ versions: list.map((x) => ({ id: x.id, date: x.date, value: x.value ?? lineOf(x).value, rfDate: x.rfDate ?? null, follows: followsFrom(x), v: x })), days: rateDays(), today: today(), now: r.ok ? r.perShare : null, worth: (x, rf) => (rf ? worthUnder(x.v, rf) : null) });
 }
 /** Under a value: what it was when written, when it is no longer the same; and what moved it. */
 function writtenWords(v) {
@@ -3222,7 +3222,7 @@ function noteEvent(id, what, more = {}) {
 /** Keeps the publishing of every version now on the site, before anything can take it away. */
 function notePublished(id) {
   const xs = workLog(id).events ?? [], known = new Set(xs.filter((e) => e.what === 'published').map((e) => e.id));
-  const add = state.published.filter((v) => v.company === id && v.sent && !known.has(v.id)).map((v) => ({ at: whenOf(v), what: 'published', id: v.id, value: v.value, price: v.price, chat: v.talk !== false }));
+  const add = state.published.filter((v) => v.company === id && v.sent && !known.has(v.id)).map((v) => ({ at: whenOf(v), what: 'published', id: v.id, value: v.value, chat: v.talk !== false }));
   if (add.length) noteWork(id, { events: [...xs, ...add] });
 }
 /** The log at the foot of one's own analysis (decision 140). */
@@ -3231,7 +3231,7 @@ function logCard(id) {
   const versions = myVersions(id), v = versions[0], mineIds = new Set(versions.map((x) => x.id)), d = store.get('drafts', {})[id];
   const xs = historyOf({ log: workLog(id), versions, draft: d && { ...d, from: d.from ?? state.models[id]?.from }, comments: v?.sent ? postsOn(v).filter((p) => !p.gone).map((p) => ({ at: p.at, who: p.who })) : [],
     uses: state.social.valuations.filter((x) => mineIds.has(x.from?.id)).map((x) => ({ at: whenOf(x), who: x.analyst })) });
-  const figures = (e) => (e.value ? `: ${e.price ? t('valueThen', { value: money(e.value), price: money(e.price) }) : money(e.value)}` : '');
+  const figures = (e) => (e.value ? `: ${money(e.value)}` : '');
   const words = (e) => {
     if (e.what === 'based') return startedFrom(e.from);
     if (e.what === 'comment' || e.what === 'used') { const p = analyst(e.who); return [p ? analystLink(p) : t('someone'), ` ${t(`logOf.${e.what}`)}`]; }
@@ -3297,7 +3297,7 @@ function workFacts(id) {
     line('stars', out && r.count ? `★ ${r.average.toFixed(1)} (${r.count})` : out ? t('notYet') : '–'),
     line('comments', out ? String(postsOn(v).length) : '–'),
     line('x', log.x ? momentWords(log.x) : t('notYet')),
-    v ? line('price', v.price ? t('valueThen', { value: money(v.value ?? lineOf(v).value), price: money(v.price) }) : money(v.value ?? lineOf(v).value)) : null,
+    v ? line('price', money(v.value ?? lineOf(v).value)) : null,
     from ? line('from', startedFrom(from)) : null);
 }
 function drawWorkFacts() {
@@ -3854,6 +3854,7 @@ const xWords = (key) => [el('span', { 'aria-hidden': 'true' }, t(key).replace(/\
 function renderAccount() {
   $('#account').replaceChildren(
     el('a', { class: 'icon-btn', id: 'our-x-btn', href: OUR_X, target: '_blank', rel: 'noopener noreferrer', title: t('ourX'), 'aria-label': t('ourX') }, xIcon()),
+    el('a', { class: 'icon-btn', id: 'our-code-btn', href: OUR_CODE, target: '_blank', rel: 'noopener noreferrer', title: t('ourCode'), 'aria-label': t('ourCode') }, codeIcon()),
     el('button', { id: 'about-btn', onclick: () => go('about') }, t('nav.about')),
     state.x ? '' : el('button', { class: 'btn small x-btn', id: 'sign-in-btn', onclick: openSignIn }, el('span', { class: 'full' }, xWords('signInX')), el('span', { class: 'brief' }, t('signInShort'))),
       el('button', { id: 'account-btn', title: t('myMenu'), 'aria-label': state.x ? `${t('myMenu')}, @${state.x.handle}` : t('myMenu'), 'aria-expanded': String(mineShown()), 'aria-controls': 'mine-panel', onclick: pressMine, onpointerenter: hoverMine, onpointerleave: hoverMineOff },
@@ -4633,28 +4634,6 @@ function alertsCards() {
     news.map((x) => el('p', {}, el('button', { class: 'link-btn', onclick: () => openCompany(x.id) }, state.companies[x.id].name), x.fresh.length ? ` ${freshWords(x.fresh)}` : null, x.news ? [' ', el('button', { class: 'link-btn plain', onclick: x.news.act }, x.news.words)] : null)),
     freshFollowed().map((v) => el('p', { 'data-fresh-work': rootOf(v) }, el('button', { class: 'link-btn', onclick: () => openValuation(v) }, t('followedUpdated', { name: analyst(v.analyst).name, stock: state.companies[v.company].name })))),
     news.length || freshFollowed().length ? null : el('p', { class: 'muted' }, t('alertsNone')), el('p', {}, el('button', { class: 'link-btn', id: 'to-alert-prefs', onclick: toAlertPrefs }, t('alertsChoose'))))].filter(Boolean);
-}
-
-// ---------- Support ----------
-function openSupport(p) {
-  const sel = { currency: 'usdw', monthly: 1, tip: 1 };
-  const AMOUNTS = { usdw: { monthly: ['3 USDw', '5 USDw', '10 USDw'], tip: ['1 USDw', '2 USDw', '5 USDw'] }, minima: { monthly: ['30 MINIMA', '50 MINIMA', '100 MINIMA'], tip: ['10 MINIMA', '20 MINIMA', '50 MINIMA'] } };
-  const body = el('div', {});
-  const note = el('div', { class: 'preview-note', hidden: true }, t('previewDone'));
-  const group = (kind) => el('div', { class: 'options', role: 'group' }, AMOUNTS[sel.currency][kind].map((label, i) =>
-    el('button', { class: 'opt num', 'aria-pressed': String(sel[kind] === i), onclick: () => { sel[kind] = i; draw(); } }, kind === 'monthly' ? t('perMonth', { amount: label }) : label)));
-  const draw = () => body.replaceChildren(
-    subHead(el('div', { class: 'person' }, avatar(p), el('h2', { style: 'margin:0' }, t('supportTitle', { name: p.name }))), t('supportIntro')),
-    el('h3', {}, t('payIn')),
-    el('div', { class: 'tabs', role: 'tablist' },
-      el('button', { role: 'tab', 'aria-selected': String(sel.currency === 'usdw'), onclick: () => { sel.currency = 'usdw'; draw(); } }, t('usdw')),
-      el('button', { role: 'tab', 'aria-selected': String(sel.currency === 'minima'), onclick: () => { sel.currency = 'minima'; draw(); } }, t('minima'))),
-    el('h3', {}, t('monthly')), group('monthly'),
-    el('h3', { style: 'margin-top:10px' }, t('tip')), group('tip'),
-    el('button', { class: 'btn block', style: 'margin-top:12px', onclick: () => { note.hidden = false; } }, t('previewButton')),
-    note);
-  draw();
-  openSheet(body);
 }
 
 // ---------- Alerts ----------

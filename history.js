@@ -11,7 +11,7 @@ export function historyOf({ log = {}, versions = [], draft = null, comments = []
   const events = [...(log.events ?? [])], known = new Set(events.filter((e) => e.id).map((e) => e.id)), based = new Set(events.filter((e) => e.what === 'based').map((e) => e.from.id ?? e.from.name));
   if (log.started) events.push({ at: log.started, what: 'started', before: !!log.before });
   for (const v of [...versions].sort((a, b) => full(when(a)).localeCompare(full(when(b))))) {
-    if (!known.has(v.id)) events.push({ at: when(v), what: v.sent || when(v) === log.published ? 'published' : 'kept', id: v.id, value: v.value, price: v.price, chat: v.talk !== false });
+    if (!known.has(v.id)) events.push({ at: when(v), what: v.sent || when(v) === log.published ? 'published' : 'kept', id: v.id, value: v.value, chat: v.talk !== false });
     if (v.from && !based.has(v.from.id ?? v.from.name)) { based.add(v.from.id ?? v.from.name); events.push({ at: when(v), what: 'based', from: v.from }); }
   }
   if (draft?.from && !based.has(draft.from.id ?? draft.from.name)) events.push({ at: draft.at, what: 'based', from: draft.from });

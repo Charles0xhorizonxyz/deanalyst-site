@@ -524,7 +524,6 @@ table.rank th:first-child, table.rank td:first-child { text-align: left; padding
 .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
 .opt { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 10px 6px; font-weight: 600; text-align: center; }
 .opt[aria-pressed="true"] { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
-.preview-note { background: #FBF6EC; border: 1px solid #EBDDBF; border-radius: 10px; padding: 10px 12px; font-size: .88rem; margin-top: 10px; }
 
 .badge { position: absolute; top: 8px; margin-left: 22px; background: var(--brass); color: #fff; border-radius: 999px; font-size: .62rem; min-width: 16px; height: 16px; display: grid; place-items: center; padding: 0 4px; }
 
@@ -846,6 +845,7 @@ table.sortable .left:nth-child(-n+2) { padding-left: 6px; }
 #account { display: flex; align-items: center; gap: 10px; flex: none; }
 #account .brief { display: none; }
 #our-x-btn svg { width: 15px; height: 15px; fill: currentColor; stroke: none; }
+#our-code-btn svg { width: 17px; height: 17px; fill: currentColor; stroke: none; }
 #about-btn { border: 0; background: none; padding: 8px 6px; font-size: .95rem; font-weight: 600; color: var(--muted); }
 #about-btn:hover, #about-btn[aria-current] { color: var(--indigo); }
 #about-btn[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
@@ -857,7 +857,7 @@ table.sortable .left:nth-child(-n+2) { padding-left: 6px; }
 #account-btn .open-mark { font-size: .75rem; }
 #account-btn svg, .mine-own svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #account-btn > svg { margin-left: 5px; }
-@media (max-width: 700px) { #about-btn { display: none; } #account-btn .handle { max-width: 110px; } }
+@media (max-width: 700px) { #about-btn, #our-code-btn { display: none; } #account-btn .handle { max-width: 110px; } }
 /* A phone: the whole right side stays on the line of the name (decision 160) */
 @media (max-width: 440px) {
   .top { padding-inline: 10px; }

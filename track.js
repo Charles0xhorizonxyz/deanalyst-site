@@ -6,15 +6,15 @@
 export const curveOn = (days, date) => days.findLast((d) => d.date <= date) ?? null;
 
 /**
- * versions: [{ id, date, value, price, rfDate, follows }], oldest first; `follows` is the first day from which the value follows the rates, or null.
+ * versions: [{ id, date, value, rfDate, follows }], oldest first; `follows` is the first day from which the value follows the rates, or null.
  * worth(version, rf): its value under a curve, with the company's figures of now. now: the value the page shows for the last version.
- * Gives [{ date, why: 'first' | 'update' | 'rates' | 'figures', id, value, price, change }], oldest first. Of the days the rates moved, only those are
+ * Gives [{ date, why: 'first' | 'update' | 'rates' | 'figures', id, value, change }], oldest first. Of the days the rates moved, only those are
  * kept on which the value stands `step` or more from the line before, and the last one when it differs at all to the eye.
  */
 export function trackOf({ versions, days, worth, now = null, today, step = 0.01, eye = 0.001 }) {
-  const out = [], push = (x) => { const before = out.at(-1)?.value; out.push({ price: null, ...x, change: before > 0 && x.value > 0 ? x.value / before - 1 : null }); };
+  const out = [], push = (x) => { const before = out.at(-1)?.value; out.push({ ...x, change: before > 0 && x.value > 0 ? x.value / before - 1 : null }); };
   versions.forEach((v, i) => {
-    push({ date: v.date, why: i ? 'update' : 'first', id: v.id, value: v.value, price: v.price ?? null });
+    push({ date: v.date, why: i ? 'update' : 'first', id: v.id, value: v.value });
     const last = i === versions.length - 1, until = last ? '9999' : versions[i + 1].date, from = v.rfDate ?? curveOn(days, v.date)?.date;
     const base = v.follows && from && v.value > 0 ? worth(v, curveOn(days, from)?.rf) : null;
     if (base > 0) {

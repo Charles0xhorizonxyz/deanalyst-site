@@ -571,7 +571,6 @@ export const STRINGS = {
     onOrBefore: '{when} or before',
     notYet: 'not yet',
     noUpdate: 'none yet',
-    valueThen: '{value}, with the market at {price}',
     valueNext: 'in progress: {v}',
     workState: { draft: 'Draft', published: 'Published', kept: 'For yourself only', next: 'New version in progress' },
     workFact: { started: 'First started', published: 'First published', updated: 'Last update', changed: 'Draft last changed', followers: 'People following it', stars: 'Stars', comments: 'Comments', x: 'Last post on X', price: 'Value when published', from: 'Origin' },
@@ -1239,7 +1238,7 @@ export const STRINGS = {
       reasons: 'No reason given yet for: {list}.',
     },
     versionsTitle: 'Record of this analysis',
-    versionsNote: 'Each version, with its value and the market price of its day, and what moved the value in between. It is kept without anyone asking.',
+    versionsNote: 'Each version, with its value, and what moved the value in between. It is kept without anyone asking.',
     versionsFollow: 'This value follows the government rates of each business day: when they rise it falls, when they fall it rises, while the reasons and the return above the government rate stay the same. A day is listed when the value stands 1% or more from the line above; the last day always is, once the value has moved.',
     versionsFixed: 'This value keeps the government rates of its day, or an absolute return, so it moves only when its analyst changes it or its company has new figures.',
     versionDay: 'Date',
@@ -1253,7 +1252,6 @@ export const STRINGS = {
     versionN: 'Version {n}',
     versionBefore: 'Earlier',
     versionNotKept: 'only its value was kept',
-    versionPrice: 'Price that day',
     oldVersion: 'You are reading an earlier version, of {date}.',
     toLatest: 'Read the latest one',
     factsBtn: 'Fact sheet',
@@ -1319,18 +1317,6 @@ export const STRINGS = {
     channel: 'Channel',
     channelName: 'Sent through Parlons!',
     channelNote: 'Parlons! delivers alerts as private Minima messages to your phone. Preview: nothing is sent from this mock-up.',
-
-    // Support
-    supportTitle: 'Support {name}',
-    supportIntro: 'Analysts who share their work can be supported by the people who follow them.',
-    monthly: 'Monthly support',
-    tip: 'A tip for one valuation',
-    perMonth: '{amount} a month',
-    payIn: 'Pay in',
-    minima: 'Minima',
-    usdw: 'USDw (a Stables stablecoin)',
-    previewButton: 'Preview',
-    previewDone: 'Preview only: no wallet, no payment. In the app, this would ask your Minima wallet to confirm.',
 
     // Misc
     explain: 'Explain',
