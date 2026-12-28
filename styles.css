@@ -875,7 +875,8 @@ table.sortable .left:nth-child(-n+2) { padding-left: 6px; }
 .settings > div { display: grid; gap: 0 16px; align-items: start; }
 .settings > div > div { min-width: 0; }
 @media (min-width: 1000px) { .settings > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.star-btn { border: 0; background: none; padding: 4px; font-size: 1.25rem; line-height: 1; color: var(--brass); }
+.star-btn { border: 0; background: none; padding: 4px; min-width: 26px; font-size: 1.25rem; line-height: 1; color: var(--muted); }
+.star-btn:hover { color: var(--indigo); }
 /* My stocks: a panel at the right, over the page or pinned beside it (decision 120) */
 body { --mine-w: 270px; --mine-room: 0px; } /* the room is what the panel takes from the page: none, unless it is pinned */
 .mine-backdrop { position: fixed; inset: 0; z-index: 28; background: rgba(29,36,51,.35); }

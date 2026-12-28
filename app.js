@@ -324,7 +324,7 @@ function renderSectors() {
       list.replaceChildren(rows.length ? industriesTable('search-industries', rows, (r) => openIndustry(r.id, r.sector), true) : el('p', { class: 'muted' }, t('industriesNone')));
       return;
     }
-    const every = coveredRows(), name = { key: 'name', label: t('colSector'), text: true, left: true, by: (r) => r.name, cell: (r) => el('strong', {}, followsSector(r.k) ? el('span', { class: 'gold' }, '★ ') : null, r.name) };
+    const every = coveredRows(), name = { key: 'name', label: t('colSector'), text: true, left: true, by: (r) => r.name, cell: (r) => el('strong', {}, followsSector(r.k) ? el('span', { class: 'gold' }, '✓ ') : null, r.name) };
     const rows = SECTORS.map((k) => ({ ...sectorView(k, every), name: sectorName(k), ...historyLine(data?.levels[`sector:${k}`]) })), all = { ...sectorView(null, every), k: 'all', name: t('historyAll'), ...historyLine(data?.levels.all) };
     const now = [name, { key: 'change', label: t('sectorDay'), by: (r) => r.change, cell: (r) => changeWords(r.change) }, { key: 'gap', label: t('sectorGapTitle'), by: (r) => r.gap, cell: (r) => (r.gap == null ? '–' : gapWords(r.gap)) },
       { key: 'covered', label: t('sectorCovered'), by: (r) => r.rows.length, cell: (r) => String(r.rows.length) }, { key: 'next', label: t('nextResultsShort'), wide: true, left: true, by: (r) => r.next?.r.date, cell: (r) => (r.next ? `${r.next.x.name}, ${resultsDay(r.next.r)}` : '–') }];
@@ -626,8 +626,8 @@ const icon = (name) => { const s = svg('svg', { viewBox: '0 0 24 24', 'aria-hidd
 // The logo and name lead to Home; at the right, About, then one menu with all that is one's own: profile, stocks, settings (decision 119). A stock holds facts, an analysis one person's view of one stock, 'value' is
 // where one makes one's own. Each page has its address, so it can be linked to and the browser's Back works.
 const SCREENS = ['home', 'stocks', 'mine', 'sectors', 'sector', 'industry', 'about', 'stock', 'analysis', 'analyst', 'value', 'publish', 'method', 'alerts', 'settings'];
-// Parts of other pages that have an address of their own (decisions 099 and 101): two tabs of one's own page, and the method, in About.
-const MY_TABS = ['alerts', 'settings'];
+// Parts of other pages that have an address of their own (decisions 099 and 101): three tabs of one's own page, and the method, in About.
+const MY_TABS = ['mine', 'alerts', 'settings'];
 const ADDRESS = { analyst: 'people', mine: 'my-stocks', value: 'my-analysis' };
 const OLD_ADDRESS = { work: 'mine', profile: 'settings' }; // before decision 064
 const STOCK_PAGES = ['stock', 'value', 'publish']; // their address holds the ticker (decision 106)
@@ -645,7 +645,7 @@ function pageAt(hash) {
 }
 /** Marks, in the header, where the page on the screen belongs: About, or what is one's own. */
 function markAccount() {
-  const own = ['value', 'publish', 'mine'].includes(state.screen) || (state.screen === 'analyst' && state.pageId === 'me');
+  const own = ['value', 'publish'].includes(state.screen) || (state.screen === 'analyst' && state.pageId === 'me');
   for (const [id, here] of [['#about-btn', state.screen === 'about'], ['#account-btn', own]]) { if (here) $(id)?.setAttribute('aria-current', 'page'); else $(id)?.removeAttribute('aria-current'); }
 }
 function go(screen, { id = null, scroll = true, replace = false } = {}) {
@@ -692,7 +692,7 @@ function go(screen, { id = null, scroll = true, replace = false } = {}) {
   else if (scroll) window.scrollTo({ top: 0 });
   if (ask) enterFigures(state.companies[id]);
 }
-const PAGES = { home: () => renderHome(), stocks: () => renderStocks(), mine: () => renderMyStocks(), sector: () => renderSector(), sectors: () => renderSectors(), industry: () => renderIndustry(), stock: () => renderStock(), analysis: () => renderAnalysis(), analyst: () => renderAnalyst(), value: () => renderValue(), publish: () => renderPublish(), about: () => renderAbout() };
+const PAGES = { home: () => renderHome(), stocks: () => renderStocks(), sector: () => renderSector(), sectors: () => renderSectors(), industry: () => renderIndustry(), stock: () => renderStock(), analysis: () => renderAnalysis(), analyst: () => renderAnalyst(), value: () => renderValue(), publish: () => renderPublish(), about: () => renderAbout() };
 const renderPage = () => PAGES[state.screen]();
 // What a page with graphs draws again when the window changes size.
 let redrawPage = null;
@@ -1491,7 +1491,8 @@ function saveBar(c) {
   return el('div', { class: 'save-bar', id: 'save-bar' },
     el('span', { class: 'save-state', role: 'status' }, v ? seenTag(v) : el('span', { class: 'tag' }, t('notSaved')), v && open ? el('span', { class: 'small muted' }, t(others ? 'changesNotOut' : 'changesNotSaved')) : null),
     el('button', { class: 'btn small', id: 'save-work', disabled: !open, onclick: saveWork }, t(open ? 'saveButton' : 'savedButton')),
-    el('button', { class: 'btn small ghost', id: 'share-work', onclick: () => go('publish') }, t('shareButton')));
+    el('button', { class: 'btn small ghost', id: 'share-work', onclick: () => go('publish') }, t('shareButton')),
+    v ? el('button', { class: 'btn small ghost', id: 'save-csv', title: t(open ? 'csvSavedTip' : 'csvTip', { file: csvFile(v) }), onclick: () => exportCsv(v) }, t('exportCsv')) : null);
 }
 function drawSaveBar() { const x = $('#save-bar'); if (!x) return; const at = x.contains(document.activeElement) ? document.activeElement.id : null, next = saveBar(company()); x.replaceWith(next); if (at) (next.querySelector(`#${at}:not([disabled])`) ?? next.querySelector('#share-work')).focus({ preventScroll: true }); }
 /** The model of a stock when the page opens: the draft left there, or a fresh start. */
@@ -3152,14 +3153,14 @@ function renderAnalyst() {
   if (me) {
     views.stars = () => [el('p', { class: 'small muted' }, t('starsPrivate')), rated.length ? rated.map((v) => el('div', { class: 'hyp' }, el('button', { class: 'link-btn', onclick: () => openValuation(v) }, `${state.companies[v.company].name}, ${analyst(v.analyst).name}`), el('span', { class: 'gold' }, ` ${'★'.repeat(state.ratings[v.id])}`))) : el('p', { class: 'muted' }, t('starsNone'))];
   }
-  if (me) Object.assign(views, { alerts: () => alertsCards(), settings: () => settingsCards() });
+  if (me) Object.assign(views, { mine: () => myStocksView(), alerts: () => alertsCards(), settings: () => settingsCards() });
   if (!me) delete views.follows;
   if (p.ai) { Object.assign(views, views0); }
-  const count = { posts: posts.length, answers: answers.length, works: me ? myWorkIds().length : lines.length, follows: follows.length + (me ? followedWorks().length : 0), stars: rated.length }, body = el('div', { class: 'person-list', id: 'person-body' }), frame = el('div', {}, body);
-  const draw = () => { const x = views[state.personTab](); body.replaceChildren(...[x].flat()); frame.className = MY_TABS.includes(state.personTab) ? 'settings' : 'card'; for (const b of tabs.children) b.setAttribute('aria-selected', String(b.dataset.person === state.personTab)); showTab(); };
+  const count = { posts: posts.length, answers: answers.length, works: me ? myWorkIds().length : lines.length, follows: follows.length + (me ? followedWorks().length : 0), mine: mineIds().length, stars: rated.length }, body = el('div', { class: 'person-list', id: 'person-body' }), frame = el('div', {}, body);
+  const draw = () => { const x = views[state.personTab](); body.replaceChildren(...[x].flat().filter(Boolean)); frame.className = MY_TABS.includes(state.personTab) && state.personTab !== 'mine' ? 'settings' : 'card'; for (const b of tabs.children) b.setAttribute('aria-selected', String(b.dataset.person === state.personTab)); if (state.personTab === 'mine') drawMyStocks(); showTab(); };
   // On a phone the row of tabs is wider than the screen: the open one is brought into sight.
   const showTab = () => { const on = [...tabs.children].find((b) => b.dataset.person === state.personTab); if (on && tabs.isConnected) tabs.scrollLeft = on.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2; };
-  const tabs = el('div', { class: 'under-tabs', role: 'tablist' }, (me ? ['works', ...Object.keys(views).filter((k) => k !== 'works')] : Object.keys(views)).map((k) => el('button', { role: 'tab', 'data-person': k, onclick: () => { state.personTab = k; draw(); if (me) history.replaceState(null, '', `${addressOf('analyst', 'me')}${MY_TABS.includes(k) ? `/${k}` : ''}`); } }, t(me && k === 'works' ? 'myWorks' : `personTabs.${k}`), el('span', { class: 'muted num' }, (me && k === 'alerts' && state.care?.reviews?.list.length) ? ` ${state.care.reviews.list.length}` : count[k] == null ? '' : ` ${count[k]}`))));
+  const tabs = el('div', { class: 'under-tabs', role: 'tablist' }, (me ? ['works', 'mine', ...Object.keys(views).filter((k) => k !== 'works' && k !== 'mine')] : Object.keys(views)).map((k) => el('button', { role: 'tab', 'data-person': k, onclick: () => { state.personTab = k; draw(); if (me) history.replaceState(null, '', `${addressOf('analyst', 'me')}${MY_TABS.includes(k) ? `/${k}` : ''}`); } }, t(me && k === 'works' ? 'myWorks' : `personTabs.${k}`), el('span', { class: 'muted num' }, (me && k === 'alerts' && state.care?.reviews?.list.length) ? ` ${state.care.reviews.list.length}` : count[k] == null ? '' : ` ${count[k]}`))));
   const stat = (n, words) => (n == null ? null : el('span', {}, el('strong', { class: 'num' }, typeof n === 'number' ? n.toLocaleString('en-US') : n), ` ${words}`));
   $('#screen-analyst').replaceChildren(
     el('button', { class: 'link-btn back', onclick: () => go('home') }, `‹ ${t('nav.home')}`),
@@ -3461,7 +3462,7 @@ function resultsCards(sector = null) {
   const lineOfResults = (r, day, { sales, note, more = [] }) => el('div', { class: 'result-line', 'data-results': r.c.ticker },
     el('button', { class: 'result-open', title: [`${r.c.name} (${r.c.ticker})`, sizeName(r.size), ...more].filter(Boolean).join(' · '), onclick: () => (r.c.id ? openCompany(r.c.id) : openListed(r.c)) },
       el('span', { class: 'small muted result-when' }, day),
-      el('span', { class: 'result-name' }, r.mine ? el('span', { class: 'gold', title: t('myStocksTitle') }, '★ ') : null, el('strong', {}, r.c.name), ' ', el('span', { class: 'small muted' }, r.c.ticker)),
+      el('span', { class: 'result-name' }, r.mine ? el('span', { class: 'gold', title: t('myStocksTitle') }, '✓ ') : null, el('strong', {}, r.c.name), ' ', el('span', { class: 'small muted' }, r.c.ticker)),
       note ? el('span', { class: 'small muted num' }, note) : null, sales ? el('strong', { class: 'num' }, bigMoney(sales)) : null));
   const ahead = (r) => {
     const c = r.c, f = c.quarters && figuresOf(c, lastResults(c)) ? salesForecast(c) : null, market = r.x.expected;
@@ -3501,7 +3502,7 @@ function sectorsCard() {
   const every = state.order.map(stockRow), all = SECTORS.map((k) => sectorView(k, every)).filter((x) => x.rows.length).sort((a, b) => followsSector(b.k) - followsSector(a.k) || b.rows.length - a.rows.length), some = priced();
   return el('div', { class: 'card', id: 'home-sectors' }, el('div', { class: 'card-head' }, el('h2', {}, t('sectorsTitle')), el('button', { class: 'link-btn small', id: 'to-sectors', onclick: () => go('sectors') }, t('allSectors'))), help(t(some ? 'sectorsNote' : 'sectorsNoteNoPrice')),
     el('div', { class: 'sector-tiles' }, all.map((x) => el('button', { class: 'sector-tile', 'data-sector': x.k, onclick: () => go('sector', { id: x.k }) },
-      el('span', { class: 'sector-head' }, el('strong', {}, followsSector(x.k) ? el('span', { class: 'gold' }, '★ ') : null, sectorName(x.k)), some ? changeWords(x.change) : null),
+      el('span', { class: 'sector-head' }, el('strong', {}, followsSector(x.k) ? el('span', { class: 'gold' }, '✓ ') : null, sectorName(x.k)), some ? changeWords(x.change) : null),
       x.gap == null ? null : el('span', { class: 'small' }, t('sectorGap', { d: gapWords(x.gap) })),
       el('span', { class: 'small muted' }, t('sectorStocks', { n: x.rows.length })),
       x.next ? el('span', { class: 'small muted' }, t('sectorNext', { name: x.next.x.name, day: resultsDay(x.next.r) })) : null))));
@@ -4410,7 +4411,7 @@ function renderMine() {
     const on = state.myStocks.includes(x.id), says = t(on ? 'unfollowStock' : 'followStock', { name: x.c.name });
     return el('li', { class: 'mine-line', 'data-mine': x.id, 'aria-current': ['stock', 'value', 'publish'].includes(state.screen) && state.companyId === x.id ? 'true' : null },
       all === rows && rows.length > 1 ? grip(x, () => rows.map((r) => r.id)) : null,
-      el('button', { class: 'star-btn', 'data-at': `star-${x.id}`, 'aria-pressed': String(on), title: says, 'aria-label': says, onclick: () => (on ? removeStock(x.id) : addStock(x.id)) }, on ? '★' : '☆'),
+      el('button', { class: 'star-btn', 'data-at': `star-${x.id}`, 'aria-pressed': String(on), title: says, 'aria-label': says, onclick: () => (on ? removeStock(x.id) : addStock(x.id)) }, on ? '−' : '+'),
       el('button', { class: 'mine-name', 'data-at': `open-${x.id}`, onclick: () => openCompany(x.id) }, el('strong', {}, x.c.name), el('span', { class: 'small muted' }, x.c.ticker, drafts[x.id] && unsaved(x.id) ? ` · ${t('myDraft')}` : null)),
       el('div', { class: 'mine-price num' }, x.c.marketPrice ? [el('strong', {}, money(x.c.marketPrice)), el('span', { class: 'small' }, changeTag(x.c))] : noPrice()),
       x.fresh.length ? el('button', { class: 'mine-fresh small', 'data-at': `fresh-${x.id}`, onclick: () => openCompany(x.id) }, el('i', { class: 'fresh-dot', 'aria-hidden': 'true' }), freshWords(x.fresh)) : null,
@@ -4428,7 +4429,7 @@ function renderMine() {
     own('about', 'about', t('nav.about'), ['about'], state.screen === 'about'), // on a phone only, where the header has no room for it
     addBox ??= mineAdder(),
     el('div', { class: 'mine-tools' }, rows.length > 1 ? el('label', { class: 'mine-order small muted' }, t('mineOrder'), el('select', { id: 'mine-order', 'data-at': 'order', onchange: (e) => { mine.order = e.target.value; store.set('mineOrder', mine.order); renderMine(); } }, Object.keys(MINE_ORDERS).map((k) => el('option', { value: k, selected: k === mine.order }, t(`mineOrders.${k}`))))) : el('span'),
-      el('button', { class: 'link-btn small', id: 'mine-full', 'data-at': 'full', title: t('mineFullHelp'), 'aria-current': state.screen === 'mine' ? 'page' : null, onclick: () => go('mine') }, t('mineFull'))),
+      el('button', { class: 'link-btn small', id: 'mine-full', 'data-at': 'full', title: t('mineFullHelp'), 'aria-current': myTab() === 'mine' ? 'page' : null, onclick: () => go('mine') }, t('mineFull'))),
     rows.length ? dragLines(el('ul', { class: `mine-list${rows.length > 1 ? ' movable' : ''}`, id: 'mine-lines' }, rows.map(line)), '.mine-line', (x) => x.dataset.mine, keepOrder) : el('p', {}, t('myStocksEmpty')),
     seen.length ? el('div', { id: 'mine-seen' }, el('div', { class: 'mine-seen-head' }, el('h3', { class: 'small muted' }, t('mineSeen')), el('button', { class: 'link-btn small', 'data-at': 'seen-clear', 'aria-label': t('mineSeenClearHelp'), title: t('mineSeenClearHelp'), onclick: () => { store.set('seenStocks', []); renderMine(); } }, t('mineSeenClear'))), el('ul', { class: 'mine-list' }, seen.map(line))) : null,
     state.sectors.length ? el('div', { id: 'mine-sectors' }, el('h3', { class: 'small muted' }, t('mineSectors')), state.sectors.map((k) => el('button', { class: 'mine-sector', 'data-at': `sector-${k}`, onclick: () => { leaveMine(); go('sector', { id: k }); } }, el('strong', {}, sectorName(k)), priced() ? changeWords(sectorView(k).change) : null))) : null
@@ -4437,22 +4438,19 @@ function renderMine() {
   if (at) [...box.querySelectorAll('[data-at]')].find((x) => x.dataset.at === at)?.focus({ preventScroll: true });
 }
 
-// ---------- My stocks, the full page (decision 215) ----------
+// ---------- My stocks in a table, a tab of one's own page (decisions 215 and 220) ----------
 /** One's own list in a table: the key facts of each stock, in one's own order until a column is chosen. */
-function renderMyStocks() {
-  $('#screen-mine').replaceChildren(el('div', { class: 'card', id: 'mine-page' }, el('h1', {}, t('myStocksTitle'), ' ', el('span', { class: 'small muted num title-count', id: 'mine-count' })), help(t('mineTableNote')), priceCall(), mineAdder('mine-page-add'), dragLines(el('div', { id: 'mine-rows' }), 'tbody tr', (x) => x.dataset.row, keepOrder)));
-  drawMyStocks();
-}
+const myStocksView = () => [help(t('mineTableNote')), priceCall(), el('div', { id: 'mine-page' }, mineAdder('mine-page-add'), dragLines(el('div', { id: 'mine-rows' }), 'tbody tr', (x) => x.dataset.row, keepOrder))];
 function drawMyStocks() {
   const list = $('#mine-rows');
-  if (state.screen !== 'mine' || !list || mine.dragging) return;
+  if (myTab() !== 'mine' || !list || mine.dragging) return;
   const at = list.contains(document.activeElement) ? document.activeElement.dataset.at : null, drafts = store.get('drafts', {}), pc = (v) => (Number.isFinite(v) ? signedPct(v) : '–'), num = (v) => (Number.isFinite(v) ? v : null);
   const rows = placed(mineIds(), mine.own).map((id, place) => {
     const x = stockRow(id), v = state.published.find((y) => y.company === id);
     return { ...x, place, f: x.c.blank ? null : facts(x.c), own: v ? lineOf(v) : null, next: nextResults(x.c), fresh: freshOn(id), news: resultsNews(id) };
   });
-  $('#mine-count').textContent = `(${rows.length})`;
-  const small = (...xs) => el('div', { class: 'small muted' }, xs), star = (x) => { const on = state.myStocks.includes(x.id), says = t(on ? 'unfollowStock' : 'followStock', { name: x.name }); return el('button', { class: 'star-btn', 'data-at': `star-${x.id}`, 'aria-pressed': String(on), title: says, 'aria-label': says, onclick: (e) => { e.stopPropagation(); if (on) removeStock(x.id); else addStock(x.id); } }, on ? '★' : '☆'); };
+  const count = $('#screen-analyst [data-person="mine"] .num'); if (count) count.textContent = ` ${rows.length}`;
+  const small = (...xs) => el('div', { class: 'small muted' }, xs), star = (x) => { const on = state.myStocks.includes(x.id), says = t(on ? 'unfollowStock' : 'followStock', { name: x.name }); return el('button', { class: 'star-btn', 'data-at': `star-${x.id}`, 'aria-pressed': String(on), title: says, 'aria-label': says, onclick: (e) => { e.stopPropagation(); if (on) removeStock(x.id); else addStock(x.id); } }, on ? '−' : '+'); };
   const note = (words, act) => el('button', { class: 'mine-fresh small', onclick: (e) => { e.stopPropagation(); act(); } }, words);
   const cols = [
     { key: 'place', label: '#', text: true, left: true, by: (x) => x.place, cell: (x) => el('span', { class: 'place-cell' }, rows.length > 1 ? grip(x, () => [...list.querySelectorAll('tbody tr')].map((r) => r.dataset.row)) : null, el('span', { class: 'muted' }, String(x.place + 1))) },
