@@ -2272,8 +2272,6 @@ function methodPart() {
   return el('div', { class: 'two-col', id: 'about-method' },
       el('div', {},
         el('div', { class: 'card' }, el('h2', {}, t('methodTitle')), el('p', {}, t('methodIntro')), el('ol', { class: 'steps' }, steps.map((s) => el('li', {}, s)))),
-        el('div', { class: 'card' }, el('h2', {}, t('formulaTitle')), el('div', { class: 'formula' }, t('formulaText')), el('p', { class: 'small muted', style: 'margin-top:8px' }, t('formulaLegend')),
-          el('h3', { style: 'margin-top:12px' }, t('whyRule')), el('p', { class: 'small' }, t('whyRuleText'))),
         el('div', { class: 'card' }, el('h2', {}, t('variablesTitle')),
           el('dl', { class: 'vars' }, KEYS.flatMap((k) => [el('dt', {}, t(`inputs.${k}.label`)), el('dd', {}, t(`inputs.${k}.help`))]))),
         el('div', { class: 'card' }, el('h2', {}, t('reverseTitle')), el('p', { class: 'small' }, t('reverseText')))),
@@ -4231,18 +4229,20 @@ function leaveCard() {
 // ---------- About ----------
 // What the site is, who its analysts are and until when, then where every figure comes from: said once here, not under each box.
 const toAbout = (id) => { go('about'); $(`#${id}`)?.scrollIntoView({ block: 'start' }); };
-/** What a financial value is, for people who know nothing about finance (decision 231). */
+/** What a financial value is, for people who know nothing about finance (decision 231), and the same formula for a share (239). */
 function worthPart(card) {
   const out = ([words, href]) => el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, words), said = ([head, text]) => [el('h3', {}, head), el('p', {}, text)];
+  const legend = (xs) => el('p', { class: 'small muted worth-legend' }, xs.map(([k, x]) => el('span', {}, el('strong', {}, k), `: ${x}`)));
   return card('about-worth', t('about.worthTitle'),
     t('about.worth').map(([strong, text]) => el('p', {}, strong ? [el('strong', {}, strong), ' '] : null, text)),
     el('div', { class: 'formula' }, t('about.worthFormula')),
-    el('p', { class: 'small muted worth-legend' }, t('about.worthLegend').map(([k, x]) => el('span', {}, el('strong', {}, k), `: ${x}`))),
+    legend(t('about.worthLegend')),
     el('p', {}, t('about.worthLater')),
     el('div', { class: 'about' },
       el('div', { class: 'about-part' }, el('h3', {}, t('about.worthWhere')), el('ul', {}, t('about.worthCases').map(([k, x]) => el('li', {}, el('strong', {}, `${k}: `), x))), el('p', {}, t('about.worthBeauty')), said(t('about.worthHuman'))),
       el('div', { class: 'about-part' }, said(t('about.worthRatios')), el('blockquote', { class: 'worth-quote' }, el('p', {}, t('about.worthQuote')), el('footer', { class: 'small muted' }, t('about.worthQuoteBy')))),
       el('div', { class: 'about-part' }, el('h3', {}, t('about.worthOld')), el('dl', { class: 'worth-history' }, t('about.worthHistory').map(([when, text, ...links]) => [el('dt', {}, when), el('dd', {}, text, ' ', el('span', { class: 'small' }, links.flatMap((x, i) => [i ? ' · ' : '', out(x)])))])))),
+    el('div', { id: 'worth-share' }, el('h3', {}, t('about.worthShare')), el('p', {}, t('about.worthShareText')), el('div', { class: 'formula' }, t('about.worthShareFormula')), legend(t('about.worthShareLegend')), said(t('about.worthRule'))),
     el('p', {}, el('button', { class: 'link-btn', id: 'worth-method', onclick: () => go('method') }, t('about.worthMore'))));
 }
 function renderAbout() {

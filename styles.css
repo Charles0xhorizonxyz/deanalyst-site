@@ -1062,6 +1062,7 @@ dl.how { margin: 0; } dl.how dt { font-weight: 700; margin-top: 12px; } dl.how d
 #about-worth .about-part p { color: inherit; }
 #about-worth .about-part ul { padding-left: 20px; margin: 4px 0 0; }
 #about-worth .formula { margin: 12px 0 8px; font-size: 1.1rem; }
+#worth-share { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 #about-worth a { color: var(--indigo); }
 #about-worth .about-part .worth-quote p { margin-top: 0; }
 .about-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
