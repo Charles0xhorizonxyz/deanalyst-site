@@ -233,6 +233,7 @@ export const STRINGS = {
     seeProfile: 'Profile of {name}',
     profileOnX: 'My profile on X',
     ourX: 'DeAnalyst on X',
+    ourCode: 'The code of this site on GitHub',
     profileSignedOut: 'Sign in with X to publish and to write. You can value shares and keep your analyses for yourself without it.',
     profileRated: 'Analyses I gave stars to',
     stockFollowers: '{n} people follow it',

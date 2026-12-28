@@ -1064,3 +1064,6 @@ dl.how { margin: 0; } dl.how dt { font-weight: 700; margin-top: 12px; } dl.how d
 #about-worth .formula { margin: 12px 0 8px; font-size: 1.1rem; }
 #about-worth a { color: var(--indigo); }
 #about-worth .about-part .worth-quote p { margin-top: 0; }
+.about-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.our-code .code-logo { fill: currentColor; width: 1em; height: 1em; }
+.sample-note .our-code { margin-left: .5em; }
