@@ -23,7 +23,7 @@ import { summaryOf, differences, checks, rootOf, versionsOf } from './review.js'
 import { factSheet, cashOver, returnBeside } from './factsheet.js';
 import { threads, pieces, stocksOf, inOrder } from './talk.js';
 import { fitPost, postLength, X_LIMIT } from './xpost.js';
-import { MANAGE_MOST, REVIEWS, SWARMS, SWARM_MOST, cleanAnalyst, cleanSwarm, dressedSwarm, movesFrom, ownsSwarm, setGuests, swarmAt, swarmOf } from './swarms.js';
+import { MANAGE_MOST, REVIEWS, SWARMS, SWARM_MOST, cleanAnalyst, cleanSwarm, dressedSwarm, movesFrom, ownsSwarm, setGuests, swarmAt, swarmOf, withPictures } from './swarms.js';
 import { stockAt, stockName, tickerOf } from './address.js';
 import { averagePath, fillLevels, growthPath } from './fill.js';
 import { enteredCompany, enteredFacts, typedNumber, typicalOf, wrongFigures } from './entered.js';
@@ -3326,10 +3326,14 @@ const firstOfAnalyst = (id) => aiOnly.analysts.find((x) => x.id === id) ?? state
 let swarmsHere = Promise.resolve();
 const readSwarms = (which) => (swarmsHere = askSwarms(which));
 async function askSwarms(which) {
-  state.swarmsRead = JSON.stringify(which);
-  const all = Object.keys(which).length ? await fetch(`${API}/api/shared/swarms`).then((r) => (r.ok ? r.json() : null), () => null) : {};
-  if (!all) { state.swarmsRead = null; return; }
-  state.swarms = all;
+  // Only the swarms that changed are asked for; the others stay as they are (decision 269).
+  const read = (state.swarmsRead = JSON.stringify(which)), ids = Object.keys(which).filter((id) => state.swarmStamps?.[id] !== which[id]);
+  const got = ids.length ? await fetch(`${API}/api/shared/swarms?light${ids.length > 60 ? '' : `&ids=${ids.join(',')}`}`).then((r) => (r.ok ? r.json() : null), () => null) : {};
+  if (state.swarmsRead !== read) return; // a later reading took its place
+  if (!got) { state.swarmsRead = null; return; }
+  const asked = new Set(ids), here = (s) => (s.startsWith('/api/') ? API + s : s), now = Object.keys(which).map((id) => [id, asked.has(id) ? got[id] && withPictures(got[id], here) : state.swarms?.[id]]).filter(([, x]) => x);
+  state.swarms = Object.fromEntries(now);
+  state.swarmStamps = Object.fromEntries(now.map(([id]) => [id, which[id]]));
   applyShared();
   drawShared();
 }

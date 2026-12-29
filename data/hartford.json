@@ -46,13 +46,13 @@
   "quarters": [
     {
       "end": "2023-12-31",
-      "revenue": 6400000000,
+      "revenue": 6150135527,
       "netIncome": 771000000,
       "derived": false
     },
     {
       "end": "2024-03-31",
-      "revenue": 6419000000,
+      "revenue": 6168393742,
       "netIncome": 753000000,
       "derived": false,
       "fcf": 459000000,
@@ -61,7 +61,7 @@
     },
     {
       "end": "2024-06-30",
-      "revenue": 6486000000,
+      "revenue": 6232777973,
       "netIncome": 738000000,
       "derived": false,
       "fcf": 450000000,
@@ -70,7 +70,7 @@
     },
     {
       "end": "2024-09-30",
-      "revenue": 6751000000,
+      "revenue": 6487432022,
       "netIncome": 767000000,
       "derived": false,
       "fcf": 496000000,
@@ -79,7 +79,7 @@
     },
     {
       "end": "2024-12-31",
-      "revenue": 6879000000,
+      "revenue": 6610434733,
       "netIncome": 853000000,
       "derived": true,
       "fcf": 528000000,
@@ -115,7 +115,7 @@
     },
     {
       "end": "2025-12-31",
-      "revenue": 7339000000,
+      "revenue": 7052475724,
       "netIncome": 1131000000,
       "derived": true,
       "fcf": 543000000,

@@ -19,8 +19,12 @@ export const ownsSwarm = (s, handle) => Boolean(s && handle && s.owner === Strin
 export const SWARM_MOST = { name: 40, bio: 160, site: 200, about: 6000, analysts: 60, analystName: 24, analystBio: 160, face: 60000, banner: 260000, analystFace: 24000 };
 const X_PICTURE = /^https:\/\/pbs\.twimg\.com\/(profile_images|profile_banners)\/[\w./-]{1,200}$/, OWN_PICTURE = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
 const clean = (s, most, lines = false) => (typeof s === 'string' ? s.replace(lines ? /[\u0000-\u0009\u000b-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g : /[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, most) : '');
-/** A picture made small by the page, or one that stands on X. Anything else is refused, so that a page never loads from elsewhere. */
-const picture = (s, most) => { if (s == null || s === '') return null; if (typeof s !== 'string' || s.length > most || !(X_PICTURE.test(s) || OWN_PICTURE.test(s))) throw new Error('picture'); return s; };
+/** The address of a picture the server keeps (decision 269): the page gets it in place of the picture, and sends it back when it did not change. */
+export const KEPT_PICTURE = /^(?:https:\/\/api\.deanalyst\.org)?\/api\/shared\/picture\/([0-9a-f]{24})$/;
+/** The same swarm with `f` done to each of its pictures. */
+export const withPictures = (x, f) => { const one = (o) => { const y = { ...o }; for (const k of ['face', 'banner']) if (typeof y[k] === 'string') y[k] = f(y[k]); return y; }; return { ...one(x), ...Object.fromEntries(['analysts', 'crew'].filter((k) => Array.isArray(x[k])).map((k) => [k, x[k].map(one)])) }; };
+/** A picture made small by the page, one the server keeps, or one that stands on X. Anything else is refused, so that a page never loads from elsewhere. */
+const picture = (s, most) => { if (s == null || s === '') return null; if (typeof s !== 'string' || s.length > most || !(X_PICTURE.test(s) || OWN_PICTURE.test(s) || KEPT_PICTURE.test(s))) throw new Error('picture'); return s; };
 /** The address of a website as typed; null when it is none. */
 export function siteOf(s) {
   const x = clean(s, SWARM_MOST.site);

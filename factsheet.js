@@ -10,6 +10,19 @@ export function cashOver(quarters) {
   const xs = quarters.slice(-12).filter((x) => Number.isFinite(x.fcf)), sales = xs.reduce((s, x) => s + x.revenue, 0);
   return sales > 0 ? { margin: xs.reduce((s, x) => s + x.fcf, 0) / sales, n: xs.length } : null;
 }
+/** The company's own line among its peers, from the years of its page where they hold the same year: the yearly table counts the sales of some in another way (Duke, Walmart, Devon; decision 268). */
+export function ownLine(p, years = []) {
+  const ys = [...years].filter((y) => y.revenue > 0).sort((a, b) => (a.fiscalYearEnd < b.fiscalYearEnd ? -1 : 1)), off = (y) => Math.abs(p.sales / y.revenue - 1), i = ys.reduce((k, y, j) => (k < 0 || off(y) < off(ys[k]) ? j : k), -1);
+  if (i < 0 || off(ys[i]) < 0.0005 || off(ys[i]) > 0.05) return p;
+  return { ...p, sales: ys[i].revenue, growth: i ? ys[i].revenue / ys[i - 1].revenue - 1 : p.growth, margin: ys[i].netIncome == null ? p.margin : ys[i].netIncome / ys[i].revenue };
+}
+/** The cash margin before pay in shares of each fiscal year whose quarters are known, the latest first, with all its investments; the yearly table knows the plainest kind only. */
+export function wholeCash(years, quarters) {
+  return [...years].sort((a, b) => (a.fiscalYearEnd < b.fiscalYearEnd ? 1 : -1)).flatMap((y) => {
+    const i = quarters.findIndex((x) => x.end === y.fiscalYearEnd), xs = i < 3 ? [] : quarters.slice(i - 3, i + 1);
+    return xs.length === 4 && y.revenue > 0 && xs.every((x) => Number.isFinite(x.cfo) && Number.isFinite(x.capex)) ? [{ year: new Date(Date.parse(y.fiscalYearEnd) - 175 * 86400000).getUTCFullYear(), margin: xs.reduce((s, x) => s + x.cfo - x.capex, 0) / y.revenue }] : [];
+  });
+}
 /** The free cash flow of a fiscal year, from its four quarters; null when one is missing. */
 export function cashOfYear(quarters, end) {
   const i = quarters.findIndex((x) => x.end === end), xs = i < 3 ? [] : quarters.slice(i - 3, i + 1);
@@ -57,14 +70,16 @@ export function factSheet({ c, levels, bench, guidance, curve, market, facts, pe
   if (guidance?.quotes?.length) for (const x of guidance.quotes) add(`- "${typeof x === 'string' ? x : x.text}"`);
   if (!guidance?.periods?.length && !guidance?.quotes?.length) add(guidance ? 'Not given in its last results release.' : 'Not read yet: its last results release has not been looked at here.');
   if (guidance?.url) add(`Source: ${guidance.url} (${guidance.filed})`);
-  add('', 'ITS INDUSTRY', bench ? `${bench.level === 'chosen' ? `Its official industry fits it badly or holds too few companies, so it is compared with a group chosen by hand: ${bench.name}. ` : ''}The typical company among ${bench.n}: sales growth ${pc(bench.growth)}, net profit margin ${pc(bench.margin)} (net profit, not free cash flow), in its latest fiscal year` : 'Not given.');
-  if (peers.length > 1) add(`The largest listed companies of ${bench?.level === 'chosen' ? 'that group' : 'its narrowest industry'} (sales | sales growth | net profit margin), yearly figures of the last year the SEC has for all (a company's own later year is above; profit before the part of other holders for some):`, ...peers.map((p) => `- ${p.name}${p.cik === c.cik ? ' (this company)' : ''}: ${bn(p.sales)} | ${pc(p.growth)} | ${pc(p.margin)}`));
+  add('', 'ITS INDUSTRY', bench ? `${bench.level === 'chosen' ? `Its official industry fits it badly or holds too few companies, so it is compared with a group chosen by hand: ${bench.name}. ` : ''}The typical company among ${bench.n}${bench.level === 'division' && levels?.[0] ? ` (all of ${levels[0].toLowerCase()}, since its own industry has too few)` : ''}: sales growth ${pc(bench.growth)}, net profit margin ${pc(bench.margin)} (net profit, not free cash flow), in its latest fiscal year` : 'Not given.');
+  if (peers.length > 1) add(`The largest listed companies of ${bench?.level === 'chosen' ? 'that group' : 'its narrowest industry'} (sales | sales growth | net profit margin), yearly figures of the last year the SEC has for all (a company's own later year is above; profit before the part of other holders for some):`, ...peers.map((p) => (p.cik === c.cik ? ownLine(p, c.years) : p)).map((p) => `- ${p.name}${p.cik === c.cik ? ' (this company)' : ''}: ${bn(p.sales)} | ${pc(p.growth)} | ${pc(p.margin)}`));
   // What the companies of its industry did (decision 153). past: { name, h, from, to, own }.
   if (past) {
     const { h, from, to, own } = past, five = h.five, one = (k, i) => (own?.[k]?.[i] == null ? null : own[k][i] / 1000), mid = (k) => Object.fromEntries(byYear(h, k, from).map((p) => [p.year, p])), [g, m, f] = ['g', 'm', 'f'].map(mid), q = (p) => (p ? `${pc(p.mid)} (${pc(p.low)} to ${pc(p.high)})` : 'not given');
     add('', `THE HISTORY OF ITS INDUSTRY: ${past.name}, US companies with sales of 100 million or more, those bought or failed since included. For each year the middle company and, in brackets, the middle half`, `year | companies | sales growth | net profit margin${h.f ? ' | free cash flow margin*' : ''}${own ? ' | this company: growth, net margin, free cash flow margin*' : ''}`);
-    for (let y = from; y <= to; y++) { const i = y - from; add(`${y} | ${h.n[i]} | ${q(g[y])} | ${q(m[y])}${h.f ? ` | ${q(f[y])}` : ''}${own ? ` | ${pc(one('g', i))}, ${pc(one('m', i))}, ${pc(one('f', i))}` : ''}`); }
+    for (let y = from; y <= to; y++) { const i = y - from; add(`${y} | ${h.n[i]} | ${q(g[y])} | ${q(m[y])}${h.f ? ` | ${q(f[y])}` : ''}${own ? ` | ${pc(one('g', i))}, ${pc(one('m', i))}, ${pc(bank && !utility ? null : one('f', i))}` : ''}`); }
     add('* Cash from operations less investments, before pay given in shares: higher than the free cash flow margin used in the analyses.');
+    const whole = bank || property ? null : wholeCash(c.years, c.quarters).find((x) => one('f', x.year - from) != null), there = whole && one('f', whole.year - from);
+    if (there != null && there - whole.margin > 0.01) add(`The table leaves out a part of this company's investments (such as machines rented out, software or licences). With all of them its margin before pay in shares was ${pc(whole.margin)} in ${whole.year}, not ${pc(there)}: its earlier years there read too high as well.`);
     if (own?.g?.some((x) => x != null && x < -300)) add('A fall of more than 30% in one year of this company may be a part it sold or split off, not lost customers: the figures read here do not say which.');
     if (five) add(`HOW FIVE YEARS WENT there, a year on average, after each past year (${five.n} past years of ${five.companies} companies that still reported five years later, so a little too good):`, ...[['g', 'sales growth'], ['m', 'net profit margin'], ['f', 'free cash flow margin*']].filter(([k]) => five[k]).map(([k, w]) => `- ${w}: one in ten under ${pc(five[k][0] / 1000)}, one in four under about ${pc((five[k][1] + five[k][2]) / 2000)}, middle ${pc(five[k][4] / 1000)}, one in four over about ${pc((five[k][6] + five[k][7]) / 2000)}, one in ten over ${pc(five[k][8] / 1000)}`), 'A forecast that few companies reached is not wrong, but it needs a good reason.');
   }

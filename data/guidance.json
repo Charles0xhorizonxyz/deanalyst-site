@@ -142,9 +142,7 @@
   "filed": "2026-10-20",
   "url": "https://www.sec.gov/Archives/edgar/data/896159/000119312526426866/d160822dex991.htm",
   "status": "words",
-  "quotes": [
-   "On the alternative asset side, as publicly announced in the quarter, Strategic Holdings, our holding company partnership with KKR, agreed to sell our investment in USI Insurance Services to Aon, which is expected to result in a realized gain of $460 million on an investment of $740 million."
-  ]
+  "quotes": []
  },
  "delta": {
   "filed": "2026-10-09",
@@ -376,7 +374,7 @@
     "rows": [
      {
       "item": "Revenue",
-      "text": "$68.0 billion ± $1.5 billion | $68.0 billion ± $1.5 billion",
+      "text": "$68.0 billion ± $1.5 billion",
       "values": [
        "$68.0 billion ± $1.5 billion",
        "$68.0 billion ± $1.5 billion"
@@ -384,7 +382,7 @@
      },
      {
       "item": "Gross margin",
-      "text": "Approximately 87% | Approximately 87%",
+      "text": "Approximately 87%",
       "values": [
        "Approximately 87%",
        "Approximately 87%"
@@ -392,7 +390,7 @@
      },
      {
       "item": "Operating expenses",
-      "text": "Approximately $2.64 billion | Approximately $2.39 billion",
+      "text": "Approximately $2.64 billion (GAAP); Approximately $2.39 billion (without one-off items and pay in shares)",
       "values": [
        "Approximately $2.64 billion",
        "Approximately $2.39 billion"
@@ -400,7 +398,7 @@
      },
      {
       "item": "Diluted earnings per share",
-      "text": "$43.15 ± $1.00 | $43.50 ± $1.00",
+      "text": "$43.15 ± $1.00 (GAAP); $43.50 ± $1.00 (without one-off items and pay in shares)",
       "values": [
        "$43.15 ± $1.00",
        "$43.50 ± $1.00"
@@ -593,7 +591,7 @@
      },
      {
       "item": "Gross margin",
-      "text": "37.1% | 38.0%",
+      "text": "37.1% (GAAP); 38.0% (without one-off items and pay in shares)",
       "values": [
        "37.1%",
        "38.0%"
@@ -601,7 +599,7 @@
      },
      {
       "item": "Tax Rate",
-      "text": "31% | 11%",
+      "text": "31% (GAAP); 11% (without one-off items and pay in shares)",
       "values": [
        "31%",
        "11%"
@@ -609,7 +607,7 @@
      },
      {
       "item": "Earnings (Loss) Per Share Attributable to Intel—Diluted",
-      "text": "$0.10 | $0.25",
+      "text": "$0.10 (GAAP); $0.25 (without one-off items and pay in shares)",
       "values": [
        "$0.10",
        "$0.25"
@@ -1087,7 +1085,7 @@
     "rows": [
      {
       "item": "Revenue",
-      "text": "$12.14 - $12.29 billion | N/A",
+      "text": "$12.14 - $12.29 billion",
       "values": [
        "$12.14 - $12.29 billion",
        "N/A"
@@ -1095,7 +1093,7 @@
      },
      {
       "item": "Revenue growth(2)",
-      "text": "8% - 10% | 9% - 10% CC, ($50M) Y/Y FX",
+      "text": "8% - 10%; at unchanged exchange rates 9% - 10%",
       "values": [
        "8% - 10%",
        "9% - 10% CC, ($50M) Y/Y FX"
@@ -1103,7 +1101,7 @@
      },
      {
       "item": "Diluted net income per share",
-      "text": "$1.42 - $1.44 | $3.39 - $3.41",
+      "text": "$1.42 - $1.44 (GAAP); $3.39 - $3.41 (without one-off items and pay in shares)",
       "values": [
        "$1.42 - $1.44",
        "$3.39 - $3.41"
@@ -1111,7 +1109,7 @@
      },
      {
       "item": "Current remaining performance obligation growth(3)",
-      "text": "Approximately 9% | Approximately 10% CC, ($300M) Y/Y FX",
+      "text": "Approximately 9%; at unchanged exchange rates Approximately 10%",
       "values": [
        "Approximately 9%",
        "Approximately 10% CC, ($300M) Y/Y FX"
@@ -1128,7 +1126,7 @@
     "rows": [
      {
       "item": "Revenue",
-      "text": "$46.25 - $46.40 billion | N/A",
+      "text": "$46.25 - $46.40 billion",
       "values": [
        "$46.25 - $46.40 billion",
        "N/A"
@@ -1136,7 +1134,7 @@
      },
      {
       "item": "Revenue growth(2)",
-      "text": "11% - 12% | Approximately 11% CC, $100M Y/Y FX",
+      "text": "11% - 12%; at unchanged exchange rates Approximately 11%",
       "values": [
        "11% - 12%",
        "Approximately 11% CC, $100M Y/Y FX"
@@ -1385,8 +1383,6 @@
   "url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000107/cvs_ex99x1q3-26.htm",
   "status": "words",
   "quotes": [
-   "FULL-YEAR 2026 GUIDANCE: Third quarter GAAP diluted EPS of $1.68 and Adjusted EPS of $2.09",
-   "FULL-YEAR 2026 GUIDANCE: Generated year-to-date cash flow from operations of $15.3 billion",
    "Full-year 2026 guidance: GAAP diluted EPS guidance to at least $6.98 from a range of $6.84 to $7.04",
    "Full-year 2026 guidance: Adjusted EPS guidance to at least $8.20 from a range of $7.90 to $8.10",
    "Full-year 2026 guidance: Cash flow from operations guidance to at least $15.5 billion from at least $11.5 billion"
@@ -1606,7 +1602,7 @@
     "rows": [
      {
       "item": "Revenue",
-      "text": "Increase in the high-single-digit percent range | NC",
+      "text": "Increase in the high-single-digit percent range",
       "values": [
        "Increase in the high-single-digit percent range",
        "NC"
@@ -1614,7 +1610,7 @@
      },
      {
       "item": "Operating Expenses",
-      "text": "Increase in the mid-single-digit percent range | NC",
+      "text": "Increase in the mid-single-digit percent range",
       "values": [
        "Increase in the mid-single-digit percent range",
        "NC"
@@ -1622,7 +1618,7 @@
      },
      {
       "item": "Operating Margin",
-      "text": "44% to 45% | NC",
+      "text": "44% to 45%",
       "values": [
        "44% to 45%",
        "NC"
@@ -1630,7 +1626,7 @@
      },
      {
       "item": "Adjusted Operating Margin (1)",
-      "text": "52% to 53% | NC",
+      "text": "52% to 53%",
       "values": [
        "52% to 53%",
        "NC"
@@ -1638,7 +1634,7 @@
      },
      {
       "item": "Interest Expense, Net",
-      "text": "$220 to $240 million | NC",
+      "text": "$220 to $240 million",
       "values": [
        "$220 to $240 million",
        "NC"
@@ -1646,7 +1642,7 @@
      },
      {
       "item": "Non-operating (Expense)/Income (2)",
-      "text": "$70 to $90 million | NC",
+      "text": "$70 to $90 million",
       "values": [
        "$70 to $90 million",
        "NC"
@@ -1654,7 +1650,7 @@
      },
      {
       "item": "Effective Tax Rate",
-      "text": "23% to 25% | NC",
+      "text": "23% to 25%",
       "values": [
        "23% to 25%",
        "NC"
@@ -1662,7 +1658,7 @@
      },
      {
       "item": "Diluted EPS",
-      "text": "$16.00 to $16.50 | NC",
+      "text": "$16.00 to $16.50",
       "values": [
        "$16.00 to $16.50",
        "NC"
@@ -1670,7 +1666,7 @@
      },
      {
       "item": "Adjusted Diluted EPS (1)",
-      "text": "$16.50 to $17.00 | NC",
+      "text": "$16.50 to $17.00",
       "values": [
        "$16.50 to $17.00",
        "NC"
@@ -1678,7 +1674,7 @@
      },
      {
       "item": "Operating Cash Flow",
-      "text": "$3.15 to $3.35 billion | NC",
+      "text": "$3.15 to $3.35 billion",
       "values": [
        "$3.15 to $3.35 billion",
        "NC"
@@ -1686,7 +1682,7 @@
      },
      {
       "item": "Free Cash Flow (1)",
-      "text": "$2.7 to $2.9 billion | NC",
+      "text": "$2.7 to $2.9 billion",
       "values": [
        "$2.7 to $2.9 billion",
        "NC"
@@ -1694,23 +1690,15 @@
      },
      {
       "item": "Share Repurchases",
-      "text": "Up to $3.0 billion(subject to available cash, market conditions, M&A opportunitiesand other ongoing capital allocation decisions) | NC",
+      "text": "Up to $3.0 billion(subject to available cash, market conditions, M&A opportunitiesand other ongoing capital allocation decisions)",
       "values": [
        "Up to $3.0 billion(subject to available cash, market conditions, M&A opportunitiesand other ongoing capital allocation decisions)",
        "NC"
       ]
      },
      {
-      "item": "Moody's Analytics (MA)",
-      "text": "Last Publicly Disclosed Guidance | Current Guidance",
-      "values": [
-       "Last Publicly Disclosed Guidance",
-       "Current Guidance"
-      ]
-     },
-     {
       "item": "MA Revenue",
-      "text": "Increase in the mid-single-digit percent range | NC",
+      "text": "Increase in the mid-single-digit percent range",
       "values": [
        "Increase in the mid-single-digit percent range",
        "NC"
@@ -1718,7 +1706,7 @@
      },
      {
       "item": "MA Organic Constant Currency Revenue (3)",
-      "text": "Increase in the high-single-digit percent range | NC",
+      "text": "Increase in the high-single-digit percent range",
       "values": [
        "Increase in the high-single-digit percent range",
        "NC"
@@ -1726,7 +1714,7 @@
      },
      {
       "item": "ARR (4)",
-      "text": "Increase in the high-single-digit percent range | NC",
+      "text": "Increase in the high-single-digit percent range",
       "values": [
        "Increase in the high-single-digit percent range",
        "NC"
@@ -1734,23 +1722,15 @@
      },
      {
       "item": "MA Adjusted Operating Margin",
-      "text": "34% to 35% | NC",
+      "text": "34% to 35%",
       "values": [
        "34% to 35%",
        "NC"
       ]
      },
      {
-      "item": "Moody's Investors Service (MIS)",
-      "text": "Last Publicly Disclosed Guidance | Current Guidance",
-      "values": [
-       "Last Publicly Disclosed Guidance",
-       "Current Guidance"
-      ]
-     },
-     {
       "item": "MIS Revenue",
-      "text": "Increase in the high-single-digit percent range | NC",
+      "text": "Increase in the high-single-digit percent range",
       "values": [
        "Increase in the high-single-digit percent range",
        "NC"
@@ -1758,7 +1738,7 @@
      },
      {
       "item": "MIS Adjusted Operating Margin",
-      "text": "Approximately 65% | NC",
+      "text": "Approximately 65%",
       "values": [
        "Approximately 65%",
        "NC"
@@ -1889,7 +1869,7 @@
     "rows": [
      {
       "item": "GAAP operating margin as a percent of total revenue",
-      "text": "30% - 31% | 28.2% - 29.2%",
+      "text": "30% - 31% (next quarter); 28.2% - 29.2% (full year)",
       "values": [
        "30% - 31%",
        "28.2% - 29.2%"
@@ -2622,7 +2602,7 @@
     "rows": [
      {
       "item": "Consolidated gross margins are expected to be in the range of:",
-      "text": "65.7% - 66.7% | 66.7% - 67.7%",
+      "text": "65.7% - 66.7% (GAAP); 66.7% - 67.7% (without one-off items and pay in shares)",
       "values": [
        "65.7% - 66.7%",
        "66.7% - 67.7%"
@@ -2630,7 +2610,7 @@
      },
      {
       "item": "Operating margins are expected to be in the range of:",
-      "text": "24.8% - 25.8% | 30.8% - 31.8%",
+      "text": "24.8% - 25.8% (GAAP); 30.8% - 31.8% (without one-off items and pay in shares)",
       "values": [
        "24.8% - 25.8%",
        "30.8% - 31.8%"
@@ -2638,7 +2618,7 @@
      },
      {
       "item": "Earnings per share is expected to be in the range of:",
-      "text": "$8.70 - $9.00 | $11.10 - $11.40",
+      "text": "$8.70 - $9.00 (GAAP); $11.10 - $11.40 (without one-off items and pay in shares)",
       "values": [
        "$8.70 - $9.00",
        "$11.10 - $11.40"
