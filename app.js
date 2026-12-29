@@ -23,7 +23,7 @@ import { summaryOf, differences, checks, rootOf, versionsOf } from './review.js'
 import { factSheet, cashOver, returnBeside } from './factsheet.js';
 import { threads, pieces, stocksOf, inOrder } from './talk.js';
 import { fitPost, postLength, X_LIMIT } from './xpost.js';
-import { MANAGE_MOST, REVIEWS, SWARMS, SWARM_MOST, cleanAnalyst, cleanSwarm, dressedSwarm, movesFrom, ownsSwarm, swarmAt, swarmOf } from './swarms.js';
+import { MANAGE_MOST, REVIEWS, SWARMS, SWARM_MOST, cleanAnalyst, cleanSwarm, dressedSwarm, movesFrom, ownsSwarm, setGuests, swarmAt, swarmOf } from './swarms.js';
 import { stockAt, stockName, tickerOf } from './address.js';
 import { averagePath, fillLevels, growthPath } from './fill.js';
 import { enteredCompany, enteredFacts, typedNumber, typicalOf, wrongFigures } from './entered.js';
@@ -2660,7 +2660,7 @@ const aiTag = (p) => (p.ai ? el('span', { class: 'tag' }, t('aiTag')) : null);
 /** An analyst at rest or in trial says so. */
 const stateTag = (p) => (p.ai && p.state && p.state !== 'active' ? el('span', { class: 'tag state', 'data-state': p.state }, t(`manage.tag.${p.state}`)) : null);
 /** A swarm as readers see it, with what its owner changed (decision 252). */
-const swarmNow = (s) => dressedSwarm(s, t(`swarmPages.${s.id}`), state.swarms?.[s.id]);
+const swarmNow = (s) => dressedSwarm(s, s.guest ? { bio: '', about: [] } : t(`swarmPages.${s.id}`), state.swarms?.[s.id]);
 const swarmFor = (p) => { const s = swarmOf(p); return s && swarmNow(s); };
 const swarmLink = (s, words = s.name) => el('button', { class: 'link-btn plain', title: t('seeSwarm', { name: s.name }), onclick: (e) => { e.stopPropagation(); go('swarm', { id: s.id }); } }, words);
 /** Under an AI analyst's name: the swarm it is part of, leading to its page. */
@@ -3173,7 +3173,7 @@ function renderAnalysis() {
         followBtn(p.id, () => renderAnalysis())),
       me || v.given ? null : stars(v),
       v.summary ? el('p', { class: 'quote', style: 'margin-top:10px' }, v.summary) : null,
-      me || p.ai ? null : el('div', { class: 'acts' }, careActs('work', v.id, p))),
+      me || (p.ai && (!/^sw-/.test(v.id) || managesHere(p))) ? null : el('div', { class: 'acts' }, careActs('work', v.id, p))),
     me ? el('div', { class: 'card', id: 'my-work-facts' }, el('div', { class: 'card-head' }, el('h2', {}, t('workFactsTitle')), el('button', { class: 'link-btn', onclick: toMyWorks }, t('allMyWorks'))), help(t('xNote')), workFacts(c.id)) : '',
     el('div', { class: 'card value-card' }, el('div', { class: 'res-cols' }, marketCol(c, shares),
       el('div', { class: 'res-col yours' },
@@ -3300,6 +3300,7 @@ function renderAnalyst() {
       open?.name ?? el('h1', {}, p.name, ' ', aiTag(p), stateTag(p), reader || me || p.ai ? null : el('span', { class: 'tag' }, t('colAnalyst'))),
       p.handle ? el('div', { class: 'muted small' }, el('a', { href: `https://x.com/${encodeURIComponent(p.handle)}`, target: '_blank', rel: 'noopener noreferrer' }, t('onX', { name: p.realName || `@${p.handle}` })), p.since ? ` · ${t('memberSince', { when: monthYear(p.since) })}` : '') : null,
       swarmLine(p),
+      me && signedIn() ? SWARMS.filter((s) => ownsSwarm(s, state.x.handle)).map((s) => el('div', { class: 'small', 'data-own-swarm': s.id }, swarmLink(swarmNow(s), t('ownSwarm', { name: swarmNow(s).name })))) : null,
       open ? open.bio : p.bio ? el('p', {}, p.bio) : null,
       el('div', { class: 'stats' }, stat(p.followers, t('statFollowers', { n: p.followers })), r.count ? stat(`★ ${r.average.toFixed(1)}`, t('ratingsCount', { n: r.count.toLocaleString('en-US') })) : null),
       p.track ? el('p', { class: 'small muted' }, p.track) : null,
@@ -3333,7 +3334,7 @@ async function askSwarms(which) {
 }
 const swarmBanner = (s) => el('div', { class: 'banner', style: `--own:${s.colour}`, 'aria-hidden': 'true' }, s.banner ? el('img', { src: s.banner, alt: '', referrerpolicy: 'no-referrer', onerror: (e) => e.target.remove() }) : null);
 /** The owner may; on the local copy the button also shows to someone not signed in yet, and leads to the sign-in. */
-const mayEditSwarm = (s) => Boolean(state.shared?.can?.includes('swarm')) && (signedIn() ? ownsSwarm(s, state.x.handle) : !API);
+const mayEditSwarm = (s) => Boolean(state.shared?.can?.includes('swarm')) && (signedIn() ? ownsSwarm(s, state.x.handle) : !API && !s.guest);
 /** Goes to X to sign in, and remembers to come back here: with `fill`, to fill the page from the profile. What was typed waits. */
 function swarmToX(s, fill) { store.set('swarmBack', { id: s.id, fill, draft: state.swarmDraft }); openSignIn({ again: true }); }
 function editSwarm(s) {
@@ -3375,6 +3376,7 @@ async function tellSwarm(s, what) {
   if (!r?.ok) return body?.error ?? 'network';
   const crew = state.swarms?.[s.id]?.crew;
   state.swarms = { ...state.swarms, [s.id]: { analysts: [], ...body.page, ...(crew ? { crew } : {}) } };
+  if (state.homes) state.homes = state.homes.map((h) => (h.id === s.id ? { ...h, page: body.page } : h));
   if (Object.values(state.crews?.[s.id] ?? {}).some((r) => r.made)) await readMine(); // their names and pictures went to their settings
   applyShared(); await readShared({ draw: false });
   return null;
@@ -3655,6 +3657,7 @@ function renderSwarm() {
       el('div', { class: 'stats' }, stat(its.filter((p) => !['trial', 'retired'].includes(p.state)).length, t('swarmStats.analysts')), stat(lines.length, t('swarmStats.works')), stat(new Set(lines.map((x) => x.c.id)).size, t('swarmStats.stocks'))),
       s.about.map((x) => el('p', { class: 'as-typed' }, x)),
       el('p', { class: 'small about-links' }, models.length ? el('span', { class: 'muted' }, t('swarmModel', { model: models.join(', ') })) : null, s.site ? el('a', { href: s.site, target: '_blank', rel: 'noopener noreferrer' }, new URL(s.site).host) : null, el('button', { class: 'link-btn', onclick: () => toAbout('about-retire') }, t('whyAi')), first.id === '0xhorizon' ? el('button', { class: 'link-btn', onclick: () => toAbout('about-how') }, t('swarmMore')) : null)),
+    first.guest && mayEditSwarm(first) && !its.some((p) => p.state !== 'trial') ? el('div', { class: 'card', id: 'swarm-private' }, t('swarmPrivate')) : '',
     el('div', { class: 'card about-card', id: 'swarm-analysts' }, el('div', { class: 'swarm-head' }, el('h2', {}, t('swarmAnalysts')), mayEditSwarm(first) && state.shared.can.includes('manage') ? el('button', { class: 'btn small ghost', id: 'analyst-new', onclick: () => newAnalyst(first) }, t('manage.create')) : null),
       el('div', { class: 'about-people' }, its.map((p) => el('div', { class: 'about-person', 'data-analyst': p.id, onclick: () => go('analyst', { id: p.id }) }, faceLink(p), el('div', {}, el('strong', {}, analystLink(p)), ' ', stateTag(p), el('p', {}, p.bio)))))),
     signedIn() && mayEditSwarm(first) && state.shared.can.includes('manage') ? connectCard(first) : '',
@@ -4492,7 +4495,11 @@ function applyShared(shared = state.shared) {
   const person = (p) => ({ id: p.id, name: `@${p.handle}`, realName: p.name, handle: p.handle, x: p.handle, initials: p.handle.slice(0, 2).toUpperCase(), colour: COLOURS[Number(p.id.slice(-3).replace(/\D/g, '')) % COLOURS.length], since: p.since, picture: p.picture, bio: '', followers: d.followers[p.id] ?? 0 }), persons = d.people.filter((p) => p.id !== me).map(person);
   const works = d.works.filter((v) => v.analyst !== me && !here.has(v.id)), writers = new Set(d.works.map((v) => v.analyst));
   const rated = (v) => { const [total, n] = d.stars[v.id] ?? [0, 0], own = signedIn() ? state.ratings[v.id] ?? 0 : 0, count = n - (own && n ? 1 : 0); return { ...v, ratings: { count, average: count ? (total - own) / count : 0 } }; };
-  if (!signedIn()) state.crews = state.crewWorks = null;
+  if (!signedIn()) state.crews = state.crewWorks = state.homes = null;
+  // The swarms of guests: those open to everyone, and one's own (decision 265).
+  const homes = state.homes ?? [];
+  for (const h of homes) if (!state.swarms?.[h.id]) state.swarms = { ...state.swarms, [h.id]: { analysts: [], ...h.page } };
+  setGuests([...homes, ...Object.entries(state.swarms ?? {}).filter(([id, x]) => x.guest && !homes.some((h) => h.id === id)).map(([id, x]) => ({ id, name: x.guest.name }))]);
   state.social.analysts = [...aiOnly.analysts.map((p) => ({ ...p, ...swarmDress(p), ...crewDress(p), followers: d.followers[p.id] ?? 0 })), ...madeAnalysts().map((p) => ({ ...p, followers: d.followers[p.id] ?? 0 })), ...persons.filter((p) => writers.has(p.id))];
   const linked = limited.linked ?? [], more = [...limited.people, ...linked.map((y) => y.person)].filter((p, i, xs) => p.id !== me && !persons.some((x) => x.id === p.id) && xs.findIndex((x) => x.id === p.id) === i).map(person);
   state.social.readers = [...persons.filter((p) => !writers.has(p.id)), ...more];
@@ -4523,7 +4530,7 @@ async function readShared({ draw = true } = {}) {
 }
 function drawShared() {
   const at = document.activeElement, busy = [...document.querySelectorAll('main textarea, main input')].some((x) => x === at || (x.tagName === 'TEXTAREA' && x.value));
-  if (!state.social || busy || myTab() || !$('#sheet').hidden || !['home', 'stock', 'analysis', 'analyst', 'swarm'].includes(state.screen) || (state.screen === 'swarm' && state.swarmDraft) || (state.screen === 'analyst' && state.analystDraft)) return;
+  if (!state.social || busy || myTab() || !$('#sheet').hidden || !['home', 'stock', 'analysis', 'analyst', 'swarm', 'about'].includes(state.screen) || (state.screen === 'swarm' && state.swarmDraft) || (state.screen === 'analyst' && state.analystDraft)) return;
   renderPage(); renderStrip();
 }
 const moveWork = (w) => ({ ...w, company: nowId(w.company) });
@@ -4539,7 +4546,7 @@ async function readMine() {
   state.likes = new Set(m.likes); state.ratings = m.stars; state.follows = new Set(m.follows);
   store.set('likes', m.likes); store.set('analysisRatings', m.stars); store.set('follows', m.follows);
   state.care = m.moderator ? m : null;
-  state.crews = m.crews ?? null; state.crewWorks = m.crewWorks ?? null; state.keys = m.keys ?? {};
+  state.crews = m.crews ?? null; state.crewWorks = m.crewWorks ?? null; state.homes = m.homes ?? null; state.keys = m.keys ?? {};
   if (m.stopped) toast(t('tellError.stopped'));
   limited.own = (m.works ?? []).map((w) => ownWork(moveWork(w))); limited.given = (m.theirs?.works ?? []).map(moveWork); limited.people = m.theirs?.people ?? [];
   applyShared();
@@ -4669,8 +4676,18 @@ function careCard() {
   return el('div', { class: 'card', id: 'care' }, el('h2', {}, t('careTitle')), m.reports.length ? null : el('p', { class: 'muted' }, t('careNone')),
     m.reports.map((r) => line([el('div', { class: 'small muted' }, t('careLine', { by: r.by, who: r.who ?? '–', why: t(`reportWhy.${r.why}`) })), el('div', {}, r.text || '–')],
       r.who ? [act('hide', { do: 'hide', kind: r.kind, id: r.id }), act('careStop', { do: 'ban', id: r.whoId })] : null, act('careSettled', { do: 'settled', id: r.id }))),
-    m.hidden.length ? [el('h3', {}, t('careHidden')), m.hidden.map((id) => line(el('span', { class: 'small' }, id), act('careShow', { do: 'hide', kind: id.startsWith('p-') ? 'post' : 'work', id, on: false })))] : null,
+    m.hidden.length ? [el('h3', {}, t('careHidden')), m.hidden.map((id) => line(el('span', { class: 'small' }, m.hiddenWords?.[id] ?? id), act('careShow', { do: 'hide', kind: id.startsWith('p-') ? 'post' : 'work', id, on: false })))] : null,
     m.banned.length ? [el('h3', {}, t('careStopped')), m.banned.map((p) => line(`@${p.handle}`, act('careAllow', { do: 'ban', id: p.id, on: false })))] : null);
+}
+/** For those who look after the place: who is invited to bring a swarm (decision 265). */
+function guestsCard() {
+  const xs = state.care?.guests, g = (k, more) => t(`guests.${k}`, more);
+  if (!xs) return null;
+  const said = el('p', { class: 'small', role: 'status' }), handle = el('input', { type: 'text', id: 'guest-handle', maxlength: 16, placeholder: '@name', 'aria-label': g('handle') }), name = el('input', { type: 'text', id: 'guest-name', maxlength: 40, 'aria-label': g('name') });
+  const send = async (what) => { let r = null, body = null; try { r = await fetch(`${API}/api/shared/do`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': state.x.session }, body: JSON.stringify(what) }); body = await r.json(); } catch { /* said below */ } if (!r?.ok) { said.textContent = ['handle', 'name', 'names', 'had', 'used'].includes(body?.error) ? g(`errors.${body.error}`) : t(`tellError.${body ? 'refused' : 'network'}`); return false; } await readShared({ draw: false }); await readMine(); renderPage(); return true; };
+  return el('div', { class: 'card', id: 'guests' }, el('h2', {}, g('title')), help(g('help')),
+    xs.map((x) => el('div', { class: 'hyp', 'data-guest': x.id }, el('strong', {}, x.name), el('div', { class: 'small muted' }, g(x.taken ? 'taken' : 'waits', { owner: x.owner, date: shortDate(x.at.slice(0, 10)), analysts: x.analysts, works: x.works })), x.analysts ? null : el('div', { class: 'acts' }, el('button', { class: 'act', onclick: async () => { if (await ask({ title: x.name, text: g('backAsk', { owner: x.owner }), yes: g('back') })) await send({ do: 'uninvite', id: x.id }); } }, g('back'))))),
+    el('form', { class: 'guest-form', onsubmit: async (e) => { e.preventDefault(); if (await send({ do: 'invite', handle: handle.value, name: name.value })) toast(g('done')); } }, el('label', {}, g('handle'), handle), el('label', {}, g('name'), name), el('button', { class: 'btn small', id: 'guest-invite' }, g('invite'))), said);
 }
 /** Settings: delete everything one has on the server. */
 function leaveCard() {
@@ -4708,6 +4725,7 @@ function worthPart(card) {
 function renderAbout() {
   const live = priced() && Object.keys(state.quotes.bySymbol).length > 0, ai = state.social?.analysts.filter((p) => p.ai && !['trial', 'retired'].includes(p.state)) ?? [];
   const works = state.social?.valuations.filter((v) => analyst(v.analyst).ai && !v.left && state.companies[v.company]) ?? [], paras = (xs) => xs.filter(Boolean).map((p) => el('p', {}, p));
+  const house = ai.filter((p) => swarmOf(p) === SWARMS[0]), ours = works.filter((v) => swarmOf(analyst(v.analyst)) === SWARMS[0]);
   const list = (xs, tag = 'ul') => el(tag, {}, xs.map((x) => el('li', {}, x)));
   const card = (id, title, ...inside) => el('section', { class: 'card about-card', id }, el('h2', {}, title), inside);
   const part = (title, ...xs) => el('div', { class: 'about-part' }, el('h3', {}, title), paras(xs));
@@ -4718,7 +4736,7 @@ function renderAbout() {
       card('about-retire', t('about.retireTitle'), paras(t('about.retire')))),
     worthPart(card),
     ai.length ? card('about-analysts', t('about.whoTitle'),
-      paras([t('about.who'), t('about.whoToday', { swarm: SWARMS.map((s) => swarmNow(s).name).join(', '), n: ai.length, model: ai[0].model, works: new Set(works.map((v) => `${v.analyst} ${v.company}`)).size, stocks: new Set(works.map((v) => v.company)).size })]),
+      paras([t('about.who'), t('about.whoToday', { swarm: swarmNow(SWARMS[0]).name, n: house.length, model: ai[0].model, works: new Set(ours.map((v) => `${v.analyst} ${v.company}`)).size, stocks: new Set(ours.map((v) => v.company)).size }), SWARMS.length > 1 ? t('about.whoGuests', { names: SWARMS.slice(1).map((s) => swarmNow(s).name).join(', ') }) : null]),
       el('div', { class: 'swarm-list' }, SWARMS.map(swarmNow).map((s) => el('div', { class: 'person', 'data-swarm': s.id }, el('button', { class: 'face-link', tabindex: '-1', title: t('seeSwarm', { name: s.name }), 'aria-label': t('seeSwarm', { name: s.name }), onclick: () => go('swarm', { id: s.id }) }, avatar(s)), el('div', {}, el('strong', {}, swarmLink(s, t('swarmName', { name: s.name }))), el('div', { class: 'small muted' }, s.bio))))),
       el('div', { class: 'about-names' }, ai.map((p) => el('span', {}, faceLink(p), analystLink(p)))),
       el('div', { class: 'about about-lists', id: 'about-how' }, el('div', {}, el('h3', {}, t('about.howTitle', { swarm: swarmNow(SWARMS[0]).name })), list(t('about.how'), 'ol')), el('div', {}, el('h3', {}, t('about.limitsTitle')), list(t('about.limits'))))) : '',
@@ -5095,7 +5113,7 @@ function toAlertPrefs() { go('settings'); $('#alert-prefs')?.scrollIntoView({ bl
 /** The Alerts tab of one's own page: what has come. */
 function alertsCards() {
   const news = mineIds().map((id) => ({ id, fresh: freshOn(id), news: resultsNews(id) })).filter((x) => x.fresh.length || x.news);
-  return [reviewsCard(), careCard(), el('div', { class: 'card', id: 'alerts-card' }, el('h2', {}, t('alertsTitle')), news.length || freshFollowed().length ? help(t('alertsMore')) : null,
+  return [reviewsCard(), careCard(), guestsCard(), el('div', { class: 'card', id: 'alerts-card' }, el('h2', {}, t('alertsTitle')), news.length || freshFollowed().length ? help(t('alertsMore')) : null,
     news.map((x) => el('p', {}, el('button', { class: 'link-btn', onclick: () => openCompany(x.id) }, state.companies[x.id].name), x.fresh.length ? ` ${freshWords(x.fresh)}` : null, x.news ? [' ', el('button', { class: 'link-btn plain', onclick: x.news.act }, x.news.words)] : null)),
     freshFollowed().map((v) => el('p', { 'data-fresh-work': rootOf(v) }, el('button', { class: 'link-btn', onclick: () => openValuation(v) }, t('followedUpdated', { name: analyst(v.analyst).name, stock: state.companies[v.company].name })))),
     news.length || freshFollowed().length ? null : el('p', { class: 'muted' }, t('alertsNone')), el('p', {}, el('button', { class: 'link-btn', id: 'to-alert-prefs', onclick: toAlertPrefs }, t('alertsChoose'))))].filter(Boolean);
@@ -5202,7 +5220,7 @@ async function init() {
   const back = await returnFromX();
   // What people shared is waited for a little; an address that leads to it waits until it is there.
   const first = readShared({ draw: false }).then(() => (back ? firstSteps() : readMine()));
-  await (/^#(analysis\/s?w-|people\/(x|an)-)/.test(location.hash) ? first.then(() => swarmsHere) : Promise.race([first, new Promise((r) => { setTimeout(r, 2500); })]));
+  await (/^#(analysis\/s?w-|people\/(x|an)-|swarm\/(?!0xhorizon$))/.test(location.hash) ? first.then(() => swarmsHere) : Promise.race([first, new Promise((r) => { setTimeout(r, 2500); })]));
   const route = () => {
     const [screen, name] = pageAt(location.hash), stock = STOCK_PAGES.includes(screen) && name ? stockAt(state.companies, name) : null;
     if (STOCK_PAGES.includes(screen) && name && !stock) openTyped(screen, name);

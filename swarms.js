@@ -2,6 +2,13 @@
 // under swarmPages; what its owner changes is kept by the server and laid over them. `owner`: the X name that may change the page.
 export const SWARMS = [{ id: '0xhorizon', owner: '0xhorizonxyz', name: '0xHorizon', initials: '0x', colour: '#C93A08', face: 'pictures/0xhorizon.png', site: 'https://0xhorizon.xyz',
   analysts: ['nova', 'atlas', 'vesper', 'meridian', 'tangent', 'aurora', 'boreas', 'comet', 'anvil', 'lantern', 'rampart', 'prism', 'quarry', 'harbour', 'pendulum'] }]; // those that came with the site; others are created by the owner
+/** A swarm of an invited owner (decision 265), as the site knows it before its owner writes its page. owner: said to the owner only. */
+export const guestSwarm = ({ id, name, owner }) => ({ id, name, initials: name.slice(0, 2), colour: '#2B3F73', analysts: [], guest: true, ...(owner ? { owner: owner.toLowerCase() } : {}) });
+const BUILT_IN = SWARMS.length;
+/** Puts the swarms of guests the reader may see beside the first ones. One that stays is the same object as before. For the page only: the server keeps its own list. */
+export function setGuests(list) { const had = SWARMS.splice(BUILT_IN); for (const x of list) { const old = had.find((s) => s.id === x.id), now = guestSwarm(x); if (old) { delete old.owner; Object.assign(old, now); } SWARMS.push(old ?? now); } }
+/** The address of a new swarm, from its name; '' when nothing is left of it. */
+export const swarmId = (name) => String(name ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
 /** The swarm of an address, or of an analyst's `swarm`. */
 export const swarmAt = (id) => SWARMS.find((s) => s.id === String(id ?? '').toLowerCase()) ?? null;
 /** The swarm an analyst belongs to; null for a person. */

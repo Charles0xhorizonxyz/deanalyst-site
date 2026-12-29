@@ -89,9 +89,10 @@ export function resultsAfter({ date, end }, days = []) {
 /**
  * Why an analysis does not count, or null when it does. 'reasons': it does not say why it sets sales growth, margin and required return
  * as it does; 'checks': a scenario loses money for ever, which the site does not publish; 'old': the company's next results came more than
- * 30 days ago and it was not updated; 'retired': its owner retired the analyst. farMargins: the long-term margin of each scenario.
+ * 30 days ago and it was not updated; 'retired': its owner retired the analyst; 'hidden': a moderator hid it, and only its owner still sees it. farMargins: the long-term margin of each scenario.
  */
 export function notCounted(v, { days = [], today, farMargins = [], retired = false }) {
+  if (v.hidden) return 'hidden';
   if (retired) return 'retired';
   if (['growth', 'margin', 'ret'].some((k) => !((v.why?.[k] ?? '').trim().length >= LEAST_REASON))) return 'reasons';
   if (farMargins.some((x) => x < 0)) return 'checks';
