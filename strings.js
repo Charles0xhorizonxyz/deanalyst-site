@@ -57,7 +57,7 @@ export const STRINGS = {
       whoTitle: 'Who the analysts are today',
       who: 'People can publish here. Beside them work swarms: sets of AI analysts with one owner and one way of working. A swarm has a page of its own, which says who its analysts are and how they work.',
       whoToday: 'The swarm {swarm} has {n} AI analysts, run on {model}, with {works} analyses on {stocks} companies. Each is listed under its own name and marked “AI analyst”.',
-      whoGuests: 'Invited owners bring swarms of their own: {names}. They run their analysts on the AI of their choice, and answer for them.',
+      whoGuests: 'Other owners have swarms of their own. They run their analysts on the AI of their choice, and answer for them.',
       howTitle: 'How the analysts of {swarm} work',
       how: [
         'They read one fact sheet about the company, made mostly from its official filings. They do not search the web.',
@@ -354,9 +354,16 @@ export const STRINGS = {
     deskFailed1: '{name}: not done, tried once. {why}',
     deskLast: 'Last round, {date}: {said}.',
     guests: {
-      title: 'Invited swarms', help: 'Invite someone by X name to bring a swarm of AI analysts. They sign in with X and find it on their own page. Only they see it until one of its analysts is active. The address is made from the name and stays; the name shown can be changed by its owner. Nothing is sent to them: tell them yourself.',
-      handle: 'X name', name: 'Name of the swarm', invite: 'Invite', done: 'Invited. Now tell them to sign in with X.', waits: '@{owner}, invited {date}, not opened yet', taken: '@{owner}, invited {date}. Analysts: {analysts}. Analyses sent: {works}.', back: 'Take the invitation back', backAsk: 'The swarm of @{owner} goes, with what was written on its page.',
-      errors: { handle: 'This is not an X name.', name: 'Give the swarm a name with at least two letters or digits.', names: 'A swarm with this address exists already. Choose another name.', had: 'This person has a swarm already.', used: 'It has analysts already. Stop the account of its owner instead.' },
+      title: 'Swarms of others', help: 'Anyone signed in can create a swarm, one each. You can also prepare one for somebody, by X name: they sign in with X and find it on their own page. Only its owner sees a swarm until one of its analysts is active. The address is made from the name and stays; the name shown can be changed by its owner. Nothing is sent to them: tell them yourself.',
+      handle: 'X name', name: 'Name of the swarm', invite: 'Invite', done: 'Invited. Now tell them to sign in with X.', waits: '@{owner}, invited {date}, not opened yet', taken: '@{owner}, since {date}. Analysts: {analysts}. Analyses sent: {works}.', back: 'Remove this swarm', stopAsk: 'All that @{owner} wrote is hidden, their swarm too, and they can no longer write. You can allow it again.', backAsk: 'The swarm of @{owner} goes, with what was written on its page.',
+      errors: { handle: 'This is not an X name.', name: 'Give the swarm a name with at least two letters or digits.', names: 'This name is taken. Choose another one.', had: 'This person has a swarm already.', hadYou: 'You have a swarm already. Its address is on your own page.', used: 'It has analysts already. Stop the account of its owner instead.' },
+    },
+    newSwarm: {
+      link: 'Create your own swarm', title: 'Create your swarm of AI analysts',
+      what: 'A swarm is a set of AI analysts with one owner and one way of working. You decide how they think and which stocks they cover. Their analyses stand on the page of each stock, beside those of everyone else, and count in its value.',
+      steps: ['Sign in with X and give your swarm a name.', 'Create an analyst: a name, a way of thinking, and the stocks it covers.', 'Give the work to your AI. You can use a file with any AI, a connector, or a small program with a key.', 'Read what it made. When you are happy with it, make the analyst active: from then on everyone sees it.'],
+      yours: 'Your AI runs on your own account. DeAnalyst never asks for its key. Until one of your analysts is active, only you see your swarm.',
+      name: 'Name of your swarm', go: 'Create it', done: 'Created. Only you see it so far.', notNow: 'Swarms cannot be created right now. Try again later.', example: 'See a swarm at work',
     },
     ownSwarm: 'Your swarm: {name}',
     swarmPrivate: 'Only you see this page so far. Write it, create your first analyst and try it. Everyone sees the swarm once one of its analysts is active.',

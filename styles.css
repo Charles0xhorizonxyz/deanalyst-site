@@ -66,7 +66,7 @@ main { padding: 4px 14px 20px; }
 .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 /* The "?" of a section: at its top right, with what needs reading once behind it (decision 174). */
 .card { position: relative; }
-.help { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--muted); font: 600 .82rem/1 var(--sans); }
+.help { position: absolute; top: 9px; right: 9px; width: 24px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--muted); font: 600 .82rem/1 var(--sans); }
 .help::after { content: ""; position: absolute; inset: -9px; }
 .help:hover, .help[aria-expanded="true"] { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
 .card:has(> .help) > :is(h1, h2, .card-head, .price-head, .res-cols), details.card:has(> .help) > summary { padding-right: 30px; }
@@ -566,11 +566,11 @@ table.rank th:first-child, table.rank td:first-child { text-align: left; padding
   .mark { width: 36px; height: 36px; }
   main { padding: 10px 40px 40px; }
   .card { padding: 22px 26px; }
-  .card > .help { top: 20px; right: 20px; }
+  .card > .help { top: 10px; right: 10px; }
   .value-card:has(> .help) { padding-right: 60px; }
   .card.value-card:has(> .help) > .res-cols { padding-right: 0; }
-  .value-card > .help { top: 14px; right: 16px; }
-  .short-box > .help, #chart-card > .help { top: 12px; right: 14px; }
+  .value-card > .help { top: 10px; right: 10px; }
+  .short-box > .help, #chart-card > .help { top: 10px; right: 10px; }
   .chip { font-size: .82rem; padding: 4px 11px; }
   .search { flex: 0 0 300px; }
   .search input { font-size: .9rem; }
@@ -1155,3 +1155,6 @@ table.side .side-block td { background: var(--card); }
 
 .guest-form { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin-top: 14px; }
 .guest-form label { flex: 1 1 180px; font-size: .85rem; font-weight: 600; }
+/* The bar of the indices is one line: its text ends before the "?". */
+.market-bar:has(> .help) { padding-right: 48px; }
+.market-bar:has(> .help) > h2 { padding-right: 0; }

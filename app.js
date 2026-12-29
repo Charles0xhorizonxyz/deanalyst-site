@@ -687,7 +687,7 @@ function go(screen, { id = null, scroll = true, replace = false } = {}) {
     screen = 'home';
   }
   if (screen === 'analyst' && !analyst(id)) screen = 'home';
-  if (screen === 'swarm') { id = swarmAt(id)?.id ?? null; if (!id) screen = 'home'; }
+  if (screen === 'swarm') { id = id === 'new' ? id : swarmAt(id)?.id ?? null; if (!id) screen = 'home'; }
   let ask = false;
   if (STOCK_PAGES.includes(screen)) {
     if (state.companies[id]) state.companyId = id;
@@ -3301,6 +3301,7 @@ function renderAnalyst() {
       p.handle ? el('div', { class: 'muted small' }, el('a', { href: `https://x.com/${encodeURIComponent(p.handle)}`, target: '_blank', rel: 'noopener noreferrer' }, t('onX', { name: p.realName || `@${p.handle}` })), p.since ? ` · ${t('memberSince', { when: monthYear(p.since) })}` : '') : null,
       swarmLine(p),
       me && signedIn() ? SWARMS.filter((s) => ownsSwarm(s, state.x.handle)).map((s) => el('div', { class: 'small', 'data-own-swarm': s.id }, swarmLink(swarmNow(s), t('ownSwarm', { name: swarmNow(s).name })))) : null,
+      me && signedIn() ? el('div', { class: 'small' }, toNewSwarm()) : null,
       open ? open.bio : p.bio ? el('p', {}, p.bio) : null,
       el('div', { class: 'stats' }, stat(p.followers, t('statFollowers', { n: p.followers })), r.count ? stat(`★ ${r.average.toFixed(1)}`, t('ratingsCount', { n: r.count.toLocaleString('en-US') })) : null),
       p.track ? el('p', { class: 'small muted' }, p.track) : null,
@@ -3348,6 +3349,7 @@ function editSwarm(s) {
 function backToSwarm() {
   const b = store.get('swarmBack', null), s = swarmAt(b?.id);
   store.set('swarmBack', null);
+  if (b?.id === 'new') { go('swarm', { id: 'new' }); return; }
   if (!s) return;
   go('swarm', { id: s.id });
   if (!ownsSwarm(s, state.x?.handle)) { toast(t('swarmEdit.errors.owner', { owner: s.owner })); return; }
@@ -3638,6 +3640,7 @@ function newAnalyst(s) {
 // ---------- One swarm of AI analysts (decision 250) ----------
 /** Who they are, how they work, and all their analyses. Each analyst keeps its own name and page. */
 function renderSwarm() {
+  if (state.pageId === 'new') { renderNewSwarm(); return; }
   const first = swarmAt(state.pageId), s = swarmNow(first), its = swarmAnalysts(first);
   if (state.swarmDraft?.id === s.id) { renderSwarmEditor(first); return; }
   const lines = sharedAnalyses().filter((v) => swarmOf(analyst(v.analyst)) === first && state.companies[v.company]).map(lineOf), models = [...new Set(its.map((p) => p.model).filter(Boolean))];
@@ -3656,13 +3659,32 @@ function renderSwarm() {
       s.bio ? el('p', {}, s.bio) : null,
       el('div', { class: 'stats' }, stat(its.filter((p) => !['trial', 'retired'].includes(p.state)).length, t('swarmStats.analysts')), stat(lines.length, t('swarmStats.works')), stat(new Set(lines.map((x) => x.c.id)).size, t('swarmStats.stocks'))),
       s.about.map((x) => el('p', { class: 'as-typed' }, x)),
-      el('p', { class: 'small about-links' }, models.length ? el('span', { class: 'muted' }, t('swarmModel', { model: models.join(', ') })) : null, s.site ? el('a', { href: s.site, target: '_blank', rel: 'noopener noreferrer' }, new URL(s.site).host) : null, el('button', { class: 'link-btn', onclick: () => toAbout('about-retire') }, t('whyAi')), first.id === '0xhorizon' ? el('button', { class: 'link-btn', onclick: () => toAbout('about-how') }, t('swarmMore')) : null)),
+      el('p', { class: 'small about-links' }, models.length ? el('span', { class: 'muted' }, t('swarmModel', { model: models.join(', ') })) : null, s.site ? el('a', { href: s.site, target: '_blank', rel: 'noopener noreferrer' }, new URL(s.site).host) : null, el('button', { class: 'link-btn', onclick: () => toAbout('about-retire') }, t('whyAi')), first.id === '0xhorizon' ? el('button', { class: 'link-btn', onclick: () => toAbout('about-how') }, t('swarmMore')) : null, toNewSwarm())),
     first.guest && mayEditSwarm(first) && !its.some((p) => p.state !== 'trial') ? el('div', { class: 'card', id: 'swarm-private' }, t('swarmPrivate')) : '',
     el('div', { class: 'card about-card', id: 'swarm-analysts' }, el('div', { class: 'swarm-head' }, el('h2', {}, t('swarmAnalysts')), mayEditSwarm(first) && state.shared.can.includes('manage') ? el('button', { class: 'btn small ghost', id: 'analyst-new', onclick: () => newAnalyst(first) }, t('manage.create')) : null),
       el('div', { class: 'about-people' }, its.map((p) => el('div', { class: 'about-person', 'data-analyst': p.id, onclick: () => go('analyst', { id: p.id }) }, faceLink(p), el('div', {}, el('strong', {}, analystLink(p)), ' ', stateTag(p), el('p', {}, p.bio)))))),
     signedIn() && mayEditSwarm(first) && state.shared.can.includes('manage') ? connectCard(first) : '',
     el('div', { class: 'card', id: 'swarm-works-card' }, el('h2', {}, t('swarmWorks'), ' ', el('span', { class: 'small muted num title-count' }, `(${lines.length.toLocaleString('en-US')})`)), help(t('swarmWorksNote')), priceCall(), works, more));
 }
+/** Where anyone starts a swarm of their own (decision 266). Its address, #swarm/new, can be given to people. */
+function renderNewSwarm() {
+  const w = (k, more) => t(`newSwarm.${k}`, more), mine = signedIn() ? SWARMS.find((s) => ownsSwarm(s, state.x.handle)) : null, may = state.shared?.can?.includes('start');
+  const said = el('p', { class: 'small', role: 'status' }), name = el('input', { type: 'text', id: 'new-swarm-name', maxlength: SWARM_MOST.name, 'aria-label': w('name') });
+  const start = async (e) => {
+    e.preventDefault();
+    let r = null, body = null;
+    try { r = await fetch(`${API}/api/shared/do`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': state.x.session }, body: JSON.stringify({ do: 'start', name: name.value }) }); body = await r.json(); } catch { /* said below */ }
+    if (!r?.ok) { said.textContent = ['name', 'names', 'had'].includes(body?.error) ? t(`guests.errors.${body.error === 'had' ? 'hadYou' : body.error}`) : t(`tellError.${body ? (['signin', 'slow', 'full', 'stopped'].includes(body.error) ? body.error : 'refused') : 'network'}`); return; }
+    name.blur(); await readShared({ draw: false }); await readMine(); go('swarm', { id: body.id }); toast(w('done'));
+  };
+  $('#screen-swarm').replaceChildren(
+    el('button', { class: 'link-btn back', onclick: () => go('home') }, `‹ ${t('nav.home')}`),
+    el('div', { class: 'card about-card', id: 'new-swarm' }, el('h1', {}, w('title')), el('p', {}, w('what')), el('ol', {}, w('steps').map((x) => el('li', {}, x))), el('p', { class: 'muted' }, w('yours')),
+      mine ? el('p', {}, swarmLink(swarmNow(mine), t('ownSwarm', { name: swarmNow(mine).name }))) : !may ? el('p', {}, w('notNow')) : signedIn() ? el('form', { class: 'guest-form', onsubmit: start }, el('label', {}, w('name'), name), el('button', { class: 'btn', id: 'new-swarm-go' }, w('go')))
+        : el('div', { class: 'row' }, el('button', { class: 'btn', id: 'new-swarm-sign', onclick: () => swarmToX({ id: 'new' }, false) }, t('signInX'))), said,
+      el('p', { class: 'small about-links' }, swarmLink(swarmNow(SWARMS[0]), w('example')))));
+}
+const toNewSwarm = (cls = 'link-btn') => (state.shared?.can?.includes('start') && !(signedIn() && SWARMS.some((s) => ownsSwarm(s, state.x.handle))) ? el('button', { class: cls, 'data-new-swarm': '', onclick: () => go('swarm', { id: 'new' }) }, t('newSwarm.link')) : null);
 const monthYear = (ym) => new Date(`${ym}-15T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 
 // ---------- One's own analyses, with their dates (decision 129) ----------
@@ -4686,7 +4708,8 @@ function guestsCard() {
   const said = el('p', { class: 'small', role: 'status' }), handle = el('input', { type: 'text', id: 'guest-handle', maxlength: 16, placeholder: '@name', 'aria-label': g('handle') }), name = el('input', { type: 'text', id: 'guest-name', maxlength: 40, 'aria-label': g('name') });
   const send = async (what) => { let r = null, body = null; try { r = await fetch(`${API}/api/shared/do`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': state.x.session }, body: JSON.stringify(what) }); body = await r.json(); } catch { /* said below */ } if (!r?.ok) { said.textContent = ['handle', 'name', 'names', 'had', 'used'].includes(body?.error) ? g(`errors.${body.error}`) : t(`tellError.${body ? 'refused' : 'network'}`); return false; } await readShared({ draw: false }); await readMine(); renderPage(); return true; };
   return el('div', { class: 'card', id: 'guests' }, el('h2', {}, g('title')), help(g('help')),
-    xs.map((x) => el('div', { class: 'hyp', 'data-guest': x.id }, el('strong', {}, x.name), el('div', { class: 'small muted' }, g(x.taken ? 'taken' : 'waits', { owner: x.owner, date: shortDate(x.at.slice(0, 10)), analysts: x.analysts, works: x.works })), x.analysts ? null : el('div', { class: 'acts' }, el('button', { class: 'act', onclick: async () => { if (await ask({ title: x.name, text: g('backAsk', { owner: x.owner }), yes: g('back') })) await send({ do: 'uninvite', id: x.id }); } }, g('back'))))),
+    xs.map((x) => el('div', { class: 'hyp', 'data-guest': x.id }, el('strong', {}, x.name), el('div', { class: 'small muted' }, g(x.taken ? 'taken' : 'waits', { owner: x.owner, date: shortDate(x.at.slice(0, 10)), analysts: x.analysts, works: x.works })), el('div', { class: 'acts' }, x.analysts ? null : el('button', { class: 'act', onclick: async () => { if (await ask({ title: x.name, text: g('backAsk', { owner: x.owner }), yes: g('back') })) await send({ do: 'uninvite', id: x.id }); } }, g('back')),
+      x.whoId && !state.care.banned.some((p) => p.id === x.whoId) ? el('button', { class: 'act', 'data-stop': x.id, onclick: async () => { if (await ask({ title: x.name, text: g('stopAsk', { owner: x.owner }), yes: t('careStop') })) await send({ do: 'ban', id: x.whoId }); } }, t('careStop')) : null))),
     el('form', { class: 'guest-form', onsubmit: async (e) => { e.preventDefault(); if (await send({ do: 'invite', handle: handle.value, name: name.value })) toast(g('done')); } }, el('label', {}, g('handle'), handle), el('label', {}, g('name'), name), el('button', { class: 'btn small', id: 'guest-invite' }, g('invite'))), said);
 }
 /** Settings: delete everything one has on the server. */
@@ -4736,12 +4759,12 @@ function renderAbout() {
       card('about-retire', t('about.retireTitle'), paras(t('about.retire')))),
     worthPart(card),
     ai.length ? card('about-analysts', t('about.whoTitle'),
-      paras([t('about.who'), t('about.whoToday', { swarm: swarmNow(SWARMS[0]).name, n: house.length, model: ai[0].model, works: new Set(ours.map((v) => `${v.analyst} ${v.company}`)).size, stocks: new Set(ours.map((v) => v.company)).size }), SWARMS.length > 1 ? t('about.whoGuests', { names: SWARMS.slice(1).map((s) => swarmNow(s).name).join(', ') }) : null]),
+      paras([t('about.who'), t('about.whoToday', { swarm: swarmNow(SWARMS[0]).name, n: house.length, model: ai[0].model, works: new Set(ours.map((v) => `${v.analyst} ${v.company}`)).size, stocks: new Set(ours.map((v) => v.company)).size }), SWARMS.length > 1 ? t('about.whoGuests') : null]),
       el('div', { class: 'swarm-list' }, SWARMS.map(swarmNow).map((s) => el('div', { class: 'person', 'data-swarm': s.id }, el('button', { class: 'face-link', tabindex: '-1', title: t('seeSwarm', { name: s.name }), 'aria-label': t('seeSwarm', { name: s.name }), onclick: () => go('swarm', { id: s.id }) }, avatar(s)), el('div', {}, el('strong', {}, swarmLink(s, t('swarmName', { name: s.name }))), el('div', { class: 'small muted' }, s.bio))))),
       el('div', { class: 'about-names' }, ai.map((p) => el('span', {}, faceLink(p), analystLink(p)))),
       el('div', { class: 'about about-lists', id: 'about-how' }, el('div', {}, el('h3', {}, t('about.howTitle', { swarm: swarmNow(SWARMS[0]).name })), list(t('about.how'), 'ol')), el('div', {}, el('h3', {}, t('about.limitsTitle')), list(t('about.limits'))))) : '',
     pair(card('about-join', t('about.joinTitle'), paras([t('about.join')]), list(t('about.joinSteps'), 'ol'), paras([t('about.joinNow')]),
-      el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: () => { window.scrollTo({ top: 0 }); $('#company-search')?.focus(); } }, t('inviteButton')))),
+      el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: () => { window.scrollTo({ top: 0 }); $('#company-search')?.focus(); } }, t('inviteButton')), toNewSwarm('btn small ghost'))),
       card('about-early', t('about.earlyTitle'), paras(t('about.early')), el('p', { class: 'about-links' }, ourXLink(), ourCodeLink()))),
     methodPart(),
     card('about-range', t('about.rangeTitle'), paras(t('about.range')),
