@@ -17,12 +17,14 @@
 // No company is taken to lose money for ever (decisions 072 and 073, founder). When the usual profit is a loss, growth is what the price
 // decides: the margin reaches that of a good company of the industry by year 5, and the page looks for the sales growth, at the usual
 // spread, that makes the company worth its price.
-import { MAX_QUARTERS, debtReturn, impliedShift, valueWeighted } from './valuation.js';
+import { MAX_QUARTERS, editPeriods, debtReturn, impliedShift, valueWeighted } from './valuation.js';
 
 export const START_LENGTHS = [20, 20, 84]; // 5 years, 5 years, then the rest
 // The plan a stock opens with (decisions 051 and 052): 12 quarters, then years 4 to 10 one by one, years 11 to 15, 16 to 20
 // and 21 to 30, and the long term from year 31, which continues forever. Its edges include those above, so the levels fit it exactly.
 export const PLAN_LENGTHS = [...Array(12).fill(1), ...Array(7).fill(4), 20, 20, 40, 4];
+// The same for a company whose sales ran away from the year before: years 6 and 11, where the pace changes, by quarter too (decision 244).
+export const APART_LENGTHS = [...Array(12).fill(1), 4, 4, ...Array(4).fill(1), ...Array(4).fill(4), ...Array(4).fill(1), 16, 20, 40, 4];
 export const USUAL_SPREAD = 0.035; // the spread of the Average scenario when no price sets it
 export const LOWEST_SPREAD = 0.01; // under this the start keeps it and asks for more growth
 export const HIGHEST_SPREAD = 0.1; // above this the start lowers growth instead
@@ -78,16 +80,35 @@ export function cashWindow(quarters) {
   return xs.length === 4 && xs.every((x) => Number.isFinite(x.fcf)) ? xs : null;
 }
 /**
- * The four quarters of sales a forecast grows from (decision 176): the last four. When sales rose in each of them and the last one alone runs at
- * more than `RUNNING` times their average (Anthropic: 1.9), the quarter of a year before says nothing of the next one: the last quarter stands for all four, and growth is
- * counted from its pace. No other company of the first 198 is one: Moderna's last quarter is high each year.
+ * The four quarters of sales a forecast grows from: the last four, each the base of the same quarter a year later (decision 244, founder: also for a company
+ * whose sales ran away from the year before; decision 176 let its last quarter stand for all four, which gave four equal quarters a year).
+ */
+export const salesBase = (quarters) => quarters.slice(-4).map((x) => x.revenue);
+/**
+ * Sales ran away from the year before: they rose in each of the last four quarters and the last one alone runs at more than `RUNNING` times their average
+ * (Anthropic: 1.9). One growth for the whole first year would then repeat last year's climb from far below today's sales, so each of the first four quarters
+ * has a growth of its own. No other company we cover is one: Moderna's last quarter is high each year.
  */
 export const RUNNING = 1.6;
-export function salesBase(quarters) {
-  const xs = quarters.slice(-4).map((x) => x.revenue);
-  return isRunning(quarters) ? xs.map(() => xs[3]) : xs;
-}
-export const isRunning = (quarters) => { const xs = quarters.slice(-5).map((x) => x.revenue), four = xs.slice(-4); return xs.length === 5 && xs.every((x, i) => !i || x > xs[i - 1]) && four[3] * 4 > RUNNING * four.reduce((a, b) => a + b, 0); };
+export const ran = (recent) => recent?.length === 4 && recent.every((x, i) => x > 0 && (!i || x > recent[i - 1])) && recent[3] * 4 > RUNNING * recent.reduce((a, b) => a + b, 0);
+/**
+ * The first four growths, each on the same quarter a year before, with which sales climb evenly from the latest quarter at `g` a year (one pace, or one for each quarter).
+ * From the fifth quarter on the same g on the year before goes on with the same climb.
+ */
+export const climb = (recent, g) => recent.map((x, q) => (recent[3] * (1 + (g[q] ?? g)) ** ((q + 1) / 4)) / x - 1);
+/**
+ * The same over a whole path of paces, each a rate a year that holds for its quarter: the growth of each quarter on the same one a year before. Where the pace changes,
+ * that growth follows over four quarters. In one step the climb inside a year would stay behind as a season the company does not have.
+ */
+export const paced = (recent, pace) => pace.map((p, q) => { let up = 1; for (let i = Math.max(0, q - 3); i <= q; i++) up *= (1 + pace[i]) ** 0.25; return (q < 4 ? (recent[3] / recent[q]) * up : up) - 1; });
+/** Growths counted on the quarters `was`, counted on the quarters `now`: the same sales. */
+export const rebase = (growth, was, now) => growth.map((g, q) => (q < 4 ? (was[q] * (1 + g)) / now[q] - 1 : g));
+/** For an average over years: where sales ran away, the first year on the latest quarter, since +800% on a year ago would drown the rest. Any other path as it is. */
+export const evenGrowth = (growth, recent) => (ran(recent) ? rebase(growth, recent, recent.map(() => recent[3])) : growth);
+export const evenScenarios = (scens, recent) => (ran(recent) ? scens.map((s) => ({ ...s, path: { ...s.path, growth: evenGrowth(s.path.growth, recent) } })) : scens);
+/** Periods where each of the first four quarters stands alone. */
+export const firstYearApart = (lengths) => editPeriods(lengths, { op: 'cuts', at: [1, 2, 3, 4] }).lengths;
+export const isRunning = (quarters) => quarters.length >= 5 && quarters.at(-4).revenue > quarters.at(-5).revenue && ran(salesBase(quarters));
 /** The profit of a quarter that belongs to the common shares. A bank's preferred dividends are already set apart in its free cash flow. */
 export const ownProfit = (x) => x.netIncome - (x.kept == null ? x.preferred ?? 0 : 0);
 /**
@@ -195,11 +216,13 @@ export function startingPoint({ base, growth, margin, price = null, curve, cashM
   const m = clamp(loss ? goodMargin ?? GOOD_MARGIN : cashMargin == null ? margin : matureMargin(cashUsual ?? cashMargin, margin, levels[2], earns), 0, 0.8);
   // A loss moves to its margin from the first year on; any other company holds its first margin five years, then moves.
   const marginAt = (q, to) => { const y = Math.floor(q / 4); return near + (to - near) * (loss ? Math.min(1, y / (TURN_YEARS - 1)) : clamp((y - HELD_YEARS + 1) / (RAMP_YEARS - HELD_YEARS), 0, 1)); };
+  // Where sales ran away from the year before, the first year climbs from the latest quarter, each quarter with its own growth on a year earlier (decision 244).
+  const first = ran(base.recent) ? (xs) => paced(base.recent, xs).map((g) => round(g, 0.0001)) : (xs) => xs;
   const build = (gs, spread, to = m) => CASES.map((c) => ({
     id: c.id, weight: c.weight,
     path: {
       // The two outer cases differ by 2 points in the first 5 years, 1 point in the next 5, none after.
-      growth: START_LENGTHS.flatMap((n, i) => Array(n).fill(round(gs[i] + c.growth * [1, 0.5, 0][i], 0.0001))),
+      growth: first(START_LENGTHS.flatMap((n, i) => Array(n).fill(round(gs[i] + c.growth * [1, 0.5, 0][i], 0.0001)))),
       margin: Array.from({ length: MAX_QUARTERS }, (_, q) => { const x = marginAt(q, to); return round(x + Math.abs(x) * c.margin, loss ? 0.0001 : 0.001); }),
       ret: Array(MAX_QUARTERS).fill(round(spread + c.spread, 0.0001)),
     },

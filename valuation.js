@@ -268,7 +268,7 @@ export function recentTrend(quarters) {
  * The first `anchor` quarters keep the company's last reported year, season by season (forecast quarter q takes
  * the growth and margin of the reported quarter of the same season); `key` is then solved as one level for every
  * later quarter; the other variables come from `path`. For `ret`, every quarter is solved (there is no reported
- * return to keep). Never returns NaN: { ok, level, path, perShare } or { ok: false, error }.
+ * return to keep). A longer trend gives each of those quarters its own. Never returns NaN: { ok, level, path, perShare } or { ok: false, error }.
  */
 export function solveImplied(base, path, trend, key, price, anchor = 5) {
   if (!KEYS.includes(key)) return err('key', 'Choose growth, margin or required return to solve.');
@@ -276,10 +276,11 @@ export function solveImplied(base, path, trend, key, price, anchor = 5) {
   const H = path.growth.length;
   const start = { growth: [...path.growth], margin: [...path.margin], ret: [...path.ret] };
   const keep = key === 'ret' ? 0 : Math.min(anchor, H - 1);
-  if (keep > 0 && (!trend || trend.length !== 4)) return err('trend', 'The last eight reported quarters are needed to start from them.');
+  if (keep > 0 && !(trend?.length >= 4)) return err('trend', 'The last eight reported quarters are needed to start from them.');
   for (let q = 0; q < keep; q++) {
-    start.growth[q] = trend[q % 4].growth;
-    start.margin[q] = trend[q % 4].margin;
+    const as = trend[q] ?? trend[q % 4];
+    start.growth[q] = as.growth;
+    start.margin[q] = as.margin;
   }
   const make = (level) => { const p = { ...start, [key]: [...start[key]] }; for (let q = keep; q < H; q++) p[key][q] = level; return p; };
   const rT = start.ret[H - 1], gT = start.growth[H - 1];

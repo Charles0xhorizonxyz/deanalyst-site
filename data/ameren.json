@@ -45,12 +45,6 @@
   ],
   "quarters": [
     {
-      "end": "2023-09-30",
-      "revenue": 2060000000,
-      "netIncome": 494000000,
-      "derived": false
-    },
-    {
       "end": "2023-12-31",
       "revenue": 1618000000,
       "netIncome": 159000000,

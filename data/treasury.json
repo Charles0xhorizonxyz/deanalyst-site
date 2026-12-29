@@ -1,19 +1,19 @@
 {
  "source": "US Treasury, daily par yield curve",
  "url": "https://home.treasury.gov/sites/default/files/interest-rates/yield.xml",
- "date": "2026-12-24",
+ "date": "2026-12-28",
  "par": [
   {
    "years": 0.08333333333333333,
-   "rate": 0.0435
+   "rate": 0.0436
   },
   {
    "years": 0.16666666666666666,
-   "rate": 0.0448
+   "rate": 0.0449
   },
   {
    "years": 0.25,
-   "rate": 0.0446
+   "rate": 0.045
   },
   {
    "years": 0.3333333333333333,
@@ -21,11 +21,11 @@
   },
   {
    "years": 0.5,
-   "rate": 0.0466
+   "rate": 0.0464
   },
   {
    "years": 1,
-   "rate": 0.0477
+   "rate": 0.0475
   },
   {
    "years": 2,
@@ -37,11 +37,11 @@
   },
   {
    "years": 5,
-   "rate": 0.0486
+   "rate": 0.0487
   },
   {
    "years": 7,
-   "rate": 0.0493
+   "rate": 0.0494
   },
   {
    "years": 10,
@@ -49,11 +49,11 @@
   },
   {
    "years": 20,
-   "rate": 0.0546
+   "rate": 0.0547
   },
   {
    "years": 30,
-   "rate": 0.0543
+   "rate": 0.0544
   }
  ]
 }

@@ -5,7 +5,7 @@ import {
 } from './valuation.js';
 import { parAt, CURVE_QUARTERS, quarterRates } from './rates.js';
 import { opened } from './view.js';
-import { salesBase, isRunning, startingPoint, startMargin, isProperty, spareCash, owedOf, recentPace, returnStep, usualMargin, growthPoint, HARD_TO_VALUE, moneyEarns, cashBefore, cashWindow, NEW_MONEY_EARNS, COMMON_GROWTH, startGrowth, START_LENGTHS, PLAN_LENGTHS, USUAL_SPREAD, lossKind } from './start.js';
+import { salesBase, isRunning, ran, climb, paced, APART_LENGTHS, rebase, evenGrowth, evenScenarios, firstYearApart, startingPoint, startMargin, isProperty, spareCash, owedOf, recentPace, returnStep, usualMargin, growthPoint, HARD_TO_VALUE, moneyEarns, cashBefore, cashWindow, NEW_MONEY_EARNS, COMMON_GROWTH, startGrowth, START_LENGTHS, PLAN_LENGTHS, USUAL_SPREAD, lossKind } from './start.js';
 import { t } from './strings.js';
 import { daysBetween, expectedRelease, fetchCalendar, orderResults, salesAhead, quarterBehind, ownQuarterName, stepQuarter } from './results.js';
 import { SECTORS, SIZES, findStocks, sectorOf, sizeOf } from './groups.js';
@@ -144,7 +144,7 @@ function stockCrumbs(c) {
 }
 /** What a reader must know of a company whose figures are not like the others' (decision 176): in sight, not behind the "?". */
 function remarksCard(c) {
-  const more = isRunning(c.quarters ?? []) ? [t('runningNote', { name: c.name, pace: bigMoney(c.quarters.at(-1).revenue * 4) })] : [], xs = [...(c.remarks ?? []), ...more];
+  const more = isRunning(c.quarters ?? []) ? [t('runningNote', { name: c.name, sales: bigMoney(c.quarters.at(-1).revenue), was: bigMoney(c.quarters.at(-5).revenue) })] : [], xs = [...(c.remarks ?? []), ...more];
   return xs.length ? el('div', { class: 'card', id: 'remarks' }, el('h2', {}, t('remarksTitle', { name: c.name })), el('ul', {}, xs.map((x) => el('li', {}, x)))) : null;
 }
 /** The size of a stock, which leads to the list of those of its size. */
@@ -165,7 +165,7 @@ function viewOf(scens) {
   return out;
 }
 /** The same for a published analysis, with the return its value uses: its own and what is added for debt (decision 185). */
-const askedOf = (v) => { const x = viewOf(scenariosOf(v)); return { ...x, spread: x.spread + (valuationOf(v).extra ?? 0) }; };
+const askedOf = (v) => { const x = viewOf(evenScenarios(scenariosOf(v), v.base?.recent)); return { ...x, spread: x.spread + (valuationOf(v).extra ?? 0) }; };
 /** The middle one of several analyses for each figure, as for their value (decision 190), or null when there is none. */
 function viewsMiddle(vals) {
   if (!vals.length) return null;
@@ -180,7 +180,7 @@ function impliedGrowth(c, scens, h) {
   if (!(c.marketPrice > 0)) return null;
   const list = sum(scens.map((s) => s.weight)) > 0 ? scens : scens.map((s) => ({ ...s, weight: 1 }));
   const r = impliedShift(baseOf(c, h), list.map((s) => ({ weight: s.weight, path: eff(s) })), 'growth', c.marketPrice);
-  return r.ok ? viewOf(list).growth + r.delta : null;
+  return r.ok ? viewOf(evenScenarios(list, baseOf(c, h).recent)).growth + r.delta : null;
 }
 /** The analyses that count on each stock of the same industry level as `c`. */
 const industryAnalyses = (c, b) => state.order.filter((id) => (b.level === 'chosen' ? b.ours.includes(id) : sameAt(b.level, codeOf(c), codeOf(state.companies[id])))).flatMap((id) => consensus(id).xs.map((x) => x.v));
@@ -193,7 +193,7 @@ const numCell = (x) => el('td', { class: 'num' }, x == null ? '–' : x < 0 ? `�
 function compareTable(c, b, own, withCompany) {
   const f = withCompany ? facts(c) : null;
   const reviews = consensus(c.id).xs.map((x) => x.v), on = viewsMiddle(reviews), inInd = industryAnalyses(c, b), ind = viewsMiddle(inInd);
-  const view = viewOf(own.scens);
+  const view = viewOf(evenScenarios(own.scens, baseOf(c, own.holder).recent));
   view.spread += valueWeighted(baseOf(c, own.holder), own.scens.map((s) => ({ weight: s.weight, path: eff(s) }))).extra ?? 0;
   const priced = c.marketPrice > 0, asked = priced ? reviews.map((v) => impliedGrowth(c, scenariosOf(v), v)).filter((x) => x != null) : [];
   // The industry's figure is of net profit: the filings of 1,500 companies were read for that only.
@@ -443,13 +443,26 @@ function startOf(c) {
   };
 }
 const startingScenarios = (c) => startOf(c).scenarios;
-const planKey = (m) => JSON.stringify([m.lengths, m.scenarios, m.shares, m.cash, m.other]);
+// 'year': the growths of a company whose sales ran away count on the same quarter a year before (decision 244); a draft without it was made on its latest quarter.
+const planKey = (m) => JSON.stringify([m.lengths, m.scenarios, m.shares, m.cash, m.other, ...(m.apart ? ['year'] : [])]);
+/** A path of growths at an ordinary pace, for this company: where its sales ran away from the year before, its first year climbs from the latest quarter. */
+const onPace = (c, growth) => (isRunning(c.quarters) ? [...climb(salesBase(c.quarters), growth.slice(0, 4)), ...growth.slice(4)] : growth);
+const lastFour = (c) => salesBase(c.quarters).map((x, i, all) => all[3]);
+/** An analysis kept on the latest quarter of such a company (before decision 244), its growths counted on the year before: the same sales, the same value. */
+const yearlyOf = new WeakMap();
+function yearly(v) {
+  const c = state.companies[v.company], was = v.base?.recent;
+  if (!was || !c || c.blank || !isRunning(c.quarters) || v.base.end !== c.quarters.at(-1).end || was.some((x) => x !== was[3])) return v;
+  if (!yearlyOf.has(v)) { const recent = salesBase(c.quarters); yearlyOf.set(v, { ...v, base: { ...v.base, recent }, lengths: firstYearApart(v.lengths ?? (v.plan ? lengthsOfPlan(v.plan) : v.scenarios[0]?.path ? DEFAULT_LENGTHS : SPEC_LENGTHS)), scenarios: scenariosOf(v).map((s) => ({ ...s, path: { ...s.path, growth: rebase(s.path.growth, was, recent) } })) }); }
+  return yearlyOf.get(v);
+}
 function newModel(c, from) {
   const fresh = from ? null : startOf(c);
-  const lengths = [...(from?.lengths ?? (from?.plan ? lengthsOfPlan(from.plan) : from ? DEFAULT_LENGTHS : PLAN_LENGTHS))];
-  const periods = periodsFromLengths(lengths);
+  const lengths = [...(from?.lengths ?? (from?.plan ? lengthsOfPlan(from.plan) : from ? DEFAULT_LENGTHS : isRunning(c.quarters) ? APART_LENGTHS : PLAN_LENGTHS))];
+  const apart = isRunning(c.quarters), periods = periodsFromLengths(apart ? firstYearApart(lengths) : lengths);
   const scenarios = (from ?? fresh).scenarios.map((s) => ({ name: s.name, weight: s.weight, retMode: s.retMode, rf: s.rf, rfDate: s.rfDate, path: fitPath(s.path, periods) }));
   const m = { lengths: periods.map((p) => p.length), periods, scenarios, shares: from?.shares ?? { basis: 'circulating' }, cash: from ? from.cash ?? { basis: 'none', n: 0 } : { basis: cashOf(c).n ? 'filings' : 'none', n: cashOf(c).n }, other: (from?.other ?? []).map((x) => ({ ...x })), together: true, active: Math.min(1, scenarios.length - 1), implied: { key: 'growth', from: Math.min(1, scenarios.length - 1), anchor: 5 } };
+  if (apart) m.apart = true;
   if (fresh) m.start = { ...fresh.start, key: planKey(m) };
   return m;
 }
@@ -472,7 +485,7 @@ function startNote(c, m) {
   }
   if (st.loss) return [
     t('startLoss', { name: c.name, today: t({ loss: 'startLossToday', cash: 'startCashToday', lately: 'startLatelyToday' }[lossKind(c.quarters)]), now: signedPct(st.near), m: signedPct(st.mature), from: st.by === 'margin' ? t('startLossLower', { good: signedPct(st.good) }) : t(goodOf(c) == null ? 'startLossStandIn' : 'startLossGood') }), ' ',
-    t(st.by === 'margin' ? 'startLossMargin' : st.by ? 'startLossGrowth' : st.price ? 'startLossUnmet' : 'startLossNoPrice', { price: money(st.price), g1, g2, g3, own: signedPct(f.ttmGrowth), last: signedPct(f.lastGrowth), s: points(st.spread) }), ' ',
+    t(st.by === 'margin' ? 'startLossMargin' : st.by ? 'startLossGrowth' : st.price ? 'startLossUnmet' : 'startLossNoPrice', { price: money(st.price), g1, g2, g3, own: signedPct(f.ttmGrowth), last: signedPct(f.lastGrowth), s: points(st.spread) }), ' ', isRunning(c.quarters) ? `${t('startRunning', { q: forecastQ(c, 0), list: climb(salesBase(c.quarters), st.levels[0]).map((g) => signedPct(g, 0)).join(', ') })} ` : '',
     st.cash ? t('startCash', { need: bigMoney(st.cash.need), year: String(st.cash.year), cash: c.latest.cash == null ? '–' : bigMoney(c.latest.cash), date: shortDate(c.latest.balanceAsOf ?? c.latest.fiscalYearEnd) }) : '',
   ];
   return [
@@ -759,7 +772,7 @@ function renderValue() {
     chartCard,
     chartNotes,
     el('div', { class: 'card', id: 'compare-card', hidden: true }),
-    historyCard(c, () => ({ head: t('historyYours'), five: firstFive(model().scenarios) })),
+    historyCard(c, () => ({ head: t('historyYours'), five: firstFive(evenScenarios(model().scenarios, salesBase(c.quarters))) })),
     el('div', { class: 'card', id: 'guidance-card' }),
     el('div', { class: 'card', id: 'discount-card' }),
     el('div', { class: 'card', id: 'scenarios-card' }),
@@ -1207,17 +1220,17 @@ function drawStrips(box, c, m, s, { bar = $('#period-bar'), still = false, mine 
   const axis = frameOf(box, past.length), shown = names.slice(0, axis.P + axis.N), named = quarterNames(axis, shown, axis.P + longStart(m)), row = axis.big ? 16 : 13, head = row + 6 + named.tall, foot = axis.big ? 24 : 18;
   const made = KEYS.map((k) => {
     const F = frameOf(box, past.length), { W, big, padL, padR, P, N, x, w } = F;
-    const at = (q) => e[k][Math.min(q, H - 1)];
+    const at = (q) => e[k][Math.min(q, H - 1)], recent = baseOf(c, m).recent, away = k === 'growth' && ran(recent), even = away ? evenGrowth(e[k], recent) : e[k];
     const r = implies && c.marketPrice > 0 ? impliedShift(baseOf(c, m), [{ weight: 1, path: e }], k, c.marketPrice, IMPLIED_SPAN[k]) : null;
     const span = Math.min(N, IMPLIED_SPAN[k]), implied = r?.ok ? (q) => at(q) + (q < span ? r.delta : 0) : null;
-    const quarters = Array.from({ length: N }, (_, q) => q);
+    const quarters = Array.from({ length: N }, (_, q) => q), ruled = away ? quarters.slice(4) : quarters; // the first year of a company whose sales ran away stays at the edge too, its figure in its tip
     // A past of several hundred percent does not flatten the forecast: it stays at the edge, and its tip gives the figure (Anthropic, Micron; decision 176).
-    const own = [0, ...quarters.map(at), ...(implied ? quarters.map(implied) : [])].filter(Number.isFinite), most = Math.max(1, 1.5 * Math.max(...own.map(Math.abs)));
+    const own = [0, ...ruled.map(at), ...(implied ? ruled.map(implied) : [])].filter(Number.isFinite), most = Math.max(1, 1.5 * Math.max(...own.map(Math.abs)));
     const vals = [...own, ...(k === 'ret' ? gov.slice(0, N) : past.map((d) => d[k]).filter((v) => v != null).map((v) => clamp(v, -most, most)))].filter(Number.isFinite);
     if (!m.scales[k] || !chartHeld) { const lo = Math.min(...vals), hi = Math.max(...vals, lo + 0.06); m.scales[k] = [lo - (lo < 0 ? 0.08 : 0) * (hi - lo), hi + 0.28 * (hi - lo)]; }
     else {
       // While a level is held the scale is steady, until the level nears its top or bottom: from there the scale opens with the hand.
-      const own = quarters.map(at).filter(Number.isFinite), up = Math.max(...own), down = Math.min(...own), [a, b] = m.scales[k];
+      const own = ruled.map(at).filter(Number.isFinite), up = Math.max(...own), down = Math.min(...own), [a, b] = m.scales[k];
       m.scales[k] = [down < 0 ? Math.min(a, down - 0.08 * (b - down)) : a, Math.max(b, up + 0.12 * (up - a))];
     }
     const [lo, hi] = m.scales[k], Ht = (big ? 112 : 86) + head, padT = head, padB = 6, plotH = Ht - padT - padB; // the graph itself; the years come under it
@@ -1280,8 +1293,8 @@ function drawStrips(box, c, m, s, { bar = $('#period-bar'), still = false, mine 
       if (wide > 60 || (big && wide > signedPct(v).length * 7.4 + 1)) svgText(sv, wide > 60 ? 'knob-label' : 'knob-label close', wide > 110 && !still ? mid + 13 : mid, cy < padT + 18 ? cy + 22 : cy - 11, signedPct(v), wide > 110 && !still ? 'start' : 'middle');
     });
     return [el('div', { class: 'strip-head' }, el('strong', {}, t(`inputs.${k}.label`)),
-      el('span', {}, el('i', { class: 'key mine' }), t(mine, { v: signedPct(first10(e[k])) })),
-      implies && c.marketPrice > 0 ? el('span', {}, el('i', { class: 'key implied' }), implied ? t('stripImplied', { v: signedPct(first10(e[k]) + r.delta) }) : t('stripNoImplied')) : null), sv];
+      el('span', {}, el('i', { class: 'key mine' }), t(mine, { v: signedPct(first10(even)) })),
+      implies && c.marketPrice > 0 ? el('span', {}, el('i', { class: 'key implied' }), implied ? t('stripImplied', { v: signedPct(first10(even) + r.delta) }) : t('stripNoImplied')) : null), sv];
   });
   // What lies under a graph stays in place while the graph is drawn again, so a list stays open and a button keeps the focus.
   if (box.children.length === made.length) made.forEach((xs, i) => xs.forEach((x, j) => box.children[i].children[j].replaceWith(x)));
@@ -1367,7 +1380,9 @@ function playable(box) {
 }
 /** Keeps a dragged level where a value exists: the last period continues forever, so there the return stays 3 points above growth, in every scenario that moves. The boxes go further. */
 function limitLevel(m, s, p, k, v) {
-  const lim = { growth: [-0.5, 1], margin: [-3, 0.9], ret: s.retMode === 'spread' ? [0, 0.4] : [0.01, 0.6] }[k];
+  // Where sales ran away from the year before, a quarter of the first year may go up to four times the latest one.
+  const recent = m.apart && p.start < 4 ? salesBase(company().quarters) : null;
+  const lim = { growth: [-0.5, recent ? (4 * recent[3]) / recent[p.start] - 1 : 1], margin: [-3, 0.9], ret: s.retMode === 'spread' ? [0, 0.4] : [0.01, 0.6] }[k];
   let [lo, hi] = lim;
   if (p === m.periods.at(-1) && k !== 'margin') {
     const moving = m.together ? m.scenarios : [s], room = Math.max(0, Math.min(...moving.map((x) => eff(x).ret.at(-1) - x.path.growth.at(-1))) - 0.03), now = s.path[k][p.start];
@@ -1500,7 +1515,7 @@ function drawSaveBar() { const x = $('#save-bar'); if (!x) return; const at = x.
 /** The model of a stock when the page opens: the draft left there, or a fresh start. */
 function openModel(c) {
   const d = store.get('drafts', {})[c.id];
-  if (d?.plan) try { const [lengths, scenarios, shares, cash, other] = JSON.parse(d.plan); return Object.assign(newModel(c, { lengths, scenarios, shares, cash, other }), { from: d.from }); } catch { /* a draft of an older version */ }
+  if (d?.plan) try { const [lengths, kept, shares, cash, other, on] = JSON.parse(d.plan), scenarios = isRunning(c.quarters) && on !== 'year' ? kept.map((s) => ({ ...s, path: { ...s.path, growth: rebase(s.path.growth, lastFour(c), salesBase(c.quarters)) } })) : kept; return Object.assign(newModel(c, { lengths, scenarios, shares, cash, other }), { from: d.from }); } catch { /* a draft of an older version */ }
   return Object.assign(newModel(c), d?.from ? { from: d.from } : {});
 }
 function redrawAll() { renderShares(company(), model()); renderCash(company(), model()); renderOther(model()); renderScenarios(); renderPeriods(); renderDiscount(); renderImpliedControls(); update(); }
@@ -1673,12 +1688,14 @@ function renderScenarios() {
 // period starts after it. In each: sales growth, net margin and required return, each with a box and a slider.
 const labelOf = (s, k) => (k === 'ret' && s.retMode === 'spread' ? t('spreadLabel') : t(`inputs.${k}.label`));
 function applyEdit(m, edit) {
-  const levels = m.scenarios.map((s) => periodsFromPath(m.periods, s.path));
-  const r = editPeriods(m.lengths, edit);
+  const before = m.periods, paths = m.scenarios.map((s) => s.path), levels = m.scenarios.map((s) => periodsFromPath(m.periods, s.path));
+  let r = editPeriods(m.lengths, edit);
+  // The first four quarters of a company whose sales ran away each keep their own growth: they are not joined, and nothing after them takes their level.
+  if (m.apart) { const cut = editPeriods(r.lengths, { op: 'cuts', at: [1, 2, 3, 4] }); r = { lengths: cut.lengths, from: cut.from.map((f) => r.from[f]) }; }
   m.periods = periodsFromLengths(r.lengths);
   m.lengths = m.periods.map((p) => p.length);
   m.scenarios.forEach((s, j) => {
-    s.path = pathFromPeriods(m.periods, Object.fromEntries(KEYS.map((k) => [k, r.from.map((f) => levels[j][k][f])])));
+    s.path = pathFromPeriods(m.periods, Object.fromEntries(KEYS.map((k) => [k, r.from.map((f, i) => (m.apart && before[f].start < 4 ? paths[j][k][m.periods[i].start] : levels[j][k][f]))])));
   });
 }
 /** Sets one level of a period; the other scenarios move by the same number of points when they move together. */
@@ -1692,7 +1709,9 @@ function putLevel(m, s, p, k, v) {
 }
 /** Changes the periods, then selects the one that holds quarter `at`. */
 function changePeriods(m, edit, at = 0) {
+  const was = String(m.lengths);
   applyEdit(m, edit);
+  if (m.apart && was === String(m.lengths) && edit.op !== 'cuts') toast(t('firstYearApart'));
   m.sel = Math.max(0, m.periods.findIndex((p) => at >= p.start && at < p.start + p.length));
   renderPeriods(); update();
 }
@@ -1703,14 +1722,15 @@ function cutInTwo(m, j) {
 }
 /** Cuts the 30 years again: each new period takes the average of what it covers; a single one takes the last level, which continues forever. */
 function regroup(m, lengths) {
-  const periods = periodsFromLengths(lengths);
+  const single = lengths.length === 1, periods = periodsFromLengths(m.apart ? firstYearApart(lengths) : lengths);
   for (const s of m.scenarios) for (const k of KEYS) {
     const old = s.path[k], far = old.at(-1), at = (q) => old[q] ?? far;
-    s.path[k] = periods.flatMap((p) => Array(p.length).fill(periods.length === 1 ? far : mean(Array.from({ length: p.length }, (_, j) => at(p.start + j)))));
+    s.path[k] = periods.flatMap((p) => Array(p.length).fill(single && (!m.apart || p.start >= 4) ? far : mean(Array.from({ length: p.length }, (_, j) => at(p.start + j)))));
   }
   m.periods = periods; m.lengths = periods.map((p) => p.length); m.sel = 0;
   renderPeriods(); update();
 }
+const gridOf = (m, g) => (!m.apart ? GRIDS[g] : g === 'plan' ? APART_LENGTHS : firstYearApart(GRIDS[g]));
 const GRIDS = { plan: PLAN_LENGTHS, one: DEFAULT_LENGTHS, three: [20, 20, 80, 4], years: Array(31).fill(4), quarters: [...Array(120).fill(1), 4] };
 /** The periods over the graphs: press one to select it, + cuts it in two, × joins it to the one before. */
 function drawPeriodBar(c, m, bar, strips, still) {
@@ -1741,7 +1761,7 @@ function renderPeriods() {
   const pick = (id, label, qs, on, words, move) => [el('label', { for: id }, label), el('select', { id, onchange: (e) => { move(Number(e.target.value)); $(`#${id}`)?.focus({ preventScroll: true }); } }, qs.map((q) => el('option', { value: q, selected: q === on }, words(q))))];
   const span = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, j) => a + j);
   const step = (d) => { m.sel = i + d; renderPeriods(); renderChart(); const pb = $('#period-bar .pb[aria-pressed="true"]'), slide = $('.play-scroll'); if (pb) slide.scrollLeft = pb.offsetLeft - slide.clientWidth / 2; $(d > 0 ? '#pe-next' : '#pe-prev')?.focus({ preventScroll: true }); };
-  const grid = Object.keys(GRIDS).find((g) => JSON.stringify(GRIDS[g]) === JSON.stringify(m.lengths));
+  const grid = Object.keys(GRIDS).find((g) => JSON.stringify(gridOf(m, g)) === JSON.stringify(m.lengths));
   const boxes = KEYS.map((k) => el('span', { class: 'pe-var' },
     el('label', { for: `pe-${k}` }, labelOf(s, k)),
     el('input', { type: 'number', inputmode: 'decimal', step: 0.1, class: 'cell num', id: `pe-${k}`, 'data-k': k, value: (s.path[k][p.start] * 100).toFixed(1),
@@ -1757,7 +1777,7 @@ function renderPeriods() {
       p.length > 1 ? el('button', { class: 'btn small ghost', id: 'pe-cut', onclick: () => cutInTwo(m, i) }, t('cutPeriod')) : null,
       p.length > 1 ? el('button', { class: 'btn small ghost', id: 'pe-quarters', onclick: () => changePeriods(m, { op: 'cuts', at: span(p.start, end) }, p.start) }, t('inQuarters')) : null,
       i > 0 ? el('button', { class: 'btn small ghost', id: 'pe-join', onclick: () => changePeriods(m, { op: 'remove', i: m.sel }, m.periods[m.sel - 1].start) }, t('joinPeriod')) : null,
-      el('label', { class: 'pe-grid' }, t('cutAll'), ' ', el('select', { id: 'pe-grid', onchange: (e) => { if (GRIDS[e.target.value]) regroup(m, GRIDS[e.target.value]); } },
+      el('label', { class: 'pe-grid' }, t('cutAll'), ' ', el('select', { id: 'pe-grid', onchange: (e) => { if (GRIDS[e.target.value]) regroup(m, m.apart && e.target.value === 'plan' ? APART_LENGTHS : GRIDS[e.target.value]); } },
         grid ? null : el('option', { value: '', selected: true }, t('grids.own', { n: m.periods.length })), Object.keys(GRIDS).map((g) => el('option', { value: g, selected: g === grid }, t(`grids.${g}`)))))),
     el('div', { class: 'pe-row' }, boxes,
       el('button', { class: 'link-btn ret-switch', onclick: () => {
@@ -2002,7 +2022,8 @@ function renderImplied(c, m) {
   impliedAnchorWords = null;
   const im = m.implied;
   const src = m.scenarios[Math.min(im.from, m.scenarios.length - 1)];
-  const trend = c.entered ? Array(4).fill({ growth: c.entered.g, margin: c.entered.m }) : isRunning(c.quarters) ? c.quarters.slice(-4).map((x) => ({ growth: startGrowth(facts(c).pace.growth)[0], margin: (flowOf(c, x) ?? x.netIncome) / x.revenue })) : recentTrend(c.quarters.map((x) => ({ revenue: x.revenue, netIncome: flowOf(c, x) ?? x.netIncome })));
+  const running = !c.entered && isRunning(c.quarters), pace = running ? startGrowth(facts(c).pace.growth)[0] : null, first = running ? climb(salesBase(c.quarters), pace) : null;
+  const trend = c.entered ? Array(4).fill({ growth: c.entered.g, margin: c.entered.m }) : running ? [0, 1, 2, 3, 4, 5, 6, 7].map((q) => { const x = c.quarters.at((q % 4) - 4); return { growth: first[q] ?? pace, margin: (flowOf(c, x) ?? x.netIncome) / x.revenue }; }) : recentTrend(c.quarters.map((x) => ({ revenue: x.revenue, netIncome: flowOf(c, x) ?? x.netIncome })));
   if (!c.marketPrice) { $('#implied-out').replaceChildren(priceCall() ?? '', el('p', { class: 'muted' }, t('needPrice'))); return; }
   const res = solveImplied(baseOf(c, m), eff(src), trend, im.key, c.marketPrice, im.anchor);
   const box = $('#implied-out');
@@ -2012,8 +2033,8 @@ function renderImplied(c, m) {
   }
   const fromQ = forecastQ(c, res.anchor);
   const vars = { price: money(c.marketPrice), key: t(`inputs.${im.key}.label`).toLowerCase(), level: pct(res.level, 1), from: fromQ, others: src.name };
-  const avg = (k) => sum(trend.map((x) => x[k])) / 4;
-  if (res.anchor > 0) impliedAnchorWords = say(c, 'impliedAnchor', { n: res.anchor, g: pct(avg('growth')), m: pct(avg('margin')) });
+  const avg = (k) => mean(trend.map((x) => x[k]));
+  if (res.anchor > 0) impliedAnchorWords = say(c, running ? 'impliedAnchorRunning' : 'impliedAnchor', { n: res.anchor, g: pct(running ? pace : avg('growth')), m: pct(avg('margin')) });
   box.replaceChildren(
     el('div', { class: 'implied-level num', id: 'implied-level' }, pct(res.level, 1)),
     el('p', { id: 'implied-text' }, im.key === 'ret' ? t('impliedResultRet', vars) : t('impliedResult', vars)),
@@ -2071,7 +2092,7 @@ function resultsCard(c, yours, extra, range = null) {
 }
 /** The growth in the scenarios and the growth the price implies, side by side in one sentence. */
 function impliedWords(c, m) {
-  const g = impliedGrowth(c, m.scenarios, m), own = viewOf(m.scenarios).growth;
+  const g = impliedGrowth(c, m.scenarios, m), own = viewOf(evenScenarios(m.scenarios, baseOf(c, m).recent)).growth;
   return g == null ? t('impliedGrowthNone', { own: signedPct(own) }) : t('impliedGrowthLine', { own: signedPct(own), implied: signedPct(g) });
 }
 function update() {
@@ -2175,7 +2196,7 @@ const cashChanged = (c, m) => m.cash.basis === 'own' || (m.cash.basis === 'none'
 function marketView(c) {
   const { scenarios, start } = startOf(c);
   if (!start.by) return null;
-  const sum = summaryOf(scenarios, curveOf), full = scenarios.map((s) => ({ ...s, path: { ...s.path, ret: s.path.ret.map((x, q) => x + state.rf[q]) } }));
+  const sum = summaryOf(evenScenarios(scenarios, startBase(c).recent), curveOf), full = scenarios.map((s) => ({ ...s, path: { ...s.path, ret: s.path.ret.map((x, q) => x + state.rf[q]) } }));
   const [less, more] = !start.loss ? [-0.02, 0.02].map((d) => returnStep(startBase(c), full, start.price, d)) : [null, null];
   return { ...sum, price: start.price, loss: start.loss, cash: start.cash, moved: start.by === 'growth' && !start.loss ? start.raised : 0, trade: less != null && more != null ? { less: sum.spread + less, more: sum.spread + more } : null };
 }
@@ -2196,7 +2217,7 @@ function checksOf(c, m, missing) {
   // The part of the value that comes after year 30, by the weights.
   const after = res.ok ? sum(res.items.filter((x) => x.ok && !x.floored).map((x) => x.share * (x.result.terminal.pv + sum(x.result.quarters.slice(120).map((y) => y.pv))) / x.result.shares)) / res.perShare : null;
   const margins = c.quarters.length >= 8 ? c.quarters.map((_, i, all) => (i < 3 ? null : sum(all.slice(i - 3, i + 1).map((x) => x.netIncome)) / sum(all.slice(i - 3, i + 1).map((x) => x.revenue)))).filter((x) => x != null) : [];
-  return checks({ value: res.ok ? res.perShare : null, price: c.marketPrice, after30: after, mine: summaryOf(scens.length ? scens : m.scenarios, curveOf), own: { growth: f.pace.now, bestMargin: margins.length ? Math.max(...margins) : null }, industryGrowth: benchOf(c)?.growth ?? null, industryMargin: benchOf(c)?.margin ?? null, longRate: state.treasury.par.at(-1).rate, range: range ? [range.lo, range.hi] : null, missing, farMargins: scens.map((s) => s.path.margin.at(-1)) });
+  return checks({ value: res.ok ? res.perShare : null, price: c.marketPrice, after30: after, mine: summaryOf(evenScenarios(scens.length ? scens : m.scenarios, baseOf(c, m).recent), curveOf), own: { growth: f.pace.now, bestMargin: margins.length ? Math.max(...margins) : null }, industryGrowth: benchOf(c)?.growth ?? null, industryMargin: benchOf(c)?.margin ?? null, longRate: state.treasury.par.at(-1).rate, range: range ? [range.lo, range.hi] : null, missing, farMargins: scens.map((s) => s.path.margin.at(-1)) });
 }
 const checkWords = (x) => t(`check.${x.id}`, { v: x.v == null ? '' : signedPct(x.v), limit: x.limit == null ? '' : signedPct(x.limit), list: x.missing?.map((k) => t(`reasonNames.${k}`)).join(', ') ?? '' });
 /** The record of an analysis (decision 230): each version, and what moved the value between them. */
@@ -2388,7 +2409,7 @@ function renderPublish() {
   // Beside the form: where this differs from what the market price says, and the checks, again at each change.
   const look = () => {
     const list = checksOf(c, m, asked.filter((k) => !fields[k].value.trim()));
-    $('#disagree').replaceChildren(...disagreeView(marketView(c), summaryOf(m.scenarios, curveOf)));
+    $('#disagree').replaceChildren(...disagreeView(marketView(c), summaryOf(evenScenarios(m.scenarios, baseOf(c, m).recent), curveOf)));
     $('#checks').replaceChildren(el('h2', {}, t('checksTitle')), help(t('checksNote')), ...(list.length ? list.map((x) => el('div', { class: `check${x.stop ? ' stop' : ''}`, 'data-check': x.id }, el('span', { 'aria-hidden': 'true' }, x.stop ? '✕' : '!'), el('div', {}, checkWords(x)))) : [el('p', {}, t('checksFine'))]));
     $('#publish-btn').disabled = !res.ok || list.some((x) => x.stop);
   };
@@ -2650,7 +2671,7 @@ function startedFrom(from) {
   return v ? el('button', { class: 'link-btn', onclick: () => openValuation(v) }, words) : words;
 }
 /** A published analysis as a model the graphs and the comparison can read. */
-const modelOf = (v) => Object.assign(newModel(state.companies[v.company], { lengths: v.lengths ?? (v.plan || v.scenarios[0]?.path ? undefined : SPEC_LENGTHS), plan: v.plan, shares: v.shares, cash: v.cash, other: v.other, scenarios: scenariosOf(v).map((s) => ({ ...s, path: clonePath(s.path) })) }), { date: v.date, base: v.base });
+const modelOf = (w) => { const v = yearly(w); return Object.assign(newModel(state.companies[v.company], { lengths: v.lengths ?? (v.plan || v.scenarios[0]?.path ? undefined : SPEC_LENGTHS), plan: v.plan, shares: v.shares, cash: v.cash, other: v.other, scenarios: scenariosOf(v).map((s) => ({ ...s, path: clonePath(s.path) })) }), { date: v.date, base: v.base }); };
 /** One line of a table for an analysis: its value, the price against it, and what it assumes over the first 10 years. */
 function lineOf(v) {
   const c = state.companies[v.company], r = valuationOf(v), value = r.ok ? r.perShare : null;
@@ -2833,7 +2854,7 @@ function renderStock() {
         { key: 'popular', label: t('colPopular'), by: (x) => analystWeight(votesOn(x.v)), cell: (x) => starsText(votesOn(x.v)) },
         ...viewCols()], others, { sort: { key: 'popular', dir: -1 }, open: (x) => openValuation(x.v), first: lines.filter((x) => x.p.id === 'me') })] : el('p', { class: 'muted' }, t('reviewsEmpty', { name: c.name }))),
     graphs?.node ?? '',
-    financialsCard(c), guidance, compare, historyCard(c, () => (c.blank ? null : { head: t(priced ? 'atPriceShort' : 'atReturnShort'), five: firstFive(m.scenarios) })),
+    financialsCard(c), guidance, compare, historyCard(c, () => (c.blank ? null : { head: t(priced ? 'atPriceShort' : 'atReturnShort'), five: firstFive(evenScenarios(m.scenarios, baseOf(c, m).recent)) })),
     talkCard({ kind: 'stock', id: c.id })); // the chat is the last thing on every page (founder, decision 201)
   graphs?.draw();
   renderGuidance(c, guidance);
@@ -2888,7 +2909,8 @@ function importForecast(c, x) {
   clearTimeout(moveTimer);
   const old = modelOn(c.id), before = weightedOf(c, old);
   // A return set over the government's rate counts from today's rate.
-  const scenarios = x.m.scenarios.map(({ rf, rfDate, ...s }) => ({ ...s, path: clonePath(s.path) }));
+  // Growth crosses from one company to another as a pace: +800% on a year ago means nothing elsewhere.
+  const scenarios = x.m.scenarios.map(({ rf, rfDate, ...s }) => ({ ...s, path: { ...clonePath(s.path), growth: x.c.id === c.id ? [...s.path.growth] : onPace(c, evenGrowth(s.path.growth, baseOf(x.c, x.m).recent)) } }));
   const m = newModel(c, { lengths: x.m.lengths, scenarios, shares: old.shares, cash: old.cash, other: old.other }), after = weightedOf(c, m);
   m.start = old.start; m.together = old.together;
   m.past = { key: planKey(m), value: after.ok ? after.perShare : null, stack: [...(old.past?.stack ?? []), planKey(old)] };
@@ -2902,7 +2924,7 @@ function importForecast(c, x) {
 }
 /** What an analysis asks, quarter by quarter, all its scenarios together: growth, margin, and the return above the government's rate. */
 function pathOf(vs) {
-  const one = (v) => { const xs = scenariosOf(v); return Object.fromEntries(KEYS.map((k) => [k, averagePath(xs.map((s) => ({ weight: s.weight, path: k === 'ret' ? eff(s).ret.map((r, q) => r - curveOf(s)[q]) : s.path[k] })), MAX_QUARTERS)])); };
+  const one = (v) => { const xs = scenariosOf(yearly(v)); return Object.fromEntries(KEYS.map((k) => [k, averagePath(xs.map((s) => ({ weight: s.weight, path: k === 'ret' ? eff(s).ret.map((r, q) => r - curveOf(s)[q]) : s.path[k] })), MAX_QUARTERS)])); };
   const all = vs.map(one);
   return Object.fromEntries(KEYS.map((k) => [k, all[0][k].map((_, q) => median(all.map((p) => p[k][q])))])); // of several analysts, the middle one in each quarter
 }
@@ -2914,11 +2936,11 @@ function fillsOf(c) {
   const away = (vs) => vs.filter((v) => v.analyst !== 'me' && v.company !== c.id && analyst(v.analyst)), near = b ? away(industryAnalyses(c, b)) : [], last = new Set(), rest = near.length ? near : away(allValuations()).filter((v) => !last.has(`${v.analyst} ${v.company}`) && last.add(`${v.analyst} ${v.company}`));
   const flat = (v) => Array(MAX_QUARTERS).fill(v), growth = b?.growth ?? typical.growth, margin = b?.margin ?? typical.margin;
   return { all, one, middle, b, near: near.length > 0,
-    industry: { growth: growthPath(growth), margin: margin > 0 ? flat(margin) : null, ret: rest.length ? pathOf(rest).ret : null } };
+    industry: { growth: isRunning(c.quarters) ? paced(salesBase(c.quarters), growthPath(growth)) : growthPath(growth), margin: margin > 0 ? flat(margin) : null, ret: rest.length ? pathOf(rest).ret : null } };
 }
 /** Under each of the three graphs, the figures of the analysts or of the industry in one press (decisions 117, 132). { rows: one per graph, note } */
 function fillsUnder(c) {
-  const f = fillsOf(c), gov = first10(state.rf), shown = (k, p) => signedPct(first10(p) + (k === 'ret' ? gov : 0));
+  const f = fillsOf(c), gov = first10(state.rf), shown = (k, p) => signedPct(first10(k === 'growth' ? evenGrowth(p, salesBase(c.quarters)) : p) + (k === 'ret' ? gov : 0));
   const put = (k, path, who) => {
     const m = model(), over = path;
     m.scenarios = fillLevels(m.scenarios, m.active, k, m.scenarios.map((s) => (k === 'ret' && s.retMode !== 'spread' ? over.map((x, q) => x + curveOf(s)[q]) : over)), m.periods, m.together);
@@ -2956,7 +2978,7 @@ function pickForecast(c) {
   const plain = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const input = el('input', { type: 'search', id: 'forecast-search', autocomplete: 'off', placeholder: t('forecastSearch'), 'aria-label': t('forecastSearch'), oninput: () => draw() });
   const line = (x) => {
-    const w = viewOf(x.m.scenarios);
+    const w = viewOf(evenScenarios(x.m.scenarios, baseOf(x.c, x.m).recent));
     return el('button', { class: 'source', type: 'button', 'data-source': x.v?.id ?? `draft-${x.c.id}`, onclick: () => importForecast(c, x) },
       el('span', {}, el('strong', {}, x.c.name), el('span', { class: 'muted' }, ` ${x.c.ticker}`), el('span', { class: 'small muted' }, ` ${x.by}, ${dayMonth(x.date)}`)),
       el('span', { class: 'small num' }, t('forecastLine', { g: signedPct(w.growth), m: signedPct(w.margin), r: points(w.spread) })));
@@ -3151,10 +3173,10 @@ function renderAnalysis() {
       graphs.node,
       v.steps ? stepsCard(v, p.name) : '',
       reasons.length ? el('div', { class: 'card' }, el('h2', {}, t('hypotheses')), reasons.map((k) => el('div', { class: 'hyp' }, el('div', { class: 'k' }, reasonName(k)), el('div', {}, v.why[k])))) : '',
-      v.market ? el('div', { class: 'card' }, disagreeView(v.market, summaryOf(m.scenarios, curveOf))) : '',
+      v.market ? el('div', { class: 'card' }, disagreeView(v.market, summaryOf(evenScenarios(m.scenarios, baseOf(c, m).recent), curveOf))) : '',
       versionsCard(v) ?? '', compare]), me ? logCard(c.id) : '', v.shared === false ? '' : talkCard({ kind: 'analysis', id: rootOf(v) }));
   graphs?.draw();
-  if (!locked) { renderCompare(c, m, compare, t('compareThis')); compare.after(historyCard(c, () => ({ head: t('compareThis'), five: firstFive(m.scenarios) }))); }
+  if (!locked) { renderCompare(c, m, compare, t('compareThis')); compare.after(historyCard(c, () => ({ head: t('compareThis'), five: firstFive(evenScenarios(m.scenarios, baseOf(c, m).recent)) }))); }
 }
 
 // ---------- One person ----------
