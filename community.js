@@ -16,16 +16,26 @@ export function analystWeight(ratings) {
 }
 
 /**
- * items: [{ id, value, ratings: { average, count } }], one per analyst.
+ * The analysts of one swarm speak with one voice (decision 255): the middle of theirs stands for them all, so that no swarm decides a value by
+ * its size. Gives the values, one for each swarm and one for each analyst of none. of(x): the swarm of an item, or null.
+ */
+export function voices(items, value, of) {
+  const by = new Map();
+  items.forEach((x, i) => { const k = of(x) ?? i; by.set(k, [...(by.get(k) ?? []), value(x)]); });
+  return [...by.values()].map(middle);
+}
+const middle = (xs) => { const line = [...xs].sort((a, b) => a - b), n = line.length; return n % 2 ? line[(n - 1) / 2] : (line[n / 2 - 1] + line[n / 2]) / 2; };
+
+/**
+ * items: [{ id, value, swarm, ratings: { average, count } }], one per analyst.
  * Gives the middle value: as many analysts below it as above, midway between the two in the middle when they are an even number. Each
- * analyst counts once, whatever their stars and votes, so no one can decide it alone (decision 078). `main`: the best and most rated
+ * analyst counts once, whatever their stars and votes, so no one can decide it alone (decision 078), and each swarm once (255). `n`: analysts. `main`: the best and most rated
  * analyst (the first on a tie). null when no analyst has a usable value.
  */
 export function analystsMiddle(items) {
   const xs = items.filter((x) => Number.isFinite(x.value) && x.value > 0), n = xs.length;
   if (!n) return null;
-  const line = xs.map((x) => x.value).sort((a, b) => a - b);
-  return { value: n % 2 ? line[(n - 1) / 2] : (line[n / 2 - 1] + line[n / 2]) / 2, n, main: xs.reduce((a, b) => (analystWeight(b.ratings) > analystWeight(a.ratings) ? b : a)).id };
+  return { value: middle(voices(xs, (x) => x.value, (x) => x.swarm)), n, main: xs.reduce((a, b) => (analystWeight(b.ratings) > analystWeight(a.ratings) ? b : a)).id };
 }
 
 /**
@@ -79,9 +89,10 @@ export function resultsAfter({ date, end }, days = []) {
 /**
  * Why an analysis does not count, or null when it does. 'reasons': it does not say why it sets sales growth, margin and required return
  * as it does; 'checks': a scenario loses money for ever, which the site does not publish; 'old': the company's next results came more than
- * 30 days ago and it was not updated. farMargins: the long-term margin of each scenario.
+ * 30 days ago and it was not updated; 'retired': its owner retired the analyst. farMargins: the long-term margin of each scenario.
  */
-export function notCounted(v, { days = [], today, farMargins = [] }) {
+export function notCounted(v, { days = [], today, farMargins = [], retired = false }) {
+  if (retired) return 'retired';
   if (['growth', 'margin', 'ret'].some((k) => !((v.why?.[k] ?? '').trim().length >= LEAST_REASON))) return 'reasons';
   if (farMargins.some((x) => x < 0)) return 'checks';
   return daysTo(resultsAfter({ date: v.date, end: v.base?.end }, days), today) > DAYS_AFTER ? 'old' : null;

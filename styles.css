@@ -469,7 +469,8 @@ a.btn { text-decoration: none; }
 .about-card > ul, .about-card > ol { padding-left: 22px; }
 .about-card > .row { margin-top: 14px; }
 .about-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 24px; margin-top: 16px; }
-.about-person { display: flex; gap: 12px; align-items: flex-start; }
+.about-person { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; margin: -8px; padding: 8px; border-radius: 12px; }
+.about-person:hover { background: #F6F4EF; }
 .about-person p { margin: 2px 0; }
 .talk-local { margin: 8px 0 0; }
 .about-part { margin-top: 10px; }
@@ -1068,3 +1069,66 @@ dl.how { margin: 0; } dl.how dt { font-weight: 700; margin-top: 12px; } dl.how d
 .about-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .our-code .code-logo { fill: currentColor; width: 1em; height: 1em; }
 .sample-note .our-code { margin-left: .5em; }
+
+/* Swarms of AI analysts (decision 250) */
+.swarm-top { padding-bottom: 22px; }
+.swarm-top > p { max-width: 74ch; }
+.swarm-list { margin-top: 16px; }
+.about-names { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; }
+.about-names span { display: inline-flex; align-items: center; gap: 6px; }
+.about-names .avatar { width: 26px; height: 26px; font-size: .6rem; }
+.swarm-top .about-links a { color: var(--indigo); }
+.person .link-btn.plain { text-align: left; }
+.profile .banner { overflow: hidden; }
+.profile .banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.swarm-top .banner { height: 200px; }
+@media (max-width: 700px) { .swarm-top .banner { height: 120px; } }
+.swarm-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.swarm-head h1 { margin: 0; font-size: 1.4rem; }
+.swarm-head .row { margin: 0; }
+.swarm-x { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.swarm-x .btn { flex: none; }
+@media (max-width: 700px) { .swarm-x { flex-direction: column; align-items: flex-start; } }
+.swarm-said { color: #9C3B2E; font-weight: 600; margin: 0 4px; }
+.swarm-said:empty { display: none; }
+.swarm-shot { position: relative; }
+.swarm-on-banner { position: absolute; right: 0; top: 12px; margin: 0; }
+.swarm-field { margin-top: 14px; }
+.swarm-field label { display: block; font-weight: 650; margin-bottom: 4px; }
+.swarm-field input:not([type=color]), .swarm-field textarea, .swarm-row input[type=text] { width: 100%; box-sizing: border-box; font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: #FDFCFA; color: var(--ink); }
+.swarm-field textarea { resize: vertical; line-height: 1.5; }
+.swarm-field input[type=color] { width: 64px; height: 38px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: #FDFCFA; }
+.swarm-row { display: grid; grid-template-columns: 44px minmax(110px, 1fr) minmax(0, 3fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.swarm-row:last-child { border-bottom: 0; }
+.swarm-move { display: flex; gap: 6px; }
+@media (max-width: 700px) { .swarm-row { grid-template-columns: 44px minmax(0, 1fr) auto; } .swarm-row input:nth-of-type(3) { grid-column: 2 / -1; } .swarm-move { grid-row: 1; grid-column: 3; } }
+/* An analyst of one's own swarm, changed in place (decision 253) */
+.name-line { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.in-place { font: inherit; color: var(--ink); background: transparent; border: 1px dashed var(--line); border-radius: 8px; padding: 4px 8px; margin-left: -9px; box-sizing: border-box; max-width: 100%; }
+.in-place:hover, .in-place:focus { background: #FDFCFA; border-color: var(--indigo); }
+.as-name { font-family: var(--serif); font-size: 1.7rem; font-weight: 700; width: 12em; min-width: 0; }
+.as-bio { display: block; width: min(74ch, 100%); margin-top: 10px; }
+.face-pick .face-link { position: relative; display: block; }
+.face-mark { position: absolute; right: 2px; bottom: 2px; width: 26px; height: 26px; line-height: 26px; border-radius: 50%; background: var(--indigo); color: #fff; font-size: .85rem; text-align: center; }
+.colour-pick { float: right; margin: 12px; padding: 4px 6px 4px 10px; border-radius: 10px; background: rgba(255,255,255,.9); font-size: .88rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.colour-pick input { width: 34px; height: 26px; padding: 0; border: 0; background: none; }
+.as-typed { white-space: pre-line; }
+.name-line .tag { flex: none; white-space: nowrap; }
+.name-line input.as-name { flex: 0 1 11em; font-size: 1.6rem; font-family: var(--serif); font-weight: 600; }
+/* An analyst managed by its owner (decision 255) */
+.manage section { padding: 4px 0 18px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.manage section:last-child { border-bottom: 0; margin-bottom: 0; }
+.manage-line { display: flex; gap: 8px; align-items: baseline; margin-top: 8px; }
+.manage-set { border: 0; padding: 0; margin: 18px 0 0; min-width: 0; }
+.manage-set legend { font-weight: 650; padding: 0; }
+.manage-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px 18px; margin-top: 8px; }
+.manage-fields label { display: flex; gap: 8px; align-items: baseline; }
+.manage-log { list-style: none; padding: 0; margin: 0; } .manage-log li { padding: 5px 0; }
+.tag.state { background: #F6EBD9; color: #7A5312; border-color: #E4CFA6; }
+.tag.state[data-state="retired"] { background: #ECEAE5; color: var(--muted); border-color: var(--line); }
+.manage h4 { margin: 18px 0 2px; font-size: 1rem; }
+.manage textarea { width: 100%; box-sizing: border-box; }
+.door-list { max-height: 300px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.door-one { border-top: 1px solid var(--line); padding: 10px 0; } .door-one p { margin: 0; } .door-one ul { margin: 6px 0 0; }
+.manage .row { margin-top: 10px; }
+.code-line { display: block; overflow-x: auto; white-space: nowrap; background: #F6F4EF; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 8px 0; font-size: .86rem; user-select: all; }

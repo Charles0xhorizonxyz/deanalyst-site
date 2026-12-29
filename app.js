@@ -9,7 +9,8 @@ import { salesBase, isRunning, ran, climb, paced, APART_LENGTHS, rebase, evenGro
 import { t } from './strings.js';
 import { daysBetween, expectedRelease, fetchCalendar, orderResults, salesAhead, quarterBehind, ownQuarterName, stepQuarter } from './results.js';
 import { SECTORS, SIZES, findStocks, sectorOf, sizeOf } from './groups.js';
-import { analystsMiddle, analystWeight, countedOf, freshWorks, latestOfEach, notCounted, resultsAfter, varied, workKey } from './community.js';
+import { analystsMiddle, analystWeight, countedOf, freshWorks, latestOfEach, notCounted, resultsAfter, varied, voices, workKey } from './community.js';
+import { FIELDS, coversIt } from './fields.js';
 import { VERSION } from './version.js';
 import { placed, stepped } from './order.js';
 import { analysisRows, csvName, csvOf } from './csv.js';
@@ -21,6 +22,7 @@ import { summaryOf, differences, checks, rootOf, versionsOf } from './review.js'
 import { factSheet, cashOver, returnBeside } from './factsheet.js';
 import { threads, pieces, stocksOf, inOrder } from './talk.js';
 import { fitPost, postLength, X_LIMIT } from './xpost.js';
+import { MANAGE_MOST, REVIEWS, SWARMS, SWARM_MOST, cleanAnalyst, cleanSwarm, dressedSwarm, movesFrom, ownsSwarm, swarmAt, swarmOf } from './swarms.js';
 import { stockAt, stockName, tickerOf } from './address.js';
 import { averagePath, fillLevels, growthPath } from './fill.js';
 import { enteredCompany, enteredFacts, typedNumber, typicalOf, wrongFigures } from './entered.js';
@@ -166,11 +168,13 @@ function viewOf(scens) {
 }
 /** The same for a published analysis, with the return its value uses: its own and what is added for debt (decision 185). */
 const askedOf = (v) => { const x = viewOf(evenScenarios(scenariosOf(v), v.base?.recent)); return { ...x, spread: x.spread + (valuationOf(v).extra ?? 0) }; };
+/** Whose voice an analysis is: that of its swarm on that stock, which counts once (decision 255), or null for a person's own. */
+const voiceOf = (v) => { const s = swarmOf(analyst(v.analyst)); return s ? `${s.id} ${v.company}` : null; };
 /** The middle one of several analyses for each figure, as for their value (decision 190), or null when there is none. */
 function viewsMiddle(vals) {
   if (!vals.length) return null;
-  const vs = vals.map(askedOf);
-  return { n: vals.length, margin: median(vs.map((x) => x.margin)), growth: median(vs.map((x) => x.growth)), spread: median(vs.map((x) => x.spread)) };
+  const vs = vals.map((v) => ({ ...askedOf(v), voice: voiceOf(v) })), of = (k) => median(voices(vs, (x) => x[k], (x) => x.voice));
+  return { n: vals.length, margin: of('margin'), growth: of('growth'), spread: of('spread') };
 }
 /**
  * The sales growth the price implies (decision 044): the average growth of the first 10 years at which these scenarios'
@@ -640,7 +644,7 @@ const icon = (name) => { const s = svg('svg', { viewBox: '0 0 24 24', 'aria-hidd
 // ---------- Navigation ----------
 // The logo and name lead to Home; at the right, About, then one menu with all that is one's own: profile, stocks, settings (decision 119). A stock holds facts, an analysis one person's view of one stock, 'value' is
 // where one makes one's own. Each page has its address, so it can be linked to and the browser's Back works.
-const SCREENS = ['home', 'stocks', 'mine', 'sectors', 'sector', 'industry', 'about', 'stock', 'analysis', 'analyst', 'value', 'publish', 'method', 'alerts', 'settings'];
+const SCREENS = ['home', 'stocks', 'mine', 'sectors', 'sector', 'industry', 'about', 'stock', 'analysis', 'analyst', 'swarm', 'value', 'publish', 'method', 'alerts', 'settings'];
 // Parts of other pages that have an address of their own (decisions 099 and 101): three tabs of one's own page, and the method, in About.
 const MY_TABS = ['mine', 'alerts', 'settings'];
 const ADDRESS = { analyst: 'people', mine: 'my-stocks', value: 'my-analysis' };
@@ -682,6 +686,7 @@ function go(screen, { id = null, scroll = true, replace = false } = {}) {
     screen = 'home';
   }
   if (screen === 'analyst' && !analyst(id)) screen = 'home';
+  if (screen === 'swarm') { id = swarmAt(id)?.id ?? null; if (!id) screen = 'home'; }
   let ask = false;
   if (STOCK_PAGES.includes(screen)) {
     if (state.companies[id]) state.companyId = id;
@@ -689,7 +694,9 @@ function go(screen, { id = null, scroll = true, replace = false } = {}) {
     // A company without figures: they are asked for over its page, then the analysis opens.
     if (screen !== 'stock' && state.companies[id].blank) { screen = 'stock'; ask = true; }
   }
-  else if (!['analysis', 'analyst', 'sector', 'industry'].includes(screen)) id = null;
+  else if (!['analysis', 'analyst', 'swarm', 'sector', 'industry'].includes(screen)) id = null;
+  // Coming to an analyst's page, its analyses are what one sees first; going back keeps the tab that was open.
+  if (scroll && screen === 'analyst' && id !== 'me' && (state.screen !== screen || state.pageId !== id)) state.personAt = null;
   state.screen = screen; state.pageId = id;
   redrawPage = null;
   // The page left behind is emptied, so nothing of it is drawn again and no name is used twice.
@@ -707,7 +714,7 @@ function go(screen, { id = null, scroll = true, replace = false } = {}) {
   else if (scroll) window.scrollTo({ top: 0 });
   if (ask) enterFigures(state.companies[id]);
 }
-const PAGES = { home: () => renderHome(), stocks: () => renderStocks(), sector: () => renderSector(), sectors: () => renderSectors(), industry: () => renderIndustry(), stock: () => renderStock(), analysis: () => renderAnalysis(), analyst: () => renderAnalyst(), value: () => renderValue(), publish: () => renderPublish(), about: () => renderAbout() };
+const PAGES = { home: () => renderHome(), stocks: () => renderStocks(), sector: () => renderSector(), sectors: () => renderSectors(), industry: () => renderIndustry(), stock: () => renderStock(), analysis: () => renderAnalysis(), analyst: () => renderAnalyst(), swarm: () => renderSwarm(), value: () => renderValue(), publish: () => renderPublish(), about: () => renderAbout() };
 const renderPage = () => PAGES[state.screen]();
 // What a page with graphs draws again when the window changes size.
 let redrawPage = null;
@@ -926,8 +933,8 @@ function searchBox() {
     const works = sharedAnalyses().map(lineOf).filter((x) => starts(x.c.name) || plain(x.c.ticker) === low || starts(x.p.name)).sort((a, b) => followed(b.v) - followed(a.v)).slice(0, 5).map(workHit);
     const here = state.order.map((id) => state.companies[id]).filter((c) => plain(c.name).includes(low) || plain(c.ticker).startsWith(low)).map((c) => ({ name: c.name, ticker: c.ticker, cik: c.cik }));
     const list = (companies) => {
-      const kept = hits[at], first = companies.slice(0, 6);
-      hits = q.length > 2 ? [...persons, ...first, ...works] : [...first, ...works, ...persons];
+      const kept = hits[at], swarms = SWARMS.map(swarmNow).filter((s) => starts(s.name) || starts(t('swarmName', { name: s.name }))).map((s) => ({ name: s.name, note: t('swarmTag'), go: () => go('swarm', { id: s.id }) })), first = companies.slice(0, 6);
+      hits = q.length > 2 ? [...swarms, ...persons, ...first, ...works] : [...first, ...works, ...persons, ...swarms];
       at = Math.max(0, hits.findIndex((x) => kept && x.name === kept.name && x.ticker === kept.ticker));
       if (!hits.length) return false;
       show(...hits.map(option));
@@ -2189,7 +2196,7 @@ function renderTornado(c, m, base) {
 }
 
 // ---------- Before publishing: against the market, and the checks (decision 061, review.js) ----------
-const REASONS = ['growth', 'margin', 'ret', 'weights', 'mind'], ALL_REASONS = [...REASONS, 'cash', 'other'];
+const REASONS = ['growth', 'margin', 'ret', 'weights', 'mind'], ALL_REASONS = ['growth', 'margin', 'ret', 'weights', 'range', 'together', 'mind', 'cash', 'other']; // range, together: the AI analysts' (decision 248)
 /** The cash is argued only by who does not take what the filings say. */
 const cashChanged = (c, m) => m.cash.basis === 'own' || (m.cash.basis === 'none' && cashOf(c).n > 0);
 /** What the market price says: the averages of the start that gives the price. Null without a price, or when no start meets it. */
@@ -2467,7 +2474,7 @@ function myPictureUse() {
   if (use === 'none' || (use === 'own' && own)) return use;
   return state.x?.picture ? 'x' : 'none';
 }
-const pictureFor = (p) => (p.id === 'me' ? { x: state.x?.picture, own: state.picture.own, none: null }[myPictureUse()] : DRAWN.has(p.id) ? `pictures/${p.id}.svg` : p.picture ?? null);
+const pictureFor = (p) => (p.id === 'me' ? { x: state.x?.picture, own: state.picture.own, none: null }[myPictureUse()] : p.face ? p.face : DRAWN.has(p.id) ? `pictures/${p.id}.svg` : p.picture ?? null);
 /** The picture over the initials, which show while it loads and when it cannot be read. */
 function pictureImg(p) {
   const src = pictureFor(p);
@@ -2591,10 +2598,10 @@ const outWords = (v, no) => t(`outWhy.${no}`, { date: shortDate(resultsAfter({ d
  */
 const resultDays = (c) => [...(state.covered?.[c.id]?.released ?? []), ...datesOf(c.ticker).filter((d) => d.date < today() || d.actual != null).map((d) => d.date)];
 /** Why an analysis does not count in the middle value on a day, or null. */
-const whyOut = (v, on = today()) => { const c = state.companies[v.company]; return notCounted(v, { days: resultDays(c).filter((d) => d <= on), today: on, farMargins: scenariosOf(v).map((s) => s.path.margin.at(-1)) }); };
+const whyOut = (v, on = today()) => { const c = state.companies[v.company]; return notCounted(v, { days: resultDays(c).filter((d) => d <= on), today: on, retired: analyst(v.analyst)?.state === 'retired', farMargins: scenariosOf(v).map((s) => s.path.margin.at(-1)) }); };
 function consensus(id) {
   const all = latestOfEach(state.social.valuations, id).map((v) => ({ v, r: valuationOf(v), no: whyOut(v) })).filter((x) => x.r.ok), { xs, old } = countedOf(all), out = all.length - xs.length;
-  const avg = analystsMiddle(xs.map((x) => ({ id: x.v.analyst, value: x.r.perShare, ratings: votesOn(x.v) })));
+  const avg = analystsMiddle(xs.map((x) => ({ id: x.v.analyst, swarm: voiceOf(x.v), value: x.r.perShare, ratings: votesOn(x.v) })));
   if (!avg) return { n: xs.length, xs, old, out };
   return { n: xs.length, xs, old, out, value: avg.value, main: analyst(avg.main), date: xs.map((x) => x.v.date).sort().at(-1), lo: Math.min(...xs.map((x) => x.r.perShare)), hi: Math.max(...xs.map((x) => x.r.perShare)) }; // from one analyst's value to another's, not their scenarios (decision 180)
 }
@@ -2646,6 +2653,14 @@ function sortTable(id, cols, rows, { sort, open, first = [], most = Infinity, nu
 const faceLink = (p, alone = false) => el('button', { class: 'face-link', tabindex: alone ? null : '-1', title: t('seeProfile', { name: p.name }), 'aria-label': t('seeProfile', { name: p.name }), onclick: (e) => { e.stopPropagation(); go('analyst', { id: p.id }); } }, avatar(p));
 const analystLink = (p) => (el('button', { class: 'link-btn plain', onclick: (e) => { e.stopPropagation(); go('analyst', { id: p.id }); } }, p.name));
 const aiTag = (p) => (p.ai ? el('span', { class: 'tag' }, t('aiTag')) : null);
+/** An analyst at rest or in trial says so. */
+const stateTag = (p) => (p.ai && p.state && p.state !== 'active' ? el('span', { class: 'tag state', 'data-state': p.state }, t(`manage.tag.${p.state}`)) : null);
+/** A swarm as readers see it, with what its owner changed (decision 252). */
+const swarmNow = (s) => dressedSwarm(s, t(`swarmPages.${s.id}`), state.swarms?.[s.id]);
+const swarmFor = (p) => { const s = swarmOf(p); return s && swarmNow(s); };
+const swarmLink = (s, words = s.name) => el('button', { class: 'link-btn plain', title: t('seeSwarm', { name: s.name }), onclick: (e) => { e.stopPropagation(); go('swarm', { id: s.id }); } }, words);
+/** Under an AI analyst's name: the swarm it is part of, leading to its page. */
+const swarmLine = (p) => { const s = swarmFor(p); return s && el('div', { class: 'small muted' }, swarmLink(s, t('swarmName', { name: s.name }))); };
 const starsText = (r) => { return r.count ? [`${r.average.toFixed(1)} ★`, el('div', { class: 'small muted' }, t('votes', { n: r.count.toLocaleString('en-US') }))] : '–'; };
 const stockLink = (c) => el('button', { class: 'link-btn plain', onclick: () => openCompany(c.id) }, c.name);
 const backTo = (c) => el('button', { class: 'link-btn back', onclick: () => openCompany(c.id) }, `‹ ${c.name}`);
@@ -2850,7 +2865,7 @@ function renderStock() {
     el('div', { class: 'card', id: 'analysts-card' },
       el('div', { class: 'card-head' }, el('h2', {}, t('reviewsTitle', { name: c.name }))), lines.length ? help(t('analystsNote')) : null,
       lines.length ? [priceCall(), sortTable('stock-analysts', [
-        { key: 'name', label: t('colAnalyst'), text: true, by: (x) => x.p.name, cell: (x) => el('div', { class: 'person' }, avatar(x.p), el('div', {}, el('strong', {}, x.p.name), el('div', { class: 'under-tag' }, aiTag(x.p), outTag(x.v)))) },
+        { key: 'name', label: t('colAnalyst'), text: true, by: (x) => x.p.name, cell: (x) => el('div', { class: 'person' }, avatar(x.p), el('div', {}, el('strong', {}, x.p.name), el('div', { class: 'under-tag' }, aiTag(x.p), outTag(x.v)), swarmLine(x.p))) },
         { key: 'popular', label: t('colPopular'), by: (x) => analystWeight(votesOn(x.v)), cell: (x) => starsText(votesOn(x.v)) },
         ...viewCols()], others, { sort: { key: 'popular', dir: -1 }, open: (x) => openValuation(x.v), first: lines.filter((x) => x.p.id === 'me') })] : el('p', { class: 'muted' }, t('reviewsEmpty', { name: c.name }))),
     graphs?.node ?? '',
@@ -2925,8 +2940,8 @@ function importForecast(c, x) {
 /** What an analysis asks, quarter by quarter, all its scenarios together: growth, margin, and the return above the government's rate. */
 function pathOf(vs) {
   const one = (v) => { const xs = scenariosOf(yearly(v)); return Object.fromEntries(KEYS.map((k) => [k, averagePath(xs.map((s) => ({ weight: s.weight, path: k === 'ret' ? eff(s).ret.map((r, q) => r - curveOf(s)[q]) : s.path[k] })), MAX_QUARTERS)])); };
-  const all = vs.map(one);
-  return Object.fromEntries(KEYS.map((k) => [k, all[0][k].map((_, q) => median(all.map((p) => p[k][q])))])); // of several analysts, the middle one in each quarter
+  const all = vs.map((v) => ({ path: one(v), voice: voiceOf(v) }));
+  return Object.fromEntries(KEYS.map((k) => [k, all[0].path[k].map((_, q) => median(voices(all, (x) => x.path[k][q], (x) => x.voice)))])); // of several analysts, the middle one in each quarter
 }
 /** What each graph can be filled with: the middle of the analysts of the stock, each of those the reader may use, and the industry. { analysts, one: [], industry }, each { path, label } or null. */
 function fillsOf(c) {
@@ -3112,7 +3127,7 @@ function stepsCard(v, name) {
         row(t('stepsSum', { name }), (k) => pct1(from(k) + s[k].view + s[k].company), 'total')))));
 }
 /** What each reason of an analysis is called. */
-const reasonName = (k) => (k === 'changed' ? t('whatChanged') : k === 'weights' ? t('whyWeights') : k === 'mind' ? t('whyMind') : k === 'cash' ? t('cashAtHand') : k === 'other' ? t('otherTitle') : t(`inputs.${k}.label`));
+const reasonName = (k) => (k === 'changed' ? t('whatChanged') : k === 'weights' ? t('whyWeights') : k === 'range' ? t('whyRange') : k === 'together' ? t('whyTogether') : k === 'mind' ? t('whyMind') : k === 'cash' ? t('cashAtHand') : k === 'other' ? t('otherTitle') : t(`inputs.${k}.label`));
 const reasonsOf = (v) => ['changed', ...ALL_REASONS].filter((k) => v.why?.[k]);
 const csvFile = (v) => csvName(state.companies[v.company].ticker, analyst(v.analyst).name, v.date);
 /** The analysis as a CSV file (decision 196): what it says, its scenarios, and every quarter of each. */
@@ -3150,7 +3165,7 @@ function renderAnalysis() {
       me && v.shared !== false && r.ok ? shareOnX(v) : '',
       me && (latest.id === v.id || myVersions(c.id).find((y) => seenBy(y) !== 'me')?.id === v.id) ? [linkBtn(v), el('button', { class: 'btn small ghost', id: 'who-sees-it', onclick: () => openAudience(v) }, t('shareButton'))] : ''),
     el('div', { class: 'card' },
-      el('div', { class: 'person' }, faceLink(p), el('div', { style: 'flex:1' }, el('div', { class: 'name' }, analystLink(p), ' ', aiTag(p), me ? seenTag(v) : v.given ? el('span', { class: 'tag' }, t('givenTag')) : null), el('div', { class: 'small muted' }, t('updated', { date: shortDate(v.date) }), p.ai && v.model ? ` ${t('madeBy', { model: v.model })}` : '', ' ', startedFrom(v.from))),
+      el('div', { class: 'person' }, faceLink(p), el('div', { style: 'flex:1' }, el('div', { class: 'name' }, analystLink(p), ' ', aiTag(p), me ? seenTag(v) : v.given ? el('span', { class: 'tag' }, t('givenTag')) : null), swarmLine(p), el('div', { class: 'small muted' }, t('updated', { date: shortDate(v.date) }), p.ai && v.model ? ` ${t('madeBy', { model: v.model })}` : '', ' ', startedFrom(v.from))),
         followBtn(p.id, () => renderAnalysis())),
       me || v.given ? null : stars(v),
       v.summary ? el('p', { class: 'quote', style: 'margin-top:10px' }, v.summary) : null,
@@ -3160,12 +3175,14 @@ function renderAnalysis() {
       el('div', { class: 'res-col yours' },
         el('div', { class: 'label' }, t('valueBy', { name: p.name })),
         el('div', { class: 'res-big num' }, x.value == null ? t('noValue') : money(x.value)),
-        x.range && !x.range.single ? el('div', { class: 'res-sub num' }, t('rangeLine', { range: rangeText(x.range) })) : null,
+        // Each scenario with its weight: the two extremes alone say nothing of how likely they are (decision 247). Of a locked analysis, the range only.
+        !x.range || x.range.single ? null : locked ? el('div', { class: 'res-sub num' }, t('rangeLine', { range: rangeText(x.range) }))
+          : el('div', { class: 'res-sub num', id: 'scenario-chances' }, t('scenarioChances', { list: m.scenarios.map((s, i) => ({ w: s.weight, it: r.items[i] })).filter((y) => y.w > 0 && y.it?.ok).sort((a, b) => a.it.perShare - b.it.perShare).map((y) => `${money(y.it.perShare)} (${y.w}%)`).join(', ') })),
         x.gap == null ? null : el('div', { class: 'res-sub num' }, el('strong', {}, gapTextOf(x.gap))), latest.id === v.id ? writtenWords(v) : null)),
       !locked && c.marketPrice ? el('div', { class: 'res-growth' }, impliedWords(c, m)) : null),
     ...(locked ? [el('div', { class: 'locked', id: 'locked' }, el('p', {}, el('strong', {}, t('lockedTitle', { name: p.name }))), el('p', { class: 'small muted' }, t('lockedText')), followBtn(p.id, () => renderAnalysis()))] : [
       // How the value is made: each scenario's value times its weight, and their sum (decision 181).
-      el('div', { class: 'card', id: 'scenario-sum' }, el('h2', {}, t('scenariosTitle')), help([curveWords(m.scenarios), ' ', sharesWords(c, v), ' ', t(v.cash?.n > 0 ? 'cashCounted' : 'cashNotCounted', { v: money((v.cash?.n ?? 0) / shares) }), v.other?.length ? ` ${t('otherCounted', { list: v.other.map((x) => `${otherName(x)} ${signedMoney(x.n / shares)}`).join(', ') })}` : '']),
+      el('div', { class: 'card', id: 'scenario-sum' }, el('h2', {}, t('scenariosTitle')), help(t('scenariosWide'), [curveWords(m.scenarios), ' ', sharesWords(c, v), ' ', t(v.cash?.n > 0 ? 'cashCounted' : 'cashNotCounted', { v: money((v.cash?.n ?? 0) / shares) }), v.other?.length ? ` ${t('otherCounted', { list: v.other.map((x) => `${otherName(x)} ${signedMoney(x.n / shares)}`).join(', ') })}` : '']),
         el('div', { class: 'calc-wrap' }, el('table', { class: 'calc' }, el('thead', {}, el('tr', {}, el('th', {}, t('sumScenario')), el('th', {}, t('sumValue')), el('th', {}, t('sumWeight')), el('th', {}, t('sumPart')))),
           el('tbody', {}, m.scenarios.map((s, i) => { const it = r.ok ? r.items[i] : null; return el('tr', {}, el('td', {}, s.name), el('td', { class: 'num' }, it?.ok ? money(it.perShare) : t('noValue')), el('td', { class: 'num' }, `${s.weight}%`), el('td', { class: 'num' }, it?.ok ? money(it.share * it.perShare) : '–')); }),
             r.ok ? el('tr', { class: 'total' }, el('td', {}, t('valueBy', { name: p.name })), el('td', {}), el('td', { class: 'num' }, `${sum(m.scenarios.map((s) => s.weight))}%`), el('td', { class: 'num' }, money(r.perShare))) : null))),
@@ -3187,7 +3204,8 @@ function renderAnalyst() {
   const posts = [...gs.filter((g) => own(g.root)).map((g) => g.root), ...analysisPosts().map((g) => g.root).filter(own)].sort((a, b) => b.at.localeCompare(a.at));
   const answers = gs.flatMap((g) => g.replies.filter(own).map((a) => ({ a, root: g.replies.find((x) => x.id === a.to) ?? g.root }))).sort((x, y) => y.a.at.localeCompare(x.a.at));
   // How an AI analyst thinks is open to everyone.
-  if (p.how) views0.how = () => [el('p', {}, t('aiHow', { name: p.name, model: p.model }), ' ', el('button', { class: 'link-btn', onclick: () => toAbout('about-retire') }, t('whyAi'))), ...(p.howNote ? [el('p', { class: 'muted' }, p.howNote)] : []), el('dl', { class: 'how' }, p.how.map(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]))];
+  if (p.guided) views0.how = () => ownWay(p);
+  else if (p.how) views0.how = () => [el('p', {}, t('aiHow', { name: p.name, model: p.model, swarm: swarmFor(p)?.name ?? '' }), ' ', el('button', { class: 'link-btn', onclick: () => toAbout('about-retire') }, t('whyAi'))), ...(p.howNote ? [el('p', { class: 'muted' }, p.howNote)] : []), el('dl', { class: 'how' }, p.how.map(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]))];
   if (state.personAt !== p.id) { state.personAt = p.id; state.personTab = p.ai || me ? 'works' : 'posts'; }
   const views = {
     // On one's own page, the box to write in comes first: it is the way to the first post.
@@ -3206,26 +3224,388 @@ function renderAnalyst() {
   }
   if (me) Object.assign(views, { mine: () => myStocksView(), alerts: () => alertsCards(), settings: () => settingsCards() });
   if (!me) delete views.follows;
-  if (p.ai) { Object.assign(views, views0); }
+  const manages = managesHere(p) && state.asOthers !== p.id;
+  if (manages) views0.manage = () => manageView(p);
+  if (p.ai) Object.assign(views, views0);
+  if (!views[state.personTab]) state.personTab = 'works';
+  // Of an AI analyst: its analyses first, how it thinks, then what it writes (decision 254).
+  const order = me ? ['works', 'mine'] : p.ai ? ['works', 'how', 'manage'] : [], shown = [...order.filter((k) => views[k]), ...Object.keys(views).filter((k) => !order.includes(k))];
   const count = { posts: posts.length, answers: answers.length, works: me ? myWorkIds().length : lines.length, follows: follows.length + (me ? followedWorks().length : 0), mine: mineIds().length, stars: rated.length }, body = el('div', { class: 'person-list', id: 'person-body' }), frame = el('div', {}, body);
   const draw = () => { const x = views[state.personTab](); body.replaceChildren(...[x].flat().filter(Boolean)); frame.className = MY_TABS.includes(state.personTab) && state.personTab !== 'mine' ? 'settings' : 'card'; for (const b of tabs.children) b.setAttribute('aria-selected', String(b.dataset.person === state.personTab)); if (state.personTab === 'mine') drawMyStocks(); showTab(); };
   // On a phone the row of tabs is wider than the screen: the open one is brought into sight.
   const showTab = () => { const on = [...tabs.children].find((b) => b.dataset.person === state.personTab); if (on && tabs.isConnected) tabs.scrollLeft = on.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2; };
-  const tabs = el('div', { class: 'under-tabs', role: 'tablist' }, (me ? ['works', 'mine', ...Object.keys(views).filter((k) => k !== 'works' && k !== 'mine')] : Object.keys(views)).map((k) => el('button', { role: 'tab', 'data-person': k, onclick: () => { state.personTab = k; draw(); if (me) history.replaceState(null, '', `${addressOf('analyst', 'me')}${MY_TABS.includes(k) ? `/${k}` : ''}`); } }, t(me && k === 'works' ? 'myWorks' : `personTabs.${k}`), el('span', { class: 'muted num' }, (me && k === 'alerts' && state.care?.reviews?.list.length) ? ` ${state.care.reviews.list.length}` : count[k] == null ? '' : ` ${count[k]}`))));
+  const tabs = el('div', { class: 'under-tabs', role: 'tablist' }, shown.map((k) => el('button', { role: 'tab', 'data-person': k, onclick: () => { state.personTab = k; draw(); if (me) history.replaceState(null, '', `${addressOf('analyst', 'me')}${MY_TABS.includes(k) ? `/${k}` : ''}`); } }, t(me && k === 'works' ? 'myWorks' : `personTabs.${k}`), el('span', { class: 'muted num' }, (me && k === 'alerts' && state.care?.reviews?.list.length) ? ` ${state.care.reviews.list.length}` : count[k] == null ? '' : ` ${count[k]}`))));
+  // Of an analyst of one's own swarm, the head is open to changes at once (decision 253).
+  if (state.analystDraft && state.analystDraft.id !== p.id) state.analystDraft = null;
+  const mineToo = p.ai && signedIn() && ownsSwarm(swarmOf(p), state.x.handle) && state.shared?.can?.includes('swarm') && (!p.made || managesHere(p)), open = mineToo && state.asOthers !== p.id ? analystHead(p) : null;
   const stat = (n, words) => (n == null ? null : el('span', {}, el('strong', { class: 'num' }, typeof n === 'number' ? n.toLocaleString('en-US') : n), ` ${words}`));
   $('#screen-analyst').replaceChildren(
     el('button', { class: 'link-btn back', onclick: () => go('home') }, `‹ ${t('nav.home')}`),
     el('div', { class: 'card profile' },
-      el('div', { class: 'banner', style: `--own:${p.colour}`, 'aria-hidden': 'true' }),
-      el('div', { class: 'profile-top' }, avatar(p), el('div', { class: 'row' }, me ? (state.x ? el('button', { class: 'btn small ghost', id: 'sign-out', onclick: () => setX(null) }, t('signOut')) : null) : [followBtn(p.id)])),
-      el('h1', {}, p.name, ' ', aiTag(p), reader || me || p.ai ? null : el('span', { class: 'tag' }, t('colAnalyst'))),
+      open?.top ?? [el('div', { class: 'banner', style: `--own:${p.colour}`, 'aria-hidden': 'true' }),
+      el('div', { class: 'profile-top' }, avatar(p), el('div', { class: 'row' }, mineToo ? el('button', { class: 'btn small ghost', id: 'edit-again', onclick: () => { state.asOthers = null; renderAnalyst(); } }, t('analystEdit.back')) : null, me ? (state.x ? el('button', { class: 'btn small ghost', id: 'sign-out', onclick: () => setX(null) }, t('signOut')) : null) : [followBtn(p.id)]))],
+      open?.name ?? el('h1', {}, p.name, ' ', aiTag(p), stateTag(p), reader || me || p.ai ? null : el('span', { class: 'tag' }, t('colAnalyst'))),
       p.handle ? el('div', { class: 'muted small' }, el('a', { href: `https://x.com/${encodeURIComponent(p.handle)}`, target: '_blank', rel: 'noopener noreferrer' }, t('onX', { name: p.realName || `@${p.handle}` })), p.since ? ` · ${t('memberSince', { when: monthYear(p.since) })}` : '') : null,
-      p.bio ? el('p', {}, p.bio) : null,
+      swarmLine(p),
+      open ? open.bio : p.bio ? el('p', {}, p.bio) : null,
       el('div', { class: 'stats' }, stat(p.followers, t('statFollowers', { n: p.followers })), r.count ? stat(`★ ${r.average.toFixed(1)}`, t('ratingsCount', { n: r.count.toLocaleString('en-US') })) : null),
       p.track ? el('p', { class: 'small muted' }, p.track) : null,
       tabs),
     frame);
   draw();
+}
+
+// ---------- The page of a swarm, changed by its owner (decision 252) ----------
+/** The analysts of a swarm, in the order its owner chose. */
+function swarmAnalysts(s) {
+  const its = state.social.analysts.filter((p) => swarmOf(p) === s), order = (state.swarms?.[s.id]?.name ? state.swarms[s.id].analysts : []).map((a) => a.id), at = (p) => { const i = order.indexOf(p.id); return i < 0 ? order.length : i; };
+  return its.map((p, i) => [p, i]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map(([p]) => p);
+}
+/** What the owner changed of one analyst: its name, short line and picture. */
+function swarmDress(p) {
+  const a = state.swarms?.[swarmOf(p)?.id]?.analysts.find((x) => x.id === p.id);
+  return a ? { ...(a.name ? { name: a.name, initials: a.name.slice(0, 2).toUpperCase() } : {}), ...(a.bio ? { bio: a.bio } : {}), ...(a.face ? { face: a.face } : {}), ...(a.colour ? { colour: a.colour } : {}) } : null;
+}
+/** An analyst as it came, before its owner changed it; one created by its owner, as it is. */
+const firstOfAnalyst = (id) => aiOnly.analysts.find((x) => x.id === id) ?? state.social.analysts.find((x) => x.id === id);
+let swarmsHere = Promise.resolve();
+const readSwarms = (which) => (swarmsHere = askSwarms(which));
+async function askSwarms(which) {
+  state.swarmsRead = JSON.stringify(which);
+  const all = Object.keys(which).length ? await fetch(`${API}/api/shared/swarms`).then((r) => (r.ok ? r.json() : null), () => null) : {};
+  if (!all) { state.swarmsRead = null; return; }
+  state.swarms = all;
+  applyShared();
+  drawShared();
+}
+const swarmBanner = (s) => el('div', { class: 'banner', style: `--own:${s.colour}`, 'aria-hidden': 'true' }, s.banner ? el('img', { src: s.banner, alt: '', referrerpolicy: 'no-referrer', onerror: (e) => e.target.remove() }) : null);
+/** The owner may; on the local copy the button also shows to someone not signed in yet, and leads to the sign-in. */
+const mayEditSwarm = (s) => Boolean(state.shared?.can?.includes('swarm')) && (signedIn() ? ownsSwarm(s, state.x.handle) : !API);
+/** Goes to X to sign in, and remembers to come back here: with `fill`, to fill the page from the profile. What was typed waits. */
+function swarmToX(s, fill) { store.set('swarmBack', { id: s.id, fill, draft: state.swarmDraft }); openSignIn({ again: true }); }
+function editSwarm(s) {
+  if (!signedIn()) { toast(t('swarmEdit.signIn', { owner: s.owner })); swarmToX(s, false); return; }
+  const now = swarmNow(s);
+  state.swarmDraft = { id: s.id, name: now.name, bio: now.bio, site: now.site ?? '', colour: now.colour, face: state.swarms?.[s.id]?.face ?? null, banner: now.banner, about: now.about.join('\n\n'),
+    analysts: swarmAnalysts(s).map((p) => ({ id: p.id, name: p.name, bio: p.bio, face: (p.made ? p.face : state.swarms?.[s.id]?.analysts.find((a) => a.id === p.id)?.face) ?? null, colour: state.swarms?.[s.id]?.analysts.find((a) => a.id === p.id)?.colour ?? null })) };
+  renderPage(); window.scrollTo({ top: 0 });
+}
+/** Back from X, signed in: the page one was editing opens again. */
+function backToSwarm() {
+  const b = store.get('swarmBack', null), s = swarmAt(b?.id);
+  store.set('swarmBack', null);
+  if (!s) return;
+  go('swarm', { id: s.id });
+  if (!ownsSwarm(s, state.x?.handle)) { toast(t('swarmEdit.errors.owner', { owner: s.owner })); return; }
+  if (b.draft?.id === s.id) { state.swarmDraft = b.draft; renderPage(); } else editSwarm(s);
+  if (b.fill) fillSwarmFromX(s);
+}
+function fillSwarmFromX(s) {
+  const x = state.x?.page, d = state.swarmDraft;
+  if (!x) { swarmToX(s, true); return; }
+  Object.assign(d, { name: (x.name || d.name).slice(0, SWARM_MOST.name) }, x.bio ? { bio: x.bio.replace(/\s+/g, ' ').slice(0, SWARM_MOST.bio) } : {}, x.site ? { site: x.site } : {}, x.banner ? { banner: x.banner } : {}, state.x.picture ? { face: state.x.picture } : {});
+  renderPage();
+  toast(t(x.bio || x.banner || x.site ? 'swarmEdit.filled' : 'swarmEdit.xNothing', { handle: state.x.handle }));
+}
+/** A picture file cut to a shape from its middle, and made small enough to send. Drawn in the browser: what the file says of place and camera is dropped. */
+async function cutPicture(file, w, h, most) {
+  const img = await createImageBitmap(file), k = Math.min(img.width / w, img.height / h), cv = el('canvas', { width: w, height: h }), g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high';
+  g.drawImage(img, (img.width - w * k) / 2, (img.height - h * k) / 2, w * k, h * k, 0, 0, w, h);
+  for (let q = 0.88; q > 0.2; q -= 0.08) { const s = cv.toDataURL('image/jpeg', q); if (s.length <= most) return s; }
+  throw new Error('too large');
+}
+/** Sends a change of the page of a swarm, whole or of one analyst. Gives null, or the reason in one word. */
+async function tellSwarm(s, what) {
+  let r = null, body = null;
+  try { r = await fetch(`${API}/api/shared/swarm`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': state.x?.session ?? '' }, body: JSON.stringify({ id: s.id, ...what }) }); body = await r.json(); } catch { /* said by the caller */ }
+  if (!r?.ok) return body?.error ?? 'network';
+  const crew = state.swarms?.[s.id]?.crew;
+  state.swarms = { ...state.swarms, [s.id]: { analysts: [], ...body.page, ...(crew ? { crew } : {}) } };
+  if (Object.values(state.crews?.[s.id] ?? {}).some((r) => r.made)) await readMine(); // their names and pictures went to their settings
+  applyShared(); await readShared({ draw: false });
+  return null;
+}
+const swarmWhy = (why, s) => (['name', 'names', 'site', 'picture', 'owner'].includes(why) ? t(`swarmEdit.errors.${why}`, { owner: s.owner }) : t(`tellError.${['signin', 'slow', 'stopped', 'network'].includes(why) ? why : 'refused'}`));
+/** A button that takes a picture file, cut and made small; `use` gets it. */
+function pictureButton(label, use, size, cls = 'btn small ghost') {
+  const f = el('input', { type: 'file', accept: 'image/*', hidden: '', onchange: async () => { if (!f.files[0]) return; try { use(await cutPicture(f.files[0], ...size)); } catch { toast(t('pictureBad')); } f.value = ''; } });
+  return [el('button', { type: 'button', class: cls, onclick: () => f.click() }, label), f];
+}
+/** The head of an analyst's page for its owner: picture, colour, name and short line, changed in place. Save shows once something differs. */
+function analystHead(p) {
+  const s = swarmOf(p), M = SWARM_MOST, first = firstOfAnalyst(p.id), face = p.made ? p.face ?? null : state.swarms?.[s.id]?.analysts.find((a) => a.id === p.id)?.face ?? null;
+  const was = { id: p.id, name: p.name, bio: p.bio, colour: p.colour, face }, d = state.analystDraft ?? { ...was }, w = (k) => t(`analystEdit.${k}`);
+  const top = el('div', {}), bar = el('div', { class: 'row' }), said = el('p', { class: 'swarm-said', role: 'alert' });
+  const save = async () => {
+    const name = d.name.trim(), others = state.social.analysts.filter((x) => swarmOf(x) === s && x.id !== p.id).map((x) => x.name.toLowerCase());
+    const why = !name ? 'name' : others.includes(name.toLowerCase()) ? 'names' : p.made ? (await tellManage(s, { analyst: p.id, set: { name, bio: d.bio, colour: d.colour, face: d.face } })).why : await tellSwarm(s, { analyst: cleanAnalyst({ id: p.id, name: name === first.name ? '' : name, bio: d.bio.trim() === first.bio ? '' : d.bio, colour: d.colour === first.colour ? null : d.colour, face: d.face }) });
+    if (why) { said.textContent = why === 'name' ? t('swarmEdit.errors.analystName') : swarmWhy(why, s); return; }
+    state.analystDraft = null; renderAnalyst(); toast(w('saved'));
+  };
+  const drawBar = () => {
+    const changed = Object.keys(was).some((k) => was[k] !== d[k]);
+    state.analystDraft = changed ? d : null;
+    bar.replaceChildren(...(changed ? [el('button', { type: 'button', class: 'btn small', id: 'analyst-save', onclick: save }, t('swarmEdit.save')), el('button', { type: 'button', class: 'btn small ghost', onclick: () => { state.analystDraft = null; renderAnalyst(); } }, t('swarmEdit.cancel'))]
+      : [el('button', { type: 'button', class: 'btn small ghost', id: 'as-others', onclick: () => { state.asOthers = p.id; renderAnalyst(); } }, w('asOthers'))]));
+  };
+  const colour = el('input', { type: 'color', 'aria-label': w('colour'), title: w('colour') }), banner = el('div', { class: 'banner', style: `--own:${d.colour}` }, el('label', { class: 'colour-pick' }, w('colour'), ' ', colour)), pic = el('div', { class: 'face-pick' });
+  const drawFace = () => pic.replaceChildren(...pictureButton([avatar({ ...first, colour: d.colour, face: d.face }), el('span', { class: 'face-mark', 'aria-hidden': 'true' }, '✎'), el('span', { class: 'sr-only' }, w('face'))], (x) => { d.face = x; drawFace(); drawBar(); }, [160, 160, M.analystFace], 'face-link'));
+  colour.value = d.colour; colour.addEventListener('input', () => { d.colour = colour.value; banner.style.setProperty('--own', d.colour); drawBar(); });
+  const line = (k, most, cls) => { const x = el('input', { type: 'text', class: `in-place ${cls}`, maxlength: String(most), 'aria-label': w(k), title: w(k) }); x.value = d[k]; x.addEventListener('input', () => { d[k] = x.value; said.textContent = ''; drawBar(); }); return x; };
+  drawFace(); drawBar();
+  top.append(banner, el('div', { class: 'profile-top' }, pic, bar));
+  return { top, name: el('div', { class: 'name-line' }, line('name', M.analystName, 'as-name'), aiTag(p), stateTag(p)), bio: [line('bio', M.analystBio, 'as-bio'), el('p', { class: 'small muted' }, w('yours')), said] };
+}
+function renderSwarmEditor(first) {
+  const d = state.swarmDraft, M = SWARM_MOST, w = (k, more) => t(`swarmEdit.${k}`, more), firstOf = firstOfAnalyst;
+  const file = pictureButton;
+  const field = (k, { rows = 0, note = null, type = 'text' } = {}) => { const id = `swarm-${k}`, x = rows ? el('textarea', { id, rows, maxlength: String(M[k]) }) : el('input', { id, type, ...(M[k] ? { maxlength: String(M[k]) } : {}) }); x.value = d[k]; x.addEventListener('input', () => { d[k] = x.value; if (k === 'colour') drawTop(); }); return el('div', { class: 'swarm-field' }, el('label', { for: id }, w(k)), x, note ? el('div', { class: 'small muted' }, note) : null); };
+  const top = el('div', {}), rows = el('div', { class: 'swarm-rows' }), said = el('p', { class: 'swarm-said', role: 'alert' });
+  const drawTop = () => top.replaceChildren(
+    el('div', { class: 'swarm-shot' }, swarmBanner(d), el('div', { class: 'swarm-on-banner row' }, file(w('banner'), (x) => { d.banner = x; drawTop(); }, [1200, 400, M.banner], 'btn small'), d.banner ? el('button', { type: 'button', class: 'btn small', onclick: () => { d.banner = null; drawTop(); } }, w('noBanner')) : null)),
+    el('div', { class: 'profile-top' }, avatar({ ...first, colour: d.colour, initials: d.name.slice(0, 2), face: d.face ?? first.face }), el('div', { class: 'row' }, file(w('face'), (x) => { d.face = x; drawTop(); }, [256, 256, M.face]), d.face ? el('button', { type: 'button', class: 'btn small ghost', onclick: () => { d.face = null; drawTop(); } }, w('again')) : null)));
+  const drawRows = () => rows.replaceChildren(...d.analysts.map((a, i) => {
+    const p = firstOf(a.id), input = (k, most, label) => { const x = el('input', { type: 'text', maxlength: String(most), 'aria-label': label, placeholder: p[k] }); x.value = a[k]; x.addEventListener('input', () => { a[k] = x.value; }); return x; };
+    const move = (by) => { const [x] = d.analysts.splice(i, 1); d.analysts.splice(i + by, 0, x); drawRows(); };
+    return el('div', { class: 'swarm-row', 'data-analyst': a.id }, file([avatar({ ...p, face: a.face }), el('span', { class: 'sr-only' }, w('analystFace', { name: p.name }))], (x) => { a.face = x; drawRows(); }, [160, 160, M.analystFace], 'face-link'),
+      input('name', M.analystName, w('name')), input('bio', M.analystBio, w('bio')),
+      el('div', { class: 'swarm-move' }, el('button', { type: 'button', class: 'btn small ghost', disabled: i ? null : '', 'aria-label': w('up', { name: a.name }), title: w('up', { name: a.name }), onclick: () => move(-1) }, '↑'), el('button', { type: 'button', class: 'btn small ghost', disabled: i < d.analysts.length - 1 ? null : '', 'aria-label': w('down', { name: a.name }), title: w('down', { name: a.name }), onclick: () => move(1) }, '↓')));
+  }));
+  const refuse = (why) => { said.textContent = swarmWhy(why, first); said.scrollIntoView({ block: 'center' }); };
+  const send = async (page) => {
+    said.textContent = '';
+    if (page) { try { page = cleanSwarm(page); } catch (e) { refuse(e.message); return; } }
+    const why = await tellSwarm(first, { page });
+    if (why) { refuse(why); return; }
+    state.swarmDraft = null;
+    renderPage(); window.scrollTo({ top: 0 });
+    toast(w(API ? 'saved' : 'savedHere'));
+  };
+  // Only what differs from the first name, line and picture is sent, so that a later change of the site still shows.
+  const save = () => send({ ...d, analysts: d.analysts.map((a) => { const p = firstOf(a.id); return { id: a.id, ...(a.name.trim() !== p.name ? { name: a.name } : {}), ...(a.bio.trim() !== p.bio ? { bio: a.bio } : {}), ...(a.face ? { face: a.face } : {}), ...(a.colour ? { colour: a.colour } : {}) }; }) });
+  const buttons = () => el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn', 'data-swarm-save': '', onclick: save }, w('save')), el('button', { type: 'button', class: 'btn ghost', onclick: () => { state.swarmDraft = null; renderPage(); window.scrollTo({ top: 0 }); } }, w('cancel')));
+  const reset = el('button', { type: 'button', class: 'link-btn small', onclick: () => { if (reset.dataset.sure) { send(null); return; } reset.dataset.sure = '1'; reset.textContent = w('resetSure'); } }, w('reset')), changedPage = state.swarms?.[first.id]?.name || state.swarms?.[first.id]?.analysts.length;
+  drawTop(); drawRows();
+  $('#screen-swarm').replaceChildren(
+    el('div', { class: 'card swarm-head' }, el('h1', {}, w('title')), buttons()), said,
+    el('div', { class: 'card swarm-x' }, el('div', {}, el('strong', {}, w('quick')), el('div', { class: 'small muted' }, state.x?.page ? w('fromXNote', { handle: state.x.handle }) : `${w('fromXNote', { handle: state.x?.handle ?? first.owner })} ${w('fromXNoteOut')}`)), el('button', { type: 'button', class: 'btn small x-btn', id: 'swarm-from-x', onclick: () => fillSwarmFromX(first) }, w('fromX'))),
+    el('div', { class: 'card profile swarm-top' }, top, field('name'), field('bio'), field('site', { type: 'url' }), field('colour', { type: 'color' }), field('about', { rows: 14, note: w('aboutNote') })),
+    el('div', { class: 'card', id: 'swarm-edit-analysts' }, el('h2', {}, w('analysts')), el('p', { class: 'small muted' }, w('analystsNote')), rows),
+    el('div', { class: 'card swarm-head' }, buttons(), changedPage ? reset : null));
+}
+// ---------- An analyst managed by its owner (decision 255) ----------
+/** What is known of the settings of the analysts of a swarm: all of it for their owner, the open part for others. */
+const crewOf = (sid) => (state.crews?.[sid] ? Object.values(state.crews[sid]) : state.swarms?.[sid]?.crew ?? []);
+const settingsFor = (p) => crewOf(p.swarm).find((r) => r.id === p.id) ?? null;
+/** Over one of the first analysts: its state, and its guidelines when its owner wrote others. */
+function crewDress(p) { const r = settingsFor(p); return r ? { state: r.state, guided: Boolean(r.guide || r.showGuide === false), guide: r.guide, showGuide: r.showGuide, covers: r.covers } : null; }
+/** The analysts created by the owners of the swarms, as people() knows them. */
+const madeAnalysts = () => SWARMS.flatMap((s) => crewOf(s.id).filter((r) => r.made).map((r) => ({ id: r.id, ai: true, made: r.made, swarm: s.id, name: r.name, initials: r.name.slice(0, 2).toUpperCase(), colour: r.colour, bio: r.bio, ...(r.face ? { face: r.face } : {}), model: r.model, state: r.state, guided: true, guide: r.guide, showGuide: r.showGuide, covers: r.covers })));
+/** The analyses the analysts of the swarms sent in, newest first (decision 256): all of them for their owner, those everyone may read for others. */
+function swarmWorks() {
+  const there = new Set(state.social.analysts.map((p) => p.id));
+  return SWARMS.flatMap((s) => {
+    const x = state.crewWorks?.[s.id] ?? state.swarms?.[s.id], list = (x?.works ?? []).filter((v) => there.has(v.analyst) && state.companies[v.company]), had = new Set(), newest = new Set();
+    for (const v of list) { const k = `${v.analyst} ${v.company}`; if (!had.has(k)) newest.add(v.id); had.add(k); }
+    return list.length ? aiWorks(list, x.curves, newest) : [];
+  });
+}
+/** Does the reader manage this analyst? */
+const managesHere = (p) => Boolean(p.ai && signedIn() && state.shared?.can?.includes('manage') && ownsSwarm(swarmOf(p), state.x.handle) && (!p.made || state.crews?.[p.swarm]?.[p.id]));
+/** Sends a change of an analyst. Gives { why } in one word, or { analyst } as it is now. */
+async function tellManage(s, what) {
+  let r = null, body = null;
+  try { r = await fetch(`${API}/api/shared/swarm`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': state.x?.session ?? '' }, body: JSON.stringify({ do: 'manage', id: s.id, ...what }) }); body = await r.json(); } catch { /* said by the caller */ }
+  if (!r?.ok) return { why: body?.error ?? 'network' };
+  if ('key' in body) { state.keys = { ...state.keys }; if (body.key) state.keys[s.id] = { at: body.keyAt, used: null }; else delete state.keys[s.id]; return body; }
+  const list = { ...state.crews?.[s.id] };
+  if (body.analyst) list[body.analyst.id] = body.analyst; else delete list[what.analyst];
+  state.crews = { ...state.crews, [s.id]: list };
+  applyShared(); await readShared({ draw: false });
+  return { analyst: body.analyst };
+}
+const manageWhy = (why, s) => (['guide', 'covers', 'state', 'full'].includes(why) ? t(`manage.errors.${why}`) : why === 'name' ? t('swarmEdit.errors.analystName') : swarmWhy(why, s));
+/** What an analyst covers, in words. */
+function coversWords(c) {
+  if (!c) return null;
+  const names = [...c.fields.map((k) => FIELDS[k]?.name).filter(Boolean), ...c.stocks.map((id) => state.companies[id]?.name ?? id)];
+  return names.length ? `${names.join('; ')}.` : t('manage.coversNone');
+}
+/** How an analyst thinks, when its owner wrote its guidelines: shown, or said to be kept. */
+function ownWay(p) {
+  const mine = managesHere(p), covers = coversWords(p.covers);
+  return [el('p', {}, t('manage.howIntro', { name: p.name, swarm: swarmFor(p)?.name ?? '' }), p.model ? ` ${t('manage.howModel', { model: p.model })}` : ''),
+    mine && !p.showGuide ? el('p', { class: 'small muted' }, t('manage.onlyYou')) : null,
+    ...(!p.guide && mine && p.how ? [el('dl', { class: 'how' }, p.how.map(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]))] : p.guide ? p.guide.split(/\n\s*\n/).map((x) => el('p', { class: 'as-typed' }, x)) : [el('p', { class: 'muted' }, t('manage.kept'))]),
+    covers ? el('dl', { class: 'how' }, el('dt', {}, t('manage.covers')), el('dd', {}, covers)) : null];
+}
+/** The fields to fill in, for a new analyst or one there: { nodes, read }. read() gives the settings, or throws the stocks nobody knows. */
+function settingsForm(r, { first = null } = {}) {
+  const w = (k, more) => t(`manage.${k}`, more), M = MANAGE_MOST, field = (id, label, x, note) => el('div', { class: 'swarm-field' }, el('label', { for: id }, label), x, note ? el('div', { class: 'small muted' }, note) : null);
+  const guide = el('textarea', { id: 'manage-guide', rows: 12, maxlength: String(M.guide), placeholder: w('guideHint') }); guide.value = r.guide || (first ? first.how.filter(([k]) => k !== 'Covers').map(([k, v]) => `${k}: ${v}`).join('\n\n') : '');
+  const asCame = first && !r.guide ? guide.value : null, show = el('input', { type: 'checkbox', id: 'manage-show', checked: r.showGuide });
+  const model = first ? null : el('input', { type: 'text', id: 'manage-model', maxlength: String(M.model), placeholder: w('modelHint') }); if (model) model.value = r.model ?? '';
+  const boxes = Object.entries(FIELDS).map(([k, f]) => [k, el('input', { type: 'checkbox', 'data-field': k, checked: (r.covers?.fields ?? []).includes(k) }), f.name]);
+  const stocks = el('input', { type: 'text', id: 'manage-stocks', placeholder: 'AAPL, KO, NVDA' }); stocks.value = (r.covers?.stocks ?? []).map((id) => state.companies[id]?.ticker ?? id).join(', ');
+  const own = first ? el('input', { type: 'checkbox', id: 'manage-own-covers', checked: !!r.covers }) : null, count = el('p', { class: 'small muted', id: 'manage-count' }), choice = el('div', {});
+  const typed = () => stocks.value.split(/[\s,;]+/).filter(Boolean), found = (x) => state.order.find((id) => state.companies[id].ticker?.toLowerCase() === x.toLowerCase() || id === x.toLowerCase());
+  const covers = () => ({ fields: boxes.filter(([, b]) => b.checked).map(([k]) => k), stocks: [...new Set(typed().map(found).filter(Boolean))] });
+  const draw = () => { choice.hidden = own ? !own.checked : false; const c = covers(); count.textContent = w('count', { n: state.order.filter((id) => coversIt(c, id, codeOf(state.companies[id]))).length, all: state.order.length }); };
+  for (const x of [...boxes.map(([, b]) => b), stocks, own].filter(Boolean)) x.addEventListener('input', draw);
+  choice.append(el('div', { class: 'manage-fields' }, boxes.map(([, b, name]) => el('label', {}, b, ` ${name}`))), field('manage-stocks', w('stocks'), stocks, w('stocksNote')), count);
+  const reviews = REVIEWS.map((k) => el('input', { type: 'radio', name: 'manage-reviews', value: k, checked: (r.reviews ?? 'results') === k }));
+  draw();
+  return {
+    nodes: [
+      field('manage-guide', w('guide'), guide, `${w('guideNote')}${first ? ` ${w('guideEmpty')}` : ''}`), el('label', { class: 'manage-line' }, show, ` ${w('show')}`),
+      el('fieldset', { class: 'manage-set' }, el('legend', {}, w('covers')), own ? [el('p', { class: 'small muted' }, w('coversFirst', { covers: first.how.find(([k]) => k === 'Covers')?.[1] ?? '' })), el('label', { class: 'manage-line' }, own, ` ${w('coversOwn')}`)] : null, choice),
+      el('fieldset', { class: 'manage-set' }, el('legend', {}, w('reviews')), reviews.map((x) => el('label', { class: 'manage-line' }, x, ` ${w(`review.${x.value}`)}`))),
+      model ? field('manage-model', w('model'), model, w('modelNote')) : el('div', { class: 'swarm-field' }, el('strong', {}, w('model')), el('div', {}, w('modelFirst', { model: first.model }))),
+    ],
+    read() {
+      const lost = typed().filter((x) => !found(x));
+      if (lost.length && !(own && !own.checked)) throw new Error(w('stocksLost', { names: lost.join(', ') }));
+      return { ...(guide.value === asCame ? {} : { guide: guide.value }), showGuide: show.checked, covers: own && !own.checked ? null : covers(), reviews: reviews.find((x) => x.checked).value, ...(model ? { model: model.value } : {}) };
+    },
+  };
+}
+/** The part Manage of an analyst's page: its state, how it thinks, what it covers, when it reviews, its model, its log. Only its owner sees it. */
+function manageView(p) {
+  const s = swarmOf(p), r = state.crews?.[s.id]?.[p.id] ?? { id: p.id, state: 'active', showGuide: true }, first = p.made ? null : aiOnly.analysts.find((x) => x.id === p.id), w = (k, more) => t(`manage.${k}`, more);
+  const said = el('p', { class: 'swarm-said', role: 'alert' }), form = settingsForm(r, { first });
+  const tell = async (what, done) => { said.textContent = ''; const x = await tellManage(s, { analyst: p.id, ...what }); if (x.why) { said.textContent = manageWhy(x.why, s); said.scrollIntoView({ block: 'center' }); return; } done(); toast(w('saved')); };
+  const has = (state.crewWorks?.[s.id]?.works ?? []).some((v) => v.analyst === p.id), first1 = r.state === 'trial' && has;
+  const to = async (next) => { if (first1 && !await ask({ title: w('to.active'), text: w('ask.active', { name: p.name }), yes: w('to.active') })) return; if (next !== 'active' && !await ask({ title: w(`to.${next}`), text: w(`ask.${next}`, { name: p.name }), yes: w(`to.${next}`) })) return; await tell({ set: { state: next } }, renderAnalyst); };
+  const drop = async () => { if (await ask({ title: w('drop'), text: w('ask.drop', { name: p.name }), yes: w('drop') })) await tell({ drop: true }, () => go('swarm', { id: s.id })); };
+  const save = async () => { let set; try { set = form.read(); } catch (e) { said.textContent = e.message; return; } await tell({ set }, renderAnalyst); };
+  const when = (iso) => `${shortDate(iso.slice(0, 10))}, ${new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+  return el('div', { class: 'manage' },
+    el('p', { class: 'small muted' }, w('onlyOwner')),
+    el('section', { id: 'manage-state' }, el('h3', {}, w('state')), el('p', {}, el('strong', {}, w(`tag.${r.state}`)), `. ${w(r.made && r.state === 'active' && !has ? 'activeMade' : `means.${r.state}`)}`),
+      el('div', { class: 'row' }, movesFrom(r.state).map((k) => el('button', { type: 'button', class: `btn small${k === 'active' ? '' : ' ghost'}`, 'data-to': k, onclick: () => to(k) }, w(k === 'active' && r.state !== 'trial' ? 'to.again' : `to.${k}`))), r.made && r.state === 'trial' ? el('button', { type: 'button', class: 'btn small ghost', id: 'manage-drop', onclick: drop }, w('drop')) : null)),
+    el('section', {}, el('h3', {}, w('settings')), form.nodes, r.version ? el('p', { class: 'small muted' }, w('version', { n: r.version, date: shortDate(r.versions[0].at.slice(0, 10)) })) : null, said, el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn', id: 'manage-save', onclick: save }, t('swarmEdit.save')))),
+    el('section', { id: 'manage-work' }, el('h3', {}, w('work')), p.made ? doorView(p, s, r) : el('p', {}, w('workFirst'))),
+    el('section', { id: 'manage-log' }, el('h3', {}, w('log')), r.log?.length ? el('ul', { class: 'manage-log' }, r.log.map((x) => el('li', {}, el('span', { class: 'small muted num' }, when(x.at)), ' ', w(`did.${x.what}`, { n: x.n ?? '' })))) : el('p', { class: 'muted' }, w('logNone'))));
+}
+/** The work of an analyst by file: take the work to one's own AI, bring its answer back, see what is to mend, send it in (decision 256). */
+function doorView(p, s, r) {
+  const w = (k, more) => t(`door.${k}`, more);
+  if (movesFrom(r.state).includes('active') && r.state !== 'trial') return el('p', {}, w('rests'));
+  const mine = (state.crewWorks?.[s.id]?.works ?? []).filter((v) => v.analyst === p.id), last = (id) => mine.find((v) => v.company === id), endOf = (id) => state.companies[id].quarters.at(-1).end;
+  const covered = state.order.filter((id) => coversIt(r.covers, id, codeOf(state.companies[id]))), due = (id) => !last(id) || last(id).base.end < endOf(id);
+  if (!covered.length) return el('p', {}, w('nothing'));
+  // Those not done yet first, then those whose company published since, then the others.
+  const rank = (id) => (!last(id) ? 0 : due(id) ? 1 : 2), list = [...covered].sort((a, b) => rank(a) - rank(b)), picked = new Set(list.filter(due).slice(0, 3));
+  const said = el('p', { class: 'swarm-said', role: 'alert' }), result = el('div', { id: 'door-result' }), take = el('button', { type: 'button', class: 'btn small', id: 'door-take' }), copy = el('button', { type: 'button', class: 'btn small ghost', id: 'door-copy' }, w('copy'));
+  const box = el('textarea', { id: 'door-answer', rows: 5, placeholder: w('paste') }), send = el('button', { type: 'button', class: 'btn', id: 'door-send', hidden: '' }), look = el('button', { type: 'button', class: 'btn small', id: 'door-check' }, w('check'));
+  const file = el('input', { type: 'file', accept: '.txt,.json,.md,text/plain,application/json', hidden: '', onchange: async () => { if (!file.files[0]) return; box.value = await file.files[0].text(); file.value = ''; check(); } });
+  const tell = async (what) => {
+    said.textContent = '';
+    let a = null, body = null;
+    try { a = await fetch(`${API}/api/shared/swarm`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': state.x?.session ?? '' }, body: JSON.stringify({ do: 'door', id: s.id, analyst: p.id, ...what }) }); body = await a.json(); } catch { /* said below */ }
+    if (a?.ok) return body;
+    said.textContent = ['answer', 'companies', 'rests'].includes(body?.error) ? w(`errors.${body.error}`) : manageWhy(body?.error ?? 'network', s);
+    return null;
+  };
+  const label = () => { take.textContent = w(picked.size === 1 ? 'take1' : 'take', { n: picked.size }); take.disabled = copy.disabled = !picked.size; };
+  const work = async () => (await tell({ what: 'work', companies: list.filter((id) => picked.has(id)) }))?.text ?? null;
+  take.addEventListener('click', async () => { const x = await work(); if (!x) return; const url = URL.createObjectURL(new Blob([x], { type: 'text/plain;charset=utf-8' })); el('a', { href: url, download: `${p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-work-${today()}.txt` }).click(); setTimeout(() => URL.revokeObjectURL(url), 10000); });
+  copy.addEventListener('click', async () => { const x = await work(); if (!x) return; try { await navigator.clipboard.writeText(x); toast(w('copied')); } catch { said.textContent = w('noCopy'); } });
+  const mend = (xs) => w('mendWords', { list: xs.map((x) => `${x.name || '?'}: ${x.faults.join('; ')}`).join('\n') });
+  const show = (xs) => {
+    const good = xs.filter((x) => !x.faults.length), bad = xs.filter((x) => x.faults.length);
+    result.replaceChildren(...xs.map((x) => el('div', { class: 'door-one', 'data-company': x.company ?? '' }, el('p', {}, el('strong', {}, x.name || '?'), x.faults.length ? el('span', { class: 'tag state' }, w('toMend')) : el('span', { class: 'num' }, ` ${w('worth', { value: money(x.value) })}`)),
+      x.each ? el('p', { class: 'small muted num' }, x.each.map((y) => t('scenarioLine', { name: y.name, value: money(y.value), weight: `${y.weight}%` })).join(' · ')) : null,
+      x.faults.length ? el('ul', { class: 'small' }, x.faults.map((y) => el('li', {}, y))) : null,
+      !x.faults.length && x.look.length ? el('details', { class: 'small' }, el('summary', {}, w('lookAt', { n: x.look.length })), el('ul', {}, x.look.map((y) => el('li', {}, y)))) : null)),
+    bad.length ? el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn small ghost', id: 'door-mend', onclick: async () => { try { await navigator.clipboard.writeText(mend(bad)); toast(w('mendCopied')); } catch { said.textContent = w('noCopy'); } } }, w('mendCopy'))) : el('span', {}));
+    send.hidden = !good.length; send.textContent = w(good.length === 1 ? 'send1' : 'send', { n: good.length });
+  };
+  const check = async () => { send.hidden = true; result.replaceChildren(); if (!box.value.trim()) { said.textContent = w('errors.answer'); return; } look.disabled = true; const x = await tell({ what: 'check', text: box.value }); look.disabled = false; if (x) show(x.looked); };
+  look.addEventListener('click', check);
+  box.addEventListener('input', () => { send.hidden = true; result.replaceChildren(); });
+  send.addEventListener('click', async () => {
+    send.disabled = true; const x = await tell({ what: 'send', text: box.value }); send.disabled = false;
+    if (!x) return;
+    if (!x.sent) { show(x.looked); return; }
+    state.crews = { ...state.crews, [s.id]: { ...state.crews[s.id], [p.id]: x.analyst } }; state.crewWorks = { ...state.crewWorks, [s.id]: x.crewWorks };
+    box.value = ''; applyShared(); await readShared({ draw: false }); state.personTab = 'works'; renderAnalyst(); window.scrollTo({ top: 0 });
+    toast(w(r.state === 'trial' ? 'sentTrial' : 'sent', { n: x.sent.length }));
+  });
+  label();
+  return [el('p', {}, w('intro')),
+    el('h4', {}, w('step1')), el('p', { class: 'small muted' }, w('step1Note', { most: 5 })),
+    el('div', { class: 'manage-fields door-list' }, list.map((id) => { const b = el('input', { type: 'checkbox', 'data-work': id, checked: picked.has(id), onchange: () => { if (b.checked && picked.size >= 5) { b.checked = false; toast(w('most', { most: 5 })); return; } if (b.checked) picked.add(id); else picked.delete(id); label(); } }); return el('label', {}, b, el('span', {}, state.companies[id].name, ' ', el('span', { class: 'small muted' }, !last(id) ? '' : due(id) ? w('newResults') : w('doneOn', { date: shortDate(last(id).date) })))); })),
+    el('div', { class: 'row' }, take, copy),
+    el('h4', {}, w('step2')), el('p', { class: 'small muted' }, w('step2Note')),
+    el('h4', {}, w('step3')), box, el('div', { class: 'row' }, look, el('button', { type: 'button', class: 'btn small ghost', onclick: () => file.click() }, w('open')), file), said, result, el('div', { class: 'row' }, send)];
+}
+/** For the owner of a swarm: the key for a program of one's own, and the connector for an assistant (decisions 257 and 258). */
+function connectCard(s) {
+  const w = (k, more) => t(`connect.${k}`, more), card = el('div', { class: 'card manage', id: 'swarm-connect' }), said = el('p', { class: 'swarm-said', role: 'alert' });
+  const at = API || location.origin, line = (x) => el('code', { class: 'code-line' }, x);
+  const draw = (fresh = null) => {
+    const k = state.keys?.[s.id];
+    const set = async (on) => {
+      if (k && !await ask({ title: w(on ? 'again' : 'withdraw'), text: w('sure'), yes: w(on ? 'again' : 'withdraw') })) return;
+      said.textContent = ''; const x = await tellManage(s, { key: on });
+      if (x.why) { said.textContent = manageWhy(x.why, s); return; }
+      draw(x.key); toast(w(on ? 'made' : 'withdrawn'));
+    };
+    card.replaceChildren(el('h2', {}, w('title')), el('p', {}, w('intro')),
+      el('section', {}, el('h3', {}, w('key')), el('p', {}, k ? `${w('there', { date: shortDate(k.at.slice(0, 10)) })} ${k.used ? w('used', { date: shortDate(k.used.slice(0, 10)) }) : w('unused')}` : w('none')),
+        fresh ? el('div', { id: 'fresh-key' }, el('p', {}, el('strong', {}, w('once'))), line(fresh), el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn small', onclick: async () => { try { await navigator.clipboard.writeText(fresh); toast(w('copied')); } catch { said.textContent = t('door.noCopy'); } } }, w('copy')))) : null,
+        el('div', { class: 'row' }, el('button', { type: 'button', class: k ? 'btn small ghost' : 'btn small', id: 'key-make', onclick: () => set(true) }, w(k ? 'again' : 'make')), k ? el('button', { type: 'button', class: 'btn small ghost', id: 'key-withdraw', onclick: () => set(false) }, w('withdraw')) : null), said),
+      el('section', {}, el('h3', {}, w('assistant')), el('p', {}, w('assistantText')), line(`${at}/api/mcp`), el('ol', { class: 'steps' }, w('assistantSteps').map((x) => el('li', {}, x))), el('p', { class: 'small muted' }, w(API ? 'assistantNote' : 'assistantHere'))),
+      el('section', {}, el('h3', {}, w('program')), el('p', {}, w('programText')), el('ol', { class: 'steps' }, w('programSteps').map((x) => el('li', {}, x))), line(`${API ? '' : `DEANALYST_API=${at} `}node deanalyst-swarm.mjs run 5`), el('div', { class: 'row' }, el('a', { class: 'btn small', href: 'kit/deanalyst-swarm.mjs', download: 'deanalyst-swarm.mjs' }, w('kit')))));
+  };
+  draw();
+  return card;
+}
+/** A new analyst: its name, how it thinks, what it covers. It starts in trial. */
+function newAnalyst(s) {
+  if (!signedIn()) { toast(t('swarmEdit.signIn', { owner: s.owner })); swarmToX(s, false); return; }
+  const w = (k) => t(`manage.${k}`), M = SWARM_MOST, line = (id, label, most, hint) => { const x = el('input', { type: 'text', id, maxlength: String(most), placeholder: hint }); return [x, el('div', { class: 'swarm-field' }, el('label', { for: id }, label), x)]; };
+  const [name, nameField] = line('new-name', t('swarmEdit.name'), M.analystName, w('nameHint')), [bio, bioField] = line('new-bio', t('swarmEdit.bio'), M.analystBio, w('bioHint')), form = settingsForm({ showGuide: false }), said = el('p', { class: 'swarm-said', role: 'alert' });
+  const colour = COLOURS[state.social.analysts.filter((x) => x.made).length % COLOURS.length];
+  const make = async (e) => {
+    e.target.disabled = true; said.textContent = '';
+    let x; try { x = state.social.analysts.some((y) => swarmOf(y) === s && y.name.toLowerCase() === name.value.trim().toLowerCase()) ? { why: 'names' } : await tellManage(s, { make: { name: name.value, bio: bio.value, colour, ...form.read() } }); } catch (err) { said.textContent = err.message; }
+    e.target.disabled = false;
+    if (!x) return;
+    if (x.why) { said.textContent = manageWhy(x.why, s); return; }
+    closeSheet(); go('analyst', { id: x.analyst.id }); $('[data-person="manage"]')?.click(); toast(w('made'));
+  };
+  openSheet(el('div', { class: 'manage', id: 'new-analyst' }, el('h2', {}, w('create')), el('p', {}, w('createNote')), nameField, bioField, form.nodes, said, el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn', id: 'new-make', onclick: make }, w('make')))));
+  name.focus();
+}
+// ---------- One swarm of AI analysts (decision 250) ----------
+/** Who they are, how they work, and all their analyses. Each analyst keeps its own name and page. */
+function renderSwarm() {
+  const first = swarmAt(state.pageId), s = swarmNow(first), its = swarmAnalysts(first);
+  if (state.swarmDraft?.id === s.id) { renderSwarmEditor(first); return; }
+  const lines = sharedAnalyses().filter((v) => swarmOf(analyst(v.analyst)) === first && state.companies[v.company]).map(lineOf), models = [...new Set(its.map((p) => p.model).filter(Boolean))];
+  const stat = (n, words) => el('span', {}, el('strong', { class: 'num' }, n.toLocaleString('en-US')), ` ${words}`);
+  const FIRST = 20, table = (most) => sortTable('swarm-works', [
+    { key: 'name', label: t('rankStock'), text: true, by: (x) => x.c.name, cell: (x) => [el('strong', {}, x.c.name), el('div', { class: 'small muted' }, x.c.ticker)] },
+    { key: 'who', label: t('colAnalyst'), text: true, by: (x) => x.p.name, cell: (x) => el('div', { class: 'person' }, faceLink(x.p), analystLink(x.p)) },
+    ...viewCols()], lines, { sort: { key: 'date', dir: -1 }, open: (x) => openValuation(x.v), most });
+  const works = el('div', {}, table(FIRST)), more = lines.length > FIRST ? el('button', { class: 'btn small ghost', id: 'swarm-all', style: 'margin-top:12px', onclick: () => { works.replaceChildren(table(Infinity)); more.remove(); } }, t('swarmAll', { n: lines.length.toLocaleString('en-US') })) : null;
+  $('#screen-swarm').replaceChildren(
+    el('button', { class: 'link-btn back', onclick: () => go('home') }, `‹ ${t('nav.home')}`),
+    el('div', { class: 'card profile swarm-top' },
+      swarmBanner(s),
+      el('div', { class: 'profile-top' }, avatar(s), el('div', { class: 'row' }, mayEditSwarm(first) ? el('button', { class: 'btn small ghost', id: 'swarm-edit', onclick: () => editSwarm(first) }, t('swarmEdit.open')) : null)),
+      el('h1', {}, s.name, ' ', el('span', { class: 'tag' }, t('swarmTag'))),
+      s.bio ? el('p', {}, s.bio) : null,
+      el('div', { class: 'stats' }, stat(its.filter((p) => !['trial', 'retired'].includes(p.state)).length, t('swarmStats.analysts')), stat(lines.length, t('swarmStats.works')), stat(new Set(lines.map((x) => x.c.id)).size, t('swarmStats.stocks'))),
+      s.about.map((x) => el('p', { class: 'as-typed' }, x)),
+      el('p', { class: 'small about-links' }, models.length ? el('span', { class: 'muted' }, t('swarmModel', { model: models.join(', ') })) : null, s.site ? el('a', { href: s.site, target: '_blank', rel: 'noopener noreferrer' }, new URL(s.site).host) : null, el('button', { class: 'link-btn', onclick: () => toAbout('about-retire') }, t('whyAi')), first.id === '0xhorizon' ? el('button', { class: 'link-btn', onclick: () => toAbout('about-how') }, t('swarmMore')) : null)),
+    el('div', { class: 'card about-card', id: 'swarm-analysts' }, el('div', { class: 'swarm-head' }, el('h2', {}, t('swarmAnalysts')), mayEditSwarm(first) && state.shared.can.includes('manage') ? el('button', { class: 'btn small ghost', id: 'analyst-new', onclick: () => newAnalyst(first) }, t('manage.create')) : null),
+      el('div', { class: 'about-people' }, its.map((p) => el('div', { class: 'about-person', 'data-analyst': p.id, onclick: () => go('analyst', { id: p.id }) }, faceLink(p), el('div', {}, el('strong', {}, analystLink(p)), ' ', stateTag(p), el('p', {}, p.bio)))))),
+    signedIn() && mayEditSwarm(first) && state.shared.can.includes('manage') ? connectCard(first) : '',
+    el('div', { class: 'card', id: 'swarm-works-card' }, el('h2', {}, t('swarmWorks'), ' ', el('span', { class: 'small muted num title-count' }, `(${lines.length.toLocaleString('en-US')})`)), help(t('swarmWorksNote')), priceCall(), works, more));
 }
 const monthYear = (ym) => new Date(`${ym}-15T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 
@@ -3472,7 +3852,7 @@ function salesForecast(c, before, back = 0) {
   if (before && latestOfEach(state.social.valuations, c.id).some((v) => v.began < before && v.date >= before && analyst(v.analyst)?.ai)) needEarlier();
   const xs = latestOfEach(state.social.valuations.filter((v) => v.analyst !== 'me' && (!before || v.date < before)), c.id).filter((v) => !whyOut(v, before || today()))
     .map((v) => ({ v, value: v.base?.recent ? salesAhead(v.base.recent, scenariosOf(v), c.quarters.filter((q) => q.end > v.base.end).length - back) : null })).filter((x) => x.value > 0);
-  return xs.length ? { value: analystsMiddle(xs.map((x) => ({ id: x.v.analyst, value: x.value, ratings: votesOn(x.v) }))).value, xs } : null;
+  return xs.length ? { value: analystsMiddle(xs.map((x) => ({ id: x.v.analyst, swarm: voiceOf(x.v), value: x.value, ratings: votesOn(x.v) }))).value, xs } : null;
 }
 const resultsDay = (x) => (x.due ? t('resultsDue') : t(x.sure ? 'resultsOn' : 'resultsAround', { date: dayMonth(x.date) }));
 const against = (v, base) => { const d = v / base - 1; return Math.abs(d) < 0.0005 ? t('asForecast') : t(d > 0 ? 'aboveForecast' : 'belowForecast', { d: pct(Math.abs(d), 1) }); };
@@ -3665,7 +4045,7 @@ function marketsCard() {
 function reviewChange(k) {
   if (k.value == null) return null;
   const last = [...k.xs].sort((a, b) => a.v.date.localeCompare(b.v.date)).at(-1);
-  const before = analystsMiddle(k.xs.filter((x) => x !== last).map((x) => ({ id: x.v.analyst, value: x.r.perShare, ratings: votesOn(x.v) })));
+  const before = analystsMiddle(k.xs.filter((x) => x !== last).map((x) => ({ id: x.v.analyst, swarm: voiceOf(x.v), value: x.r.perShare, ratings: votesOn(x.v) })));
   return { who: analyst(last.v.analyst), date: last.v.date, change: before ? k.value / before.value - 1 : null };
 }
 function addStock(id) { if (!state.myStocks.includes(id)) { state.myStocks.push(id); store.set('myStocks', state.myStocks); sendStock(id, true); } refreshStocks(); }
@@ -3749,7 +4129,7 @@ function analystsTable() {
   const shared = sharedAnalyses();
   const rows = state.social.analysts.map((p) => { const vs = shared.filter((v) => v.analyst === p.id); return { p, stocks: vs.length, last: vs[0] ?? null, near: closerToday(p.id) }; });
   return sortTable('analysts-table', [
-    { key: 'name', label: t('colAnalyst'), text: true, by: (x) => x.p.name, cell: (x) => el('div', { class: 'person' }, avatar(x.p), el('div', {}, el('strong', {}, x.p.name), ' ', aiTag(x.p), el('div', { class: 'small muted' }, x.p.bio))) },
+    { key: 'name', label: t('colAnalyst'), text: true, by: (x) => x.p.name, cell: (x) => el('div', { class: 'person' }, avatar(x.p), el('div', {}, el('strong', {}, x.p.name), ' ', aiTag(x.p), swarmLine(x.p), el('div', { class: 'small muted' }, x.p.bio))) },
     { key: 'popular', label: t('colPopular'), by: (x) => analystWeight(ratingsOf(x.p)), cell: (x) => starsText(ratingsOf(x.p)) },
     { key: 'near', label: t('colCloser'), wide: true, by: (x) => (x.near.of ? x.near.n / x.near.of : null), cell: (x) => (x.near.of ? t('nOf', x.near) : '–') },
     { key: 'stocks', label: t('colStocks'), wide: true, by: (x) => x.stocks, cell: (x) => String(x.stocks) },
@@ -3884,17 +4264,17 @@ function renderAccount() {
   markAccount();
   renderMine();
 }
-function setX(handle, pass, picture, session, id) {
+function setX(handle, pass, picture, session, id, page) {
   if (!handle && signedIn()) tell({ do: 'signout' }, { quiet: true });
   Object.assign(limited, { own: null, given: [], people: [] }); // what was shared with one person is not for the next one here
   if (!handle && state.x?.pass) fetch(`${API}/api/x/forget`, { headers: { 'x-pass': state.x.pass } }).catch(() => {});
-  state.x = handle ? { handle, ...(pass ? { pass } : {}), ...(picture ? { picture } : {}), ...(session ? { session, id } : {}) } : null;
+  state.x = handle ? { handle, ...(pass ? { pass } : {}), ...(picture ? { picture } : {}), ...(session ? { session, id } : {}), ...(page ? { page } : {}) } : null;
   store.set('x', state.x);
   if (!state.x) { state.care = null; applyShared(); }
   renderAccount(); closeSheet(); go(myTab() ?? state.screen, { id: state.pageId, scroll: false });
 }
-async function openSignIn() {
-  if (signedIn()) { go('settings'); return; }
+async function openSignIn({ again = false } = {}) {
+  if (signedIn() && again !== true) { go('settings'); return; }
   // X shows its sign-in page only for an app registered with it. Until then, say so plainly.
   const ready = await fetch(`${API}/api/x/status`).then((r) => r.json()).then((j) => j.ready === true, () => false);
   if (ready) { location.href = `${API}/api/x/start`; return; }
@@ -3907,7 +4287,7 @@ async function returnFromX() {
   history.replaceState(null, '', `${location.pathname}${location.hash}`);
   if (error) { toast(t(`signInError.${['declined', 'expired', 'notready'].includes(error) ? error : 'failed'}`)); return; }
   const p = await fetch(`${API}/api/x/result?ticket=${encodeURIComponent(ticket)}`).then((r) => (r.ok ? r.json() : null), () => null);
-  if (p?.handle) { setX(p.handle, p.pass, p.picture, p.session, p.id); toast(t('signedInAs', { handle: p.handle })); return true; } else toast(t('signInError.failed'));
+  if (p?.handle) { setX(p.handle, p.pass, p.picture, p.session, p.id, p.page && { ...p.page, name: p.name }); toast(t('signedInAs', { handle: p.handle })); return true; } else toast(t('signInError.failed'));
 }
 // Your own analysis as a post on X (decision 097): a post is proposed, you change it as you like, then X's own page opens with the text
 // ready and you press Post there.
@@ -4054,15 +4434,17 @@ function applyShared(shared = state.shared) {
   if (!shared || !state.social) return;
   if (!signedIn()) Object.assign(limited, { own: null, given: [], people: [] });
   const d = state.shared = movedShared(shared, nowId);
+  if (d.swarms && JSON.stringify(d.swarms) !== state.swarmsRead) readSwarms(d.swarms);
   const me = signedIn() ? state.x.id : null, here = new Set(state.published.filter((v) => v.sent).map((v) => v.id));
   const person = (p) => ({ id: p.id, name: `@${p.handle}`, realName: p.name, handle: p.handle, x: p.handle, initials: p.handle.slice(0, 2).toUpperCase(), colour: COLOURS[Number(p.id.slice(-3).replace(/\D/g, '')) % COLOURS.length], since: p.since, picture: p.picture, bio: '', followers: d.followers[p.id] ?? 0 }), persons = d.people.filter((p) => p.id !== me).map(person);
   const works = d.works.filter((v) => v.analyst !== me && !here.has(v.id)), writers = new Set(d.works.map((v) => v.analyst));
   const rated = (v) => { const [total, n] = d.stars[v.id] ?? [0, 0], own = signedIn() ? state.ratings[v.id] ?? 0 : 0, count = n - (own && n ? 1 : 0); return { ...v, ratings: { count, average: count ? (total - own) / count : 0 } }; };
-  state.social.analysts = [...aiOnly.analysts.map((p) => ({ ...p, followers: d.followers[p.id] ?? 0 })), ...persons.filter((p) => writers.has(p.id))];
+  if (!signedIn()) state.crews = state.crewWorks = null;
+  state.social.analysts = [...aiOnly.analysts.map((p) => ({ ...p, ...swarmDress(p), ...crewDress(p), followers: d.followers[p.id] ?? 0 })), ...madeAnalysts().map((p) => ({ ...p, followers: d.followers[p.id] ?? 0 })), ...persons.filter((p) => writers.has(p.id))];
   const linked = limited.linked ?? [], more = [...limited.people, ...linked.map((y) => y.person)].filter((p, i, xs) => p.id !== me && !persons.some((x) => x.id === p.id) && xs.findIndex((x) => x.id === p.id) === i).map(person);
   state.social.readers = [...persons.filter((p) => !writers.has(p.id)), ...more];
   limited.theirs = [...(limited.given ?? []), ...linked.map((y) => ({ ...y.work, key: y.key }))].filter((v, i, xs) => v.analyst !== me && xs.findIndex((x) => x.id === v.id) === i).map((v) => ({ ...v, shared: false, given: true }));
-  state.social.valuations = [...aiOnly.valuations, ...works].map(rated);
+  state.social.valuations = [...aiOnly.valuations, ...swarmWorks(), ...works].map(rated);
   state.social.posts = d.posts.map((x) => ({ ...x, who: x.who === me && me ? 'me' : x.who, shared: true, likes: likesOf(x.id) }));
   // Stars given to an earlier version of an AI analyst's work count for it.
   const known = new Set(state.social.valuations.map((v) => v.id));
@@ -4088,7 +4470,7 @@ async function readShared({ draw = true } = {}) {
 }
 function drawShared() {
   const at = document.activeElement, busy = [...document.querySelectorAll('main textarea, main input')].some((x) => x === at || (x.tagName === 'TEXTAREA' && x.value));
-  if (!state.social || busy || myTab() || !$('#sheet').hidden || !['home', 'stock', 'analysis', 'analyst'].includes(state.screen)) return;
+  if (!state.social || busy || myTab() || !$('#sheet').hidden || !['home', 'stock', 'analysis', 'analyst', 'swarm'].includes(state.screen) || (state.screen === 'swarm' && state.swarmDraft) || (state.screen === 'analyst' && state.analystDraft)) return;
   renderPage(); renderStrip();
 }
 const moveWork = (w) => ({ ...w, company: nowId(w.company) });
@@ -4104,6 +4486,7 @@ async function readMine() {
   state.likes = new Set(m.likes); state.ratings = m.stars; state.follows = new Set(m.follows);
   store.set('likes', m.likes); store.set('analysisRatings', m.stars); store.set('follows', m.follows);
   state.care = m.moderator ? m : null;
+  state.crews = m.crews ?? null; state.crewWorks = m.crewWorks ?? null; state.keys = m.keys ?? {};
   if (m.stopped) toast(t('tellError.stopped'));
   limited.own = (m.works ?? []).map((w) => ownWork(moveWork(w))); limited.given = (m.theirs?.works ?? []).map(moveWork); limited.people = m.theirs?.people ?? [];
   applyShared();
@@ -4270,26 +4653,31 @@ function worthPart(card) {
     el('p', {}, el('button', { class: 'link-btn', id: 'worth-method', onclick: () => go('method') }, t('about.worthMore'))));
 }
 function renderAbout() {
-  const live = priced() && Object.keys(state.quotes.bySymbol).length > 0, ai = state.social?.analysts.filter((p) => p.ai) ?? [];
+  const live = priced() && Object.keys(state.quotes.bySymbol).length > 0, ai = state.social?.analysts.filter((p) => p.ai && !['trial', 'retired'].includes(p.state)) ?? [];
   const works = state.social?.valuations.filter((v) => analyst(v.analyst).ai && !v.left && state.companies[v.company]) ?? [], paras = (xs) => xs.filter(Boolean).map((p) => el('p', {}, p));
   const list = (xs, tag = 'ul') => el(tag, {}, xs.map((x) => el('li', {}, x)));
   const card = (id, title, ...inside) => el('section', { class: 'card about-card', id }, el('h2', {}, title), inside);
   const part = (title, ...xs) => el('div', { class: 'about-part' }, el('h3', {}, title), paras(xs));
   const pair = (...xs) => el('div', { class: 'about-pair' }, xs);
-  const thinks = (p) => { go('analyst', { id: p.id }); $('[data-person="how"]')?.click(); };
   $('#screen-about').replaceChildren(
     pair(el('section', { class: 'card about-card', id: 'about' }, el('h1', {}, t('aboutTitle')), paras(t('about.what')),
-      el('div', { class: 'about-jumps' }, ['worth', 'analysts', 'join', 'method', 'figures', 'rules', 'you'].map((k) => el('button', { class: 'link-btn', 'data-jump': k, onclick: () => (k === 'method' ? go('method') : $(`#about-${k}`)?.scrollIntoView({ block: 'start' })) }, t(`about.jumps.${k}`))))),
+      el('div', { class: 'about-jumps' }, ['worth', 'analysts', 'join', 'method', 'range', 'figures', 'rules', 'you'].map((k) => el('button', { class: 'link-btn', 'data-jump': k, onclick: () => (k === 'method' ? go('method') : $(`#about-${k}`)?.scrollIntoView({ block: 'start' })) }, t(`about.jumps.${k}`))))),
       card('about-retire', t('about.retireTitle'), paras(t('about.retire')))),
     worthPart(card),
     ai.length ? card('about-analysts', t('about.whoTitle'),
-      paras([t('about.who', { n: ai.length, model: ai[0].model, works: new Set(works.map((v) => `${v.analyst} ${v.company}`)).size, stocks: new Set(works.map((v) => v.company)).size })]),
-      el('div', { class: 'about-people' }, ai.map((p) => el('div', { class: 'about-person', 'data-analyst': p.id }, faceLink(p), el('div', {}, el('strong', {}, analystLink(p)), el('p', {}, p.bio), el('button', { class: 'link-btn small', onclick: () => thinks(p) }, t('about.thinks', { name: p.name })))))),
-      el('div', { class: 'about about-lists' }, el('div', {}, el('h3', {}, t('about.howTitle')), list(t('about.how'), 'ol')), el('div', {}, el('h3', {}, t('about.limitsTitle')), list(t('about.limits'))))) : '',
+      paras([t('about.who'), t('about.whoToday', { swarm: SWARMS.map((s) => swarmNow(s).name).join(', '), n: ai.length, model: ai[0].model, works: new Set(works.map((v) => `${v.analyst} ${v.company}`)).size, stocks: new Set(works.map((v) => v.company)).size })]),
+      el('div', { class: 'swarm-list' }, SWARMS.map(swarmNow).map((s) => el('div', { class: 'person', 'data-swarm': s.id }, el('button', { class: 'face-link', tabindex: '-1', title: t('seeSwarm', { name: s.name }), 'aria-label': t('seeSwarm', { name: s.name }), onclick: () => go('swarm', { id: s.id }) }, avatar(s)), el('div', {}, el('strong', {}, swarmLink(s, t('swarmName', { name: s.name }))), el('div', { class: 'small muted' }, s.bio))))),
+      el('div', { class: 'about-names' }, ai.map((p) => el('span', {}, faceLink(p), analystLink(p)))),
+      el('div', { class: 'about about-lists', id: 'about-how' }, el('div', {}, el('h3', {}, t('about.howTitle', { swarm: swarmNow(SWARMS[0]).name })), list(t('about.how'), 'ol')), el('div', {}, el('h3', {}, t('about.limitsTitle')), list(t('about.limits'))))) : '',
     pair(card('about-join', t('about.joinTitle'), paras([t('about.join')]), list(t('about.joinSteps'), 'ol'), paras([t('about.joinNow')]),
       el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: () => { window.scrollTo({ top: 0 }); $('#company-search')?.focus(); } }, t('inviteButton')))),
       card('about-early', t('about.earlyTitle'), paras(t('about.early')), el('p', { class: 'about-links' }, ourXLink(), ourCodeLink()))),
     methodPart(),
+    card('about-range', t('about.rangeTitle'), paras(t('about.range')),
+      el('div', { class: 'about-pair', style: 'margin-top:12px' },
+        el('div', {}, el('h3', {}, t('about.rangeWeighTitle')), el('dl', { class: 'vars' }, t('about.rangeWeigh').flatMap(([k, x]) => [el('dt', {}, k), el('dd', {}, x)]))),
+        el('div', {}, el('h3', {}, t('about.rangeRulesTitle')), el('ol', { class: 'steps' }, t('about.rangeRules').map((x) => el('li', {}, x))))),
+      paras([t('about.rangeRead')])),
     card('about-figures', t('about.sourcesTitle'), el('div', { class: 'about' },
       part(t('about.figuresTitle'), t('about.figures')),
       part(t('about.pricesTitle'), t('about.prices', { provider: provider.name }), t('keyNote', { provider: provider.name })),
@@ -4669,7 +5057,7 @@ function alertsCards() {
 const AI_FOLLOWS = '2026-12-28';
 function addAiAnalysts(ai) {
   if (!ai) return;
-  state.social.analysts.push(...ai.analysts.map((p) => ({ ...p, model: ai.model })));
+  state.social.analysts.push(...ai.analysts.map((p) => ({ swarm: '0xhorizon', ...p, model: ai.model })));
   earlier.curves = ai.curves;
   const had = new Set(), newest = new Set();
   for (const v of ai.valuations) { const k = `${v.analyst} ${v.company}`; if (!had.has(k) && !v.left) newest.add(v.id); had.add(k); }
@@ -4761,7 +5149,7 @@ async function init() {
   const back = await returnFromX();
   // What people shared is waited for a little; an address that leads to it waits until it is there.
   const first = readShared({ draw: false }).then(() => (back ? firstSteps() : readMine()));
-  await (/^#(analysis\/w-|people\/x-)/.test(location.hash) ? first : Promise.race([first, new Promise((r) => { setTimeout(r, 2500); })]));
+  await (/^#(analysis\/s?w-|people\/(x|an)-)/.test(location.hash) ? first.then(() => swarmsHere) : Promise.race([first, new Promise((r) => { setTimeout(r, 2500); })]));
   const route = () => {
     const [screen, name] = pageAt(location.hash), stock = STOCK_PAGES.includes(screen) && name ? stockAt(state.companies, name) : null;
     if (STOCK_PAGES.includes(screen) && name && !stock) openTyped(screen, name);
@@ -4769,6 +5157,7 @@ async function init() {
   }; // an old address gives way to the new one, so Back does not return to it
   placeMine();
   route();
+  if (back) backToSwarm(); else store.set('swarmBack', null);
   refreshQuotes();
   startAutoRefresh();
   first.then(() => { drawShared(); return publishWaiting(); });
