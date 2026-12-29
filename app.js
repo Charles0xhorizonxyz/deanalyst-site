@@ -14,6 +14,7 @@ import { FIELDS, coversIt } from './fields.js';
 import { VERSION } from './version.js';
 import { placed, stepped } from './order.js';
 import { analysisRows, csvName, csvOf } from './csv.js';
+import { MOST_SCENARIOS, QUARTERS, mainScenario, sideRows, sideTints } from './side.js';
 import { idNow, movedKeys, movedList, movedPosts, movedShared, movedWorks } from './moved.js';
 import { layOver, newerRates, withReviews } from './fresh.js';
 import { curveOn, trackOf } from './track.js';
@@ -1646,15 +1647,18 @@ function renderScenarios() {
       role: 'tab', 'aria-selected': String(i === m.active), 'data-scen': i,
       onclick: () => { m.active = i; renderScenarios(); renderPeriods(); renderDiscount(); update(); },
     }, el('span', { class: 'scen-name' }, x.name), el('span', { class: 'scen-w num' }, `${x.weight}%`))),
-    el('button', { class: 'scen-add', 'aria-label': t('addScenario'), title: t('addScenario'), onclick: () => {
+    m.scenarios.length >= MOST_SCENARIOS ? null : el('button', { class: 'scen-add', 'aria-label': t('addScenario'), title: t('addScenario'), onclick: () => {
       const copy = { name: t('copyOf', { name: s.name }), weight: 0, retMode: s.retMode, rf: s.rf, rfDate: s.rfDate, path: clonePath(s.path) };
       m.scenarios.push(copy); m.active = m.scenarios.length - 1;
       renderScenarios(); renderPeriods(); renderDiscount(); renderImpliedControls(); update();
     } }, '+'));
-  const weight = el('input', { type: 'range', id: 'scen-weight', min: 0, max: 100, step: 5, value: s.weight,
-    oninput: (e) => { s.weight = Number(e.target.value); $('#scen-weight-val').textContent = `${s.weight}%`; update(); } });
-  const name = el('input', { type: 'text', id: 'scen-name', value: s.name, 'aria-label': t('scenarioName'),
-    oninput: (e) => { s.name = e.target.value || '…'; card.querySelector(`[data-scen="${m.active}"] .scen-name`).textContent = s.name; renderDiscount(); renderImpliedControls(); update(); } });
+  const weight = el('input', { type: 'range', id: 'scen-weight', min: 0, max: 100, step: 1, value: s.weight, 'aria-label': t('weight'),
+    oninput: (e) => setWeight(Number(e.target.value), typed) });
+  // Any weight may be typed, also 12.5 (decision 262).
+  const typed = el('input', { type: 'number', id: 'scen-weight-val', class: 'num', min: 0, max: 100, step: 'any', value: s.weight, 'aria-label': `${t('weight')}, %`, oninput: (e) => { if (e.target.value !== '') setWeight(Math.round(clamp(Number(e.target.value), 0, 100) * 100) / 100, weight); }, onblur: (e) => { e.target.value = s.weight; } });
+  function setWeight(x, other) { s.weight = x; other.value = x; card.querySelector(`[data-scen="${m.active}"] .scen-w`).textContent = `${x}%`; update(); }
+  const name = el('input', { type: 'text', id: 'scen-name', maxlength: 40, value: s.name, 'aria-label': t('scenarioName'),
+    oninput: (e) => { s.name = e.target.value || '…'; card.querySelector(`[data-scen="${m.active}"] .scen-name`).textContent = s.name; card.querySelector('details.advanced > summary').textContent = t('moveAll', { name: s.name }); renderDiscount(); renderImpliedControls(); update(); } });
   const shifts = KEYS.map((k) => {
     let snapshot = null;
     const out = el('output', { class: 'slider-val num', id: `shift-${k}-val` }, t('shiftBy', { delta: '0' }));
@@ -1686,7 +1690,7 @@ function renderScenarios() {
         renderScenarios(); renderPeriods(); renderDiscount(); renderImpliedControls(); update();
       } }, t('removeScenario')) : null),
     el('div', { class: 'slider' },
-      el('div', { class: 'slider-head' }, el('label', { for: 'scen-weight' }, t('weight')), el('output', { class: 'slider-val num', id: 'scen-weight-val' }, `${s.weight}%`)),
+      el('div', { class: 'slider-head' }, el('label', { for: 'scen-weight-val' }, t('weight')), el('span', { class: 'slider-val typed-weight' }, typed, ' %')),
       weight),
     el('details', { class: 'advanced', open: true }, el('summary', {}, t('moveAll', { name: s.name })), shifts));
 }
@@ -3197,6 +3201,52 @@ function renderAnalysis() {
 }
 
 // ---------- One person ----------
+/** What the table side by side is made of: { c, scenarios, r, open, draft }. On one's own page a draft that is not saved yet stands for its stock. */
+function sideWorks(p, lines) {
+  const of = (v) => ({ c: state.companies[v.company], scenarios: scenariosOf(yearly(v)), r: valuationOf(v), open: () => openValuation(v) });
+  const xs = p.id !== 'me' ? lines.map((x) => of(x.v)) : myWorkIds().map((id) => {
+    const c = state.companies[id], v = myVersions(id)[0]; if (v && !unsaved(id)) return of(v);
+    const m = modelOn(id); return { c, scenarios: m.scenarios, r: weightedOf(c, m), open: () => go('value', { id }), draft: true };
+  });
+  return xs.filter((x) => x.r.ok).sort((a, b) => a.c.name.localeCompare(b.c.name));
+}
+/** The analyses of one analyst side by side: a column for each stock, a row for each quarter, for growth, margin and discount rate; the scenario of each stock is the reader's choice. */
+function sideView(p, works) {
+  const kept = ((state.side ??= {})[p.id] ??= { pick: {}, out: new Set(), by: 'quarter' }), box = el('div', { id: 'side-by-side' });
+  const picked = (x) => { const i = kept.pick[x.c.id] ?? mainScenario(x.scenarios); return i === 'all' || i < x.scenarios.length ? i : mainScenario(x.scenarios); };
+  const pathsOf = (x) => { const i = picked(x), full = x.scenarios.map((s) => ({ weight: s.weight, path: eff(s) })), extra = x.r.extra ?? 0; return Object.fromEntries(KEYS.map((k) => { const y = i === 'all' ? averagePath(full.map((s) => ({ weight: s.weight, path: s.path[k] })), MAX_QUARTERS) : full[i].path[k]; return [k, k === 'ret' ? y.map((r) => r + extra) : y]; })); };
+  const worth = (x) => { const i = picked(x), it = i === 'all' ? x.r : x.r.items[i]; return it?.ok ? it.perShare : null; }, figure = (v) => signedPct(Math.round(v * 1000) / 1000);
+  const span = (r) => { if (r.ever) return t('side.ever'); if (kept.by === 'year') return r.from === r.to ? t('side.year', { y: r.from + 1 }) : t('side.years', { a: r.from + 1, b: r.to + 1 }); const one = (q) => t('side.quarter', { y: Math.floor(q / 4) + 1, q: (q % 4) + 1 }); return r.from === r.to ? one(r.from) : r.from % 4 === 0 && r.to % 4 === 3 ? (r.to - r.from === 3 ? t('side.year', { y: r.from / 4 + 1 }) : t('side.years', { a: r.from / 4 + 1, b: (r.to + 1) / 4 })) : t('side.span', { a: one(r.from), b: one(r.to) }); };
+  const save = (shown, blocks) => {
+    const rows = [['', ...shown.map((x) => x.c.name)], [t('side.scenario'), ...shown.map((x) => (picked(x) === 'all' ? t('side.all') : x.scenarios[picked(x)].name))], [t('scenarioValue'), ...shown.map((x) => { const v = worth(x); return v == null ? '' : Math.round(v * 100) / 100; })], [t('side.first'), ...shown.map((x) => forecastQ(x.c, 0))], ...blocks.flatMap(({ k, rows: rs }) => [[t(`side.rows.${k}`)], ...rs.map((r) => [span(r), ...r.cells.map((v) => Math.round(v * 10000) / 100)])])];
+    const url = URL.createObjectURL(new Blob([csvOf(rows)], { type: 'text/csv;charset=utf-8' })), a = el('a', { href: url, download: csvName(p.name, 'side-by-side', today()) }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+  };
+  const draw = (focus) => {
+    const old = box.querySelector('.side-wrap'), left = old?.scrollLeft ?? 0, top = old?.scrollTop ?? 0, chosen = box.querySelector('details')?.open, shown = works.filter((x) => !kept.out.has(x.c.id)), paths = shown.map(pathsOf);
+    const blocks = shown.length ? KEYS.map((k) => { const rows = sideRows(paths.map((y) => y[k]), kept.by, figure); return { k, rows, tints: sideTints(rows) }; }) : [];
+    const count = new Map(); for (const x of works) for (const n of new Set(x.scenarios.map((s) => s.name))) count.set(n, (count.get(n) ?? 0) + 1);
+    const everywhere = el('select', { id: 'side-everywhere', onchange: (e) => { const n = e.target.value; for (const x of works) { const i = n === '*' ? 'all' : x.scenarios.findIndex((s) => `=${s.name}` === n); if (i !== -1) kept.pick[x.c.id] = i; } draw('#side-everywhere'); } },
+      el('option', { value: '', disabled: true, selected: true }, t('side.choose')), el('option', { value: '*' }, t('side.all')), [...count].sort((a, b) => b[1] - a[1]).slice(0, 40).map(([n, m]) => el('option', { value: `=${n}` }, `${n} (${m})`)));
+    const by = el('div', { class: 'tabs mode-tabs', role: 'tablist', 'aria-label': t('side.by') }, ['quarter', 'year'].map((k) => el('button', { role: 'tab', id: `side-${k}`, 'aria-selected': String(kept.by === k), onclick: () => { kept.by = k; draw(`#side-${k}`); } }, t(`side.bys.${k}`))));
+    const stocks = el('details', { id: 'side-stocks', open: chosen || null }, el('summary', {}, t('side.stocks', { n: shown.length, all: works.length })),
+      el('div', { class: 'row' }, el('button', { class: 'btn small ghost', id: 'side-every', onclick: () => { kept.out.clear(); draw('#side-every'); } }, t('side.every')), el('button', { class: 'btn small ghost', id: 'side-none', onclick: () => { for (const x of works) kept.out.add(x.c.id); draw('#side-none'); } }, t('side.none'))),
+      el('div', { class: 'side-list' }, works.map((x) => el('label', {}, el('input', { type: 'checkbox', id: `side-in-${x.c.id}`, checked: !kept.out.has(x.c.id), onchange: (e) => { if (e.target.checked) kept.out.delete(x.c.id); else kept.out.add(x.c.id); draw(`#side-in-${x.c.id}`); } }), ` ${x.c.name}`))));
+    const head = (x) => { const i = picked(x), v = worth(x); return el('th', { scope: 'col' }, el('button', { class: 'link-btn plain', onclick: x.open }, x.c.name), x.draft ? el('span', { class: 'tag' }, t('workState.draft')) : null,
+      el('select', { id: `side-of-${x.c.id}`, 'aria-label': t('side.of', { stock: x.c.name }), onchange: (e) => { kept.pick[x.c.id] = e.target.value === 'all' ? 'all' : Number(e.target.value); draw(`#side-of-${x.c.id}`); } }, el('option', { value: 'all', selected: i === 'all' }, t('side.all')), x.scenarios.map((s, j) => el('option', { value: j, selected: i === j }, `${s.name}, ${s.weight}%`))),
+      el('div', { class: 'num' }, v == null ? t('noValue') : money(v)), el('div', { class: 'small muted' }, t('side.from', { q: forecastQ(x.c, 0) }))); };
+    const nameAt = (x, r) => (r.ever ? '' : `, ${forecastQ(x.c, kept.by === 'year' ? r.from * 4 : r.from)}`);
+    box.replaceChildren(
+      el('div', { class: 'card-head' }, el('h2', {}, t('side.title')), help(t('side.help'), t('side.helpRate'), t('side.helpColour'))),
+      el('div', { class: 'row side-tools' }, el('label', {}, t('side.everywhere'), ' ', everywhere), by, el('button', { class: 'btn small ghost', id: 'side-csv', disabled: !shown.length, onclick: () => save(shown, blocks) }, t('exportCsv'))), stocks,
+      shown.length ? el('div', { class: 'calc-wrap side-wrap', tabindex: '0', role: 'region', 'aria-label': t('side.title') }, el('table', { class: 'calc side num' }, el('thead', {}, el('tr', {}, el('th', {}, ''), shown.map(head))),
+        blocks.map(({ k, rows, tints }) => el('tbody', {}, el('tr', { class: 'side-block' }, el('th', { scope: 'rowgroup' }, t(`side.rows.${k}`)), el('td', { colspan: shown.length })),
+          rows.map((r, i) => el('tr', {}, el('th', { scope: 'row' }, span(r)), r.cells.map((v, j) => { const a = tints[i][j]; return el('td', { title: `${shown[j].c.name}${nameAt(shown[j], r)}`, style: Math.abs(a) < 0.08 ? null : `background:color-mix(in srgb, var(--${a > 0 ? 'up' : 'down'}) ${Math.round(Math.abs(a) * 38)}%, transparent)` }, figure(v)); }))))))) : el('p', { class: 'muted' }, t('side.empty')));
+    const now = box.querySelector('.side-wrap'); if (now) { now.scrollLeft = left; now.scrollTop = top; }
+    if (focus) box.querySelector(focus)?.focus({ preventScroll: true });
+  };
+  draw();
+  return box;
+}
 /** A person's page, as on a social network: who they are, their posts, their answers, their analyses (decision 058). */
 function renderAnalyst() {
   const views0 = {}, p = analyst(state.pageId), me = p.id === 'me', reader = isReader(p), r = ratingsOf(p);
@@ -3224,12 +3274,15 @@ function renderAnalyst() {
   }
   if (me) Object.assign(views, { mine: () => myStocksView(), alerts: () => alertsCards(), settings: () => settingsCards() });
   if (!me) delete views.follows;
+  // Side by side: what the reader may read in full, from two stocks on (decision 262).
+  const beside = me || p.ai || state.follows.has(p.id) ? sideWorks(p, lines) : [];
+  if (beside.length > 1) views.side = () => sideView(p, beside);
   const manages = managesHere(p) && state.asOthers !== p.id;
   if (manages) views0.manage = () => manageView(p);
   if (p.ai) Object.assign(views, views0);
   if (!views[state.personTab]) state.personTab = 'works';
   // Of an AI analyst: its analyses first, how it thinks, then what it writes (decision 254).
-  const order = me ? ['works', 'mine'] : p.ai ? ['works', 'how', 'manage'] : [], shown = [...order.filter((k) => views[k]), ...Object.keys(views).filter((k) => !order.includes(k))];
+  const order = me ? ['works', 'side', 'mine'] : p.ai ? ['works', 'side', 'how', 'manage'] : ['posts', 'answers', 'works', 'side'], shown = [...order.filter((k) => views[k]), ...Object.keys(views).filter((k) => !order.includes(k))];
   const count = { posts: posts.length, answers: answers.length, works: me ? myWorkIds().length : lines.length, follows: follows.length + (me ? followedWorks().length : 0), mine: mineIds().length, stars: rated.length }, body = el('div', { class: 'person-list', id: 'person-body' }), frame = el('div', {}, body);
   const draw = () => { const x = views[state.personTab](); body.replaceChildren(...[x].flat().filter(Boolean)); frame.className = MY_TABS.includes(state.personTab) && state.personTab !== 'mine' ? 'settings' : 'card'; for (const b of tabs.children) b.setAttribute('aria-selected', String(b.dataset.person === state.personTab)); if (state.personTab === 'mine') drawMyStocks(); showTab(); };
   // On a phone the row of tabs is wider than the screen: the open one is brought into sight.
