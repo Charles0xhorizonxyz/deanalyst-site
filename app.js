@@ -1388,9 +1388,9 @@ function playable(box) {
 }
 /** Keeps a dragged level where a value exists: the last period continues forever, so there the return stays 3 points above growth, in every scenario that moves. The boxes go further. */
 function limitLevel(m, s, p, k, v) {
-  // Where sales ran away from the year before, a quarter of the first year may go up to four times the latest one.
+  // Any quarter may be dragged up to 300% (decision 270). Where sales ran away from the year before, one of the first year may go further: up to four times the latest one.
   const recent = m.apart && p.start < 4 ? salesBase(company().quarters) : null;
-  const lim = { growth: [-0.5, recent ? (4 * recent[3]) / recent[p.start] - 1 : 1], margin: [-3, 0.9], ret: s.retMode === 'spread' ? [0, 0.4] : [0.01, 0.6] }[k];
+  const lim = { growth: [-0.5, Math.max(3, recent ? (4 * recent[3]) / recent[p.start] - 1 : 0)], margin: [-3, 0.9], ret: s.retMode === 'spread' ? [0, 0.4] : [0.01, 0.6] }[k];
   let [lo, hi] = lim;
   if (p === m.periods.at(-1) && k !== 'margin') {
     const moving = m.together ? m.scenarios : [s], room = Math.max(0, Math.min(...moving.map((x) => eff(x).ret.at(-1) - x.path.growth.at(-1))) - 0.03), now = s.path[k][p.start];
