@@ -1388,3 +1388,6 @@ table.side .side-block td { background: var(--card); }
 .strip-head .key.gov-line { border-top: 2px dashed #6F7B95; } .strip-head .key.yield { border-top: 2px dotted #1F7A6B; } .strip-head .key.look { border-top: 3px dashed var(--down); }
 .curve-show { font-weight: 700; } .curve-show[aria-pressed=true] { color: var(--down); }
 .tag.in-use { margin-left: 6px; }
+/* A short list does not scroll by itself: the finger moves the row of cards, not what is inside one (decision 303). */
+.short-box.card { overflow: hidden; overflow: clip; }
+.home-lists.top-lists, #screen-home #results { overscroll-behavior-x: contain; }
