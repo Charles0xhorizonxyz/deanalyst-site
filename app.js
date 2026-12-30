@@ -4566,6 +4566,34 @@ for (const x of ['touchend', 'touchcancel']) document.addEventListener(x, (e) =>
 // The same for the mouse and the keys on the sliders at the top.
 document.addEventListener('input', (e) => { if (e.target.closest?.('#first')) slidAt = Date.now(); }, true);
 document.addEventListener('scroll', (e) => { if (e.target.matches?.(SLIDING)) slidAt = Date.now(); }, { passive: true, capture: true });
+/** A row of cards that slides with the mouse as it does under a finger: dragged sideways, or by the arrow at the end that hides more (founder, decision 311). */
+function slideRow(row) {
+  const cards = () => [...row.children], room = () => row.scrollWidth - row.clientWidth;
+  const step = (way) => { const [a, b] = cards(); row.scrollBy({ left: way * (b ? b.offsetLeft - a.offsetLeft : row.clientWidth), behavior: 'smooth' }); };
+  const arrow = (way, name) => el('button', { class: `slide-go ${name}`, type: 'button', hidden: true, title: t(name === 'back' ? 'slideBack' : 'slideOn'), 'aria-label': t(name === 'back' ? 'slideBack' : 'slideOn'), onclick: () => step(way) }, way < 0 ? '‹' : '›');
+  const back = arrow(-1, 'back'), on = arrow(1, 'on');
+  const mark = () => { back.hidden = row.scrollLeft < 2; on.hidden = room() - row.scrollLeft < 2; row.classList.toggle('slides', room() > 1); };
+  row.addEventListener('scroll', mark, { passive: true });
+  new ResizeObserver(mark).observe(row);
+  row.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || room() < 2) return;
+    const from = e.clientX, left = row.scrollLeft, over = new AbortController(), listen = (type, f) => window.addEventListener(type, f, { signal: over.signal });
+    let moved = false;
+    const end = () => {
+      over.abort(); if (!moved) return;
+      slideHeld = false; slidAt = Date.now();
+      // It comes to rest at the start of the nearest card, as on a phone. A drag is no press on the line it began on.
+      const first = cards()[0].offsetLeft, at = Math.min(room(), cards().map((x) => x.offsetLeft - first).reduce((a, b) => (Math.abs(b - row.scrollLeft) < Math.abs(a - row.scrollLeft) ? b : a)));
+      row.scrollTo({ left: at, behavior: 'smooth' });
+      setTimeout(() => row.classList.remove('dragged'), 400);
+      const stop = (x) => { x.preventDefault(); x.stopPropagation(); };
+      window.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', stop, true), 0);
+    };
+    listen('pointermove', (x) => { if (!moved && Math.abs(x.clientX - from) < 6) return; if (!moved) { moved = slideHeld = true; row.classList.add('dragged'); } row.scrollLeft = left - (x.clientX - from); });
+    listen('pointerup', end); listen('pointercancel', end); listen('blur', end);
+  });
+  return el('div', { class: 'slide-row' }, row, back, on);
+}
 const waiting = new Map();
 function whenAtRest(name, draw) {
   if (!slideHeld && Date.now() - slidAt > 350) return false;
@@ -4589,7 +4617,7 @@ function renderHome() {
     firstCard(),
     // The market of the day at the top, then the stocks the analysts cover (founder, decisions 196 and 197).
     priced() ? marketsCard() : '',
-    el('div', { class: 'home-lists top-lists' }, lists.slice(0, TOP)),
+    slideRow(el('div', { class: 'home-lists top-lists' }, lists.slice(0, TOP))),
     resultsCards(), // what is due and what came out, still over the stocks (founder, decision 290)
     el('div', { class: 'home-stocks' }, stocksCard()),
     topAnalysesCard(),

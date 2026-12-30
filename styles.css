@@ -684,6 +684,7 @@ table.sortable td { vertical-align: middle; }
 #stocks-table td:nth-child(-n+2) { white-space: nowrap; }
 .size { white-space: nowrap; }
 #all-stocks .filters { display: flex; }
+@media (min-width: 701px) { #all-stocks .filters { min-width: 0; } #all-stocks .filters select { min-width: 0; flex: 0 1 auto; } #all-stocks #see-all-top { flex: none; } } /* narrower beside the pinned list, never under it (decision 311) */
 .see-all { margin-top: 12px; text-align: center; }
 #other-stocks { margin-top: 20px; }
 /* The place of a stock in the order shown. */
@@ -736,6 +737,7 @@ table.sortable .left { text-align: left; }
 .work-by .avatar { width: 28px; height: 28px; font-size: .7rem; }
 .gold { color: var(--brass); }
 .work-gap { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.work-gap { flex-wrap: wrap; } .work-gap .meter { flex-wrap: wrap; min-width: 0; }
 .meter { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
 .m-track { position: relative; width: 110px; height: 10px; border-radius: 5px; background: #E9ECF3; overflow: hidden; }
 .m-fill { position: absolute; top: 0; bottom: 0; }
@@ -1285,7 +1287,14 @@ table.side .side-block td { background: var(--card); }
 .period-tools .btn:disabled, .period-edit .btn:disabled { opacity: .4; cursor: default; }
 
 /* The five short lists over the stocks: one row, which slides sideways where five do not fit (decision 289). */
-.home-lists.top-lists { flex-wrap: nowrap; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; margin-bottom: 14px; }
+.home-lists.top-lists { flex-wrap: nowrap; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-bottom: 14px; }
+/* With a mouse: dragged sideways, or by an arrow at the end that hides more (decision 311). */
+.slide-row { position: relative; }
+.top-lists.slides { cursor: grab; }
+.top-lists.dragged { cursor: grabbing; scroll-snap-type: none; user-select: none; } .top-lists.dragged * { cursor: grabbing; }
+.slide-go { position: absolute; z-index: 3; top: calc(50% - 24px); width: 34px; height: 34px; padding: 0 0 3px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--indigo); font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgb(0 0 0 / .16); }
+.slide-go.back { left: -10px; } .slide-go.on { right: -6px; } .slide-go:hover { background: #E8ECF7; } .slide-go[hidden] { display: none; }
+@media (hover: none), (max-width: 700px) { .slide-go { display: none; } }
 .home-lists.top-lists .short-box { flex: 1 0 236px; margin-bottom: 0; --py: 6px; --px: 12px; scroll-snap-align: start; }
 .home-lists.top-lists .short-box.card > h2:first-child { margin-bottom: 4px; padding: 7px 34px 7px var(--px); min-height: 0; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home-lists.top-lists .short-box.card:has(> h2:first-child) > .help { top: 4px; right: 6px; }
@@ -1319,7 +1328,6 @@ table.side .side-block td { background: var(--card); }
   #screen-home #results { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-right: -14px; padding-right: 14px; }
   #screen-home #results .short-box { flex: 0 0 90%; scroll-snap-align: start; }
 }
-@media (min-width: 1330px) { .home-lists.top-lists { overflow-x: visible; } }
 @media (min-width: 701px) and (max-width: 1250px) { #all-stocks .filters select { flex-basis: 128px; width: 128px; } #all-stocks > .card-head:first-child { padding-right: calc(var(--px) + 40px); } .market-bar .tile .small { display: none; } }
 /* The result: the cash, and under each stretch of years what it puts in the value of a share (decision 293). */
 .legend .sw.day { background: #C3D0EC; } .fc-chart .b-day { fill: #C3D0EC; } .legend .sw.past-cash { background: #7D8597; }
