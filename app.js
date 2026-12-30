@@ -4491,11 +4491,78 @@ function startCard() {
                 error ? el('p', { class: 'small setup-error', role: 'alert' }, t(`keyError.${error}`, { provider: name })) : null)),
             el('p', { class: 'small muted' }, t(API ? 'setupKept' : 'setupKeptLocal', { provider: name }), ' ', t('startWhy', { provider: name }))])));
 }
+// ---------- The first thing one meets: the calculation itself (founder, decision 306) ----------
+/** Well-known companies for a first try, and the three figures as one moved them, in points of a hundred. */
+const FIRST = ['coca-cola', 'apple', 'mcdonalds', 'microsoft', 'nvidia', 'walmart', 'netflix', 'nike'];
+const first = { id: null, by: { growth: 0, margin: 0, ret: 0 } };
+/** The start of a stock with one's three figures: the growth of the first 10 years, the cash margin and the return of all years. */
+function firstModel(c) {
+  const m = newModel(c), { growth, margin, ret } = first.by;
+  for (const s of m.scenarios) s.path = { growth: s.path.growth.map((x, q) => (q < 40 ? x + growth : x)), margin: s.path.margin.map((x) => x + margin), ret: s.path.ret.map((x) => x + ret) };
+  return m;
+}
+/** Into one's own analysis with them: the whole calculation. What stood there stays one Undo away. */
+function openFirst(c) {
+  if (Object.values(first.by).some(Boolean)) {
+    const old = modelOn(c.id), m = firstModel(c), before = weightedOf(c, old), after = weightedOf(c, m);
+    Object.assign(m, { shares: old.shares, cash: old.cash, other: old.other, start: old.start });
+    m.past = { key: planKey(m), value: after.ok ? after.perShare : null, stack: [...(old.past?.stack ?? []), planKey(old)] };
+    m.move = after.ok && before.ok ? after.perShare - before.perShare : null;
+    state.models[c.id] = m;
+    keepDraft(c, m);
+  }
+  startWork(c.id);
+  toast(t('firstOpened'));
+}
+function firstCard() {
+  const ids = FIRST.filter((id) => state.companies[id] && !state.companies[id].blank);
+  if (!ids.length) return '';
+  const small = store.get('firstClosed', false), head = el('h1', {}, t('firstTitle'));
+  const fold = (to) => () => { store.set('firstClosed', to); renderHome(); };
+  if (small) return el('section', { class: 'first closed', id: 'first' }, head, el('button', { class: 'btn small', id: 'first-show', onclick: fold(false) }, t('firstShow')));
+  if (!ids.includes(first.id)) first.id = ids[0];
+  const bill = el('div', { class: 'first-bill num' }), says = {}, sliders = {}, c = () => state.companies[first.id];
+  const draw = () => {
+    const m = firstModel(c()), s = m.scenarios[0], res = weightedOf(c(), m), e = eff(s), split = splitParts(c(), m, res), price = c().marketPrice > 0 ? c().marketPrice : null;
+    const shown = { growth: first10(s.path.growth), margin: first10(s.path.margin), ret: first10(e.ret) };
+    for (const k of KEYS) { says[k].textContent = signedPct(shown[k]); sliders[k].setAttribute('aria-valuetext', signedPct(shown[k])); }
+    const part = (a, b) => sum((split?.parts ?? []).filter((x) => x.from >= a && x.from < b).map((x) => x.v)), rest = sum((split?.parts ?? []).filter((x) => x.from == null).map((x) => x.v));
+    const line = (k, v, cls) => el('div', { class: `first-line${cls ? ` ${cls}` : ''}` }, el('span', {}, k), el('strong', {}, v));
+    const same = !Object.values(first.by).some(Boolean), gap = price && res.ok ? marketGap(price, res.perShare) : null;
+    bill.replaceChildren(...(res.ok ? [line(t('firstNear'), money(part(0, 40))), line(t('firstMid'), `+ ${money(part(40, 120))}`), line(t('firstFar'), `+ ${money(part(120, Infinity))}`), ...(Math.abs(rest) > 0.005 ? [line(t('firstCash'), `+ ${money(rest)}`)] : []),
+      line(t('firstSum', { name: c().name }), `= ${money(res.perShare)}`, 'total')] : [el('p', {}, t('noValue'))]),
+      el('p', { class: 'small first-says' }, !res.ok ? '' : !price ? t('firstNoPrice') : same ? t('firstSame', { price: money(price) }) : t('firstGap', { price: money(price), gap: gapWords(gap) })));
+  };
+  const slide = (k) => {
+    says[k] = el('output', { class: 'num', for: `first-${k}` });
+    sliders[k] = el('input', { type: 'range', id: `first-${k}`, step: 0.25, oninput: (e) => { first.by[k] = Number(e.target.value) / 100; draw(); } });
+    return el('div', { class: 'first-slide' }, el('label', { for: `first-${k}` }, lineMark(k), t(`firstAsk.${k}`)), says[k], sliders[k]);
+  };
+  const rows = KEYS.map(slide);
+  // How far each may go: some cash is left, and the return stays above the growth that goes on for ever.
+  const limits = () => {
+    const m = newModel(c()), s = m.scenarios[0], e = eff(s), low = Math.min(...s.path.margin), room = Math.min(...e.ret) - s.path.growth.at(-1) - 0.02;
+    const ends = { growth: [-10, 15], margin: [Math.max(-20, -Math.floor((low - 0.01) * 100)), 20], ret: [Math.max(-3, -Math.floor(room * 400) / 4), 6] };
+    for (const k of KEYS) { sliders[k].min = Math.min(0, ends[k][0]); sliders[k].max = ends[k][1]; first.by[k] = clamp(first.by[k], sliders[k].min / 100, sliders[k].max / 100); sliders[k].value = first.by[k] * 100; }
+  };
+  const pick = el('select', { id: 'first-stock', 'aria-label': t('firstStock'), onchange: (e) => { first.id = e.target.value; first.by = { growth: 0, margin: 0, ret: 0 }; limits(); draw(); } }, ids.map((id) => el('option', { value: id, selected: id === first.id }, state.companies[id].name)));
+  limits(); draw();
+  return el('section', { class: 'first', id: 'first', 'aria-label': t('firstTitle') },
+    el('div', { class: 'first-words' }, head, el('p', {}, t('firstText')), el('p', {}, t('firstText2')),
+      el('div', { class: 'first-ways' }, el('button', { class: 'btn', id: 'first-open', onclick: () => openFirst(c()) }, t('firstOpen')),
+        el('button', { class: 'link-btn', id: 'first-why', onclick: () => { go('about'); setTimeout(() => $('#about-worth')?.scrollIntoView({ block: 'start' }), 60); } }, t('firstWhy')))),
+    el('div', { class: 'first-try' }, el('div', { class: 'first-pick' }, el('label', { for: 'first-stock' }, t('firstTry')), pick), el('div', { class: 'first-two' }, el('div', {}, rows), bill)),
+    el('button', { class: 'first-close', id: 'first-close', title: t('firstClose'), 'aria-label': t('firstClose'), onclick: fold(true) }, '×'));
+}
 /** A row of cards under the finger, or still gliding, is not drawn again: that would stop it halfway. What is to be drawn waits until it rests (founder, decision 304). */
-const SLIDING = '.top-lists, #results, #all-stocks .filters';
-let slideHeld = false, slidAt = 0;
-document.addEventListener('touchstart', (e) => { slideHeld = !!e.target.closest?.(SLIDING); }, { passive: true, capture: true });
-for (const x of ['touchend', 'touchcancel']) document.addEventListener(x, (e) => { if (!e.touches.length) slideHeld = false; }, { passive: true, capture: true });
+const SLIDING = '.top-lists, #results, #all-stocks .filters, #first input';
+let slideHeld = false, slideMoved = false, slidAt = 0;
+document.addEventListener('touchstart', (e) => { slideHeld = !!e.target.closest?.(SLIDING); slideMoved = false; }, { passive: true, capture: true });
+document.addEventListener('touchmove', () => { slideMoved = slideHeld; }, { passive: true, capture: true });
+// Let go after a move, the row has still to settle: the time counts from here, also when the phone was too busy to say that it moved.
+for (const x of ['touchend', 'touchcancel']) document.addEventListener(x, (e) => { if (e.touches.length) return; if (slideHeld && slideMoved) slidAt = Date.now(); slideHeld = false; }, { passive: true, capture: true });
+// The same for the mouse and the keys on the sliders at the top.
+document.addEventListener('input', (e) => { if (e.target.closest?.('#first')) slidAt = Date.now(); }, true);
 document.addEventListener('scroll', (e) => { if (e.target.matches?.(SLIDING)) slidAt = Date.now(); }, { passive: true, capture: true });
 const waiting = new Map();
 function whenAtRest(name, draw) {
@@ -4513,10 +4580,11 @@ function renderHome() {
     ? [shortBox('rank-under', t('rankUnderTitle'), under.map(gapRow), t('rankNote', { provider: provider.name })), shortBox('rank-over', t('rankOverTitle'), over.map(gapRow), t('rankNote', { provider: provider.name }))]
     : [];
   // A key being typed in the welcome is not lost when the page is drawn again.
-  const typing = document.activeElement?.id === 'start-key', start = startCard();
+  const typing = document.activeElement?.id === 'start-key', start = startCard(), onFirst = document.activeElement?.closest?.('#first') ? document.activeElement.id : null;
   // The short lists: five over the stocks, in one row that slides on a small screen; the others lower down (founder, decision 289). A row stays where the hand left it.
   const lists = [...ranks, ...sideBoxes()], TOP = 5, slid = ['.top-lists', '#results', '#all-stocks .filters'].map((x) => [x, $(x)?.scrollLeft ?? 0]);
   $('#screen-home').replaceChildren(
+    firstCard(),
     // The market of the day at the top, then the stocks the analysts cover (founder, decisions 196 and 197).
     priced() ? marketsCard() : '',
     el('div', { class: 'home-lists top-lists' }, lists.slice(0, TOP)),
@@ -4531,6 +4599,7 @@ function renderHome() {
     talkCard({ kind: 'all' }));
   for (const [x, left] of slid) if (left && $(x)) $(x).scrollLeft = left;
   if (typing) $('#start-key')?.focus({ preventScroll: true });
+  if (onFirst) $(`#${onFirst}`)?.focus({ preventScroll: true });
 }
 
 // ---------- X: sign in, share, follow ----------

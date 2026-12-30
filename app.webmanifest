@@ -2,7 +2,7 @@
   "id": "/",
   "name": "DeAnalyst",
   "short_name": "DeAnalyst",
-  "description": "Stock analysis talk",
+  "description": "Value stocks yourself",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

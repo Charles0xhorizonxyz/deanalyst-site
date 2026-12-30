@@ -1285,7 +1285,7 @@ table.side .side-block td { background: var(--card); }
 .period-tools .btn:disabled, .period-edit .btn:disabled { opacity: .4; cursor: default; }
 
 /* The five short lists over the stocks: one row, which slides sideways where five do not fit (decision 289). */
-.home-lists.top-lists { flex-wrap: nowrap; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; margin-bottom: 14px; }
+.home-lists.top-lists { flex-wrap: nowrap; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; margin-bottom: 14px; }
 .home-lists.top-lists .short-box { flex: 1 0 236px; margin-bottom: 0; --py: 6px; --px: 12px; scroll-snap-align: start; }
 .home-lists.top-lists .short-box.card > h2:first-child { margin-bottom: 4px; padding: 7px 34px 7px var(--px); min-height: 0; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home-lists.top-lists .short-box.card:has(> h2:first-child) > .help { top: 4px; right: 6px; }
@@ -1316,7 +1316,7 @@ table.side .side-block td { background: var(--card); }
 #screen-home #results .short-box.card > h2:first-child { margin-bottom: 4px; padding: 7px 34px 7px var(--px); min-height: 0; font-size: .95rem; }
 #screen-home #results .short-box.card:has(> h2:first-child) > .help { top: 4px; right: 6px; }
 @media (max-width: 700px) {
-  #screen-home #results { display: flex; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin-right: -14px; padding-right: 14px; }
+  #screen-home #results { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-right: -14px; padding-right: 14px; }
   #screen-home #results .short-box { flex: 0 0 90%; scroll-snap-align: start; }
 }
 @media (min-width: 1330px) { .home-lists.top-lists { overflow-x: visible; } }
@@ -1391,3 +1391,25 @@ table.side .side-block td { background: var(--card); }
 /* A short list does not scroll by itself: the finger moves the row of cards, not what is inside one (decision 303). */
 .short-box.card { overflow: hidden; overflow: clip; }
 .home-lists.top-lists, #screen-home #results { overscroll-behavior-x: contain; }
+/* The first thing one meets: the calculation itself (decision 306). */
+.first { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 18px 34px; align-items: center; margin-bottom: 14px; padding: 20px 26px; border-radius: var(--radius); background: var(--indigo); color: #fff; }
+.first h1 { margin: 0 0 8px; font-size: 1.75rem; line-height: 1.2; color: #fff; }
+.first p { margin: 0 0 8px; color: #DCE3F5; }
+.first-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 12px; }
+.first .btn { background: #fff; color: var(--indigo); border-color: #fff; }
+.first .link-btn { color: #fff; }
+.first-close { position: absolute; top: 8px; right: 10px; width: 30px; height: 30px; border: 0; background: none; color: #C9D2EA; font-size: 1.25rem; line-height: 1; cursor: pointer; }
+.first-try { padding: 12px 16px; border-radius: 12px; background: rgba(255,255,255,.09); }
+.first-pick { display: flex; align-items: center; gap: 10px; margin: 0 20px 10px 0; font-weight: 600; }
+.first-pick select { color: var(--ink); background: #fff; }
+.first-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 28px; }
+.first-slide { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 10px; margin-bottom: 10px; font-size: .9rem; }
+.first-slide output { font-weight: 700; font-size: 1.05rem; }
+.first-slide input { grid-column: 1 / -1; width: 100%; accent-color: #A9C1F5; color-scheme: light; }
+.first-slide .line-mark { background: #fff; color: var(--indigo); }
+.first-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.18); font-size: .9rem; }
+.first-line.total { padding-top: 8px; border-bottom: 0; font-size: 1rem; font-weight: 600; } .first-line.total strong { font-family: var(--serif); font-size: 1.6rem; white-space: nowrap; }
+.first .first-says { margin: 2px 0 0; min-height: 2.6em; }
+.first.closed { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 10px 18px; } .first.closed h1 { margin: 0; font-size: 1.15rem; }
+@media (max-width: 1000px) { .first { grid-template-columns: minmax(0, 1fr); } .first-words { display: contents; } .first-words > h1, .first-words > p { margin: 0; } .first-ways { order: 1; margin-top: 0; } }
+@media (max-width: 700px) { .first { padding: 16px 14px; gap: 12px; } .first h1 { font-size: 1.4rem; padding-right: 26px; } .first p { font-size: .92rem; } .first-try { padding: 10px 12px; } .first-two { grid-template-columns: minmax(0, 1fr); } .first-slide { margin-bottom: 6px; } }

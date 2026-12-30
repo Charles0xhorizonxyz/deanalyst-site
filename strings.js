@@ -3,7 +3,16 @@
 export const STRINGS = {
   en: {
     appName: 'DeAnalyst',
-    tagline: 'Stock analysis talk',
+    tagline: 'Value stocks yourself',
+    // The first words of the site (founder, decision 306).
+    firstTitle: 'What is a stock worth? Work it out yourself.',
+    firstText: 'The sum is simpler than it looks. A company will bring its owners cash, year after year. Count each amount in today’s money, add it up, and divide by the number of shares: that is the value.',
+    firstText2: 'It takes three figures, and you choose them. Every step stays in front of you.',
+    firstTry: 'Try it on', firstStock: 'Company', firstOpen: 'Open the full calculation', firstWhy: 'Why it works: one formula', firstClose: 'Make this smaller', firstShow: 'Try it',
+    firstAsk: { growth: 'How fast do sales grow in a year?', margin: 'What part of sales is left as cash?', ret: 'What return do you ask for in a year?' },
+    firstNear: 'Cash of years 1 to 10, in today’s money', firstMid: 'Years 11 to 30', firstFar: 'All the years after', firstCash: 'Cash it holds already', firstSum: 'One share of {name}',
+    firstNoPrice: 'Move the three figures to your own view, and see the value change.', firstSame: 'These three figures give the market price, {price}. Do you agree with them?', firstGap: 'The market price is {price}. Your value is {gap} it.',
+    firstOpened: 'The full calculation, quarter by quarter. Every figure can be changed.',
 
     nav: { home: 'Home', mine: 'My stocks', about: 'About' },
     myMenu: 'My menu',
@@ -13,7 +22,8 @@ export const STRINGS = {
     aboutTitle: 'About DeAnalyst',
     about: {
       what: [
-        'DeAnalyst is a place to work out what a company’s share is worth, to publish that work, and to compare it with the work of others.',
+        'Anybody can work out what a stock is worth. Few people are ever shown how. DeAnalyst shows the whole calculation, on one page, and lets you do it with your own assumptions.',
+        'You can keep your work, publish it, and compare it with the work of others.',
         'A share price says what buyers and sellers agree on today. It does not say why. Here, each value comes with the assumptions behind it: how fast sales grow, how much of them is left as cash, and what return is asked for the risk. You can read them, disagree, and change them.',
         'It is an independent project, and a tool to learn and compare.',
       ],
