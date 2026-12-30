@@ -12,6 +12,7 @@ import { SECTORS, SIZES, findStocks, sectorOf, sizeOf } from './groups.js';
 import { analystsMiddle, analystWeight, countedOf, freshWorks, latestOfEach, notCounted, resultsAfter, varied, voices, workKey } from './community.js';
 import { FIELDS, coversIt } from './fields.js';
 import { VERSION } from './version.js';
+import { nextStep, versionIn } from './update.js';
 import { placed, stepped } from './order.js';
 import { analysisRows, csvName, csvOf } from './csv.js';
 import { MOST_SCENARIOS, QUARTERS, mainScenario, sideRows, sideTints } from './side.js';
@@ -4494,7 +4495,7 @@ function startCard() {
 // ---------- The first thing one meets: the calculation itself (founder, decision 306) ----------
 /** Well-known companies for a first try, and the three figures as one moved them, in points of a hundred. */
 const FIRST = ['coca-cola', 'apple', 'mcdonalds', 'microsoft', 'nvidia', 'walmart', 'netflix', 'nike'];
-const first = { id: null, by: { growth: 0, margin: 0, ret: 0 } };
+const first = { open: false, id: null, by: { growth: 0, margin: 0, ret: 0 } };
 /** The start of a stock with one's three figures: the growth of the first 10 years, the cash margin and the return of all years. */
 function firstModel(c) {
   const m = newModel(c), { growth, margin, ret } = first.by;
@@ -4517,9 +4518,10 @@ function openFirst(c) {
 function firstCard() {
   const ids = FIRST.filter((id) => state.companies[id] && !state.companies[id].blank);
   if (!ids.length) return '';
-  const small = store.get('firstClosed', false), head = el('h1', {}, t('firstTitle'));
-  const fold = (to) => () => { store.set('firstClosed', to); renderHome(); };
-  if (small) return el('section', { class: 'first closed', id: 'first' }, head, el('button', { class: 'btn small', id: 'first-show', onclick: fold(false) }, t('firstShow')));
+  // One lands on the question and one button; the calculator opens for this visit (founder, decision 308).
+  const head = el('h1', {}, t('firstTitle'));
+  const fold = (open) => () => { first.open = open; slidAt = 0; renderHome(); $(open ? '#first-stock' : '#first-show')?.focus({ preventScroll: true }); };
+  if (!first.open) return el('section', { class: 'first closed', id: 'first' }, head, el('button', { class: 'btn small', id: 'first-show', 'aria-expanded': 'false', onclick: fold(true) }, t('firstShow')));
   if (!ids.includes(first.id)) first.id = ids[0];
   const bill = el('div', { class: 'first-bill num' }), says = {}, sliders = {}, c = () => state.companies[first.id];
   const draw = () => {
@@ -4552,7 +4554,7 @@ function firstCard() {
       el('div', { class: 'first-ways' }, el('button', { class: 'btn', id: 'first-open', onclick: () => openFirst(c()) }, t('firstOpen')),
         el('button', { class: 'link-btn', id: 'first-why', onclick: () => { go('about'); setTimeout(() => $('#about-worth')?.scrollIntoView({ block: 'start' }), 60); } }, t('firstWhy')))),
     el('div', { class: 'first-try' }, el('div', { class: 'first-pick' }, el('label', { for: 'first-stock' }, t('firstTry')), pick), el('div', { class: 'first-two' }, el('div', {}, rows), bill)),
-    el('button', { class: 'first-close', id: 'first-close', title: t('firstClose'), 'aria-label': t('firstClose'), onclick: fold(true) }, '×'));
+    el('button', { class: 'first-close', id: 'first-close', title: t('firstClose'), 'aria-label': t('firstClose'), onclick: fold(false) }, '×'));
 }
 /** A row of cards under the finger, or still gliding, is not drawn again: that would stop it halfway. What is to be drawn waits until it rests (founder, decision 304). */
 const SLIDING = '.top-lists, #results, #all-stocks .filters, #first input';
@@ -5454,8 +5456,39 @@ function readEarlier() {
 }
 /** Asks for them without waiting: the page is drawn again when they are there. */
 function needEarlier() { if (!earlier.reading) readEarlier().then(drawShared); }
+// ---------- A new version of the site (update.js, decision 307) ----------
+/** Whether one is in the middle of something a fresh page would lose. */
+const inTheMiddle = () => !$('#sheet').hidden || state.screen === 'publish' || !!swarmBeingMade() || [...document.querySelectorAll('textarea, input[type=text], input[type=search], input[type=password], input:not([type])')].some((x) => x.offsetParent && x.value && x.value !== x.defaultValue && (x.tagName === 'TEXTAREA' || x === document.activeElement));
+const swarmBeingMade = () => state.screen === 'swarm' && state.swarmDraft;
+/** Every file of this page is asked for afresh, past what the browser kept, and then the page starts again where it is. */
+async function takeVersion(v) {
+  try { sessionStorage.setItem('deanalyst.tried', v); } catch { return offerVersion(v); }
+  const files = new Set([location.pathname, ...performance.getEntriesByType('resource').map((x) => x.name).filter((x) => x.startsWith(location.origin) && /\.(js|css|json|webmanifest)(\?|$)/.test(x))]);
+  await Promise.race([Promise.allSettled([...files].map((x) => fetch(x, { cache: 'reload' }))), new Promise((ok) => setTimeout(ok, 8000))]);
+  location.reload();
+}
+function offerVersion(v) {
+  if ($('#new-version')) return;
+  document.body.append(el('div', { id: 'new-version', role: 'status' }, el('span', {}, t('newVersion')), el('button', { class: 'btn small', onclick: (e) => { e.currentTarget.disabled = true; takeVersion(v); } }, t('newVersionDo')), el('button', { class: 'link-btn small', onclick: (e) => e.currentTarget.parentNode.remove() }, t('later'))));
+}
+let versionAt = 0;
+/** quiet: one is reading, so it is offered; else one has just come, or come back, and it is taken at once. */
+async function askVersion(quiet = false) {
+  if (document.hidden || Date.now() - versionAt < 60000) return;
+  versionAt = Date.now();
+  const there = await fetch('version.js', { cache: 'no-store' }).then((x) => (x.ok ? x.text() : ''), () => '').then(versionIn);
+  let tried = null;
+  try { tried = sessionStorage.getItem('deanalyst.tried'); } catch { /* no storage: it is offered */ }
+  const step = nextStep({ here: VERSION, there, tried, busy: quiet || inTheMiddle() });
+  if (step === 'take') takeVersion(there); else if (step === 'offer') offerVersion(there);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) askVersion(); });
+// The app on the home screen, or a page kept whole by the browser, comes back without starting again.
+window.addEventListener('pageshow', (e) => { if (e.persisted) askVersion(); });
+setInterval(() => askVersion(true), 15 * 60000);
 // ---------- Start ----------
 async function init() {
+  askVersion();
   $('#app-name').textContent = t('appName');
   $('#tagline').textContent = t('tagline');
   // The logo, name and catch phrase lead to Home; on Home they reload it, from the top (decision 098): analyses being
