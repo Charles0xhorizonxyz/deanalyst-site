@@ -283,16 +283,15 @@ export function solveImplied(base, path, trend, key, price, anchor = 5) {
     start.margin[q] = as.margin;
   }
   const make = (level) => { const p = { ...start, [key]: [...start[key]] }; for (let q = keep; q < H; q++) p[key][q] = level; return p; };
-  const rT = start.ret[H - 1], gT = start.growth[H - 1];
+  const rT = start.ret[H - 1], gT = start.growth[H - 1], extra = debtReturn(base, price); // at the price, the return added for debt is known
   const ranges = {
     growth: [-0.5, rT - MIN_SPREAD - 1e-9],
     margin: [-0.5, 0.95],
-    ret: [gT + MIN_SPREAD + 1e-9, 1],
+    ret: [gT + MIN_SPREAD + 1e-9, 1 - extra], // what debt adds comes on top, and 100% is the most
   };
   let [lo, hi] = ranges[key];
   if (!(hi > lo)) return err('range', 'With these other assumptions no level can be tried: raise the required return of the last period.');
-  // At the price, the return added for debt is known.
-  const extra = debtReturn(base, price), f = (x) => valueScenario(base, asking(make(x), extra));
+  const f = (x) => valueScenario(base, asking(make(x), extra));
   const fLo = f(lo), fHi = f(hi);
   if (!fLo.ok || !fHi.ok) return { ok: false, error: (fLo.ok ? fHi : fLo).error };
   const rising = key !== 'ret';

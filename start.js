@@ -36,6 +36,17 @@ const CASES = [
   { id: 'average', weight: 50, growth: 0, margin: 0, spread: 0 },
   { id: 'pessimistic', weight: 25, growth: -0.02, margin: -0.1, spread: 0.005 },
 ];
+/** What a reader's own analysis opens with: the average scenario alone, which then gives the market price by itself (decision 281). */
+export const ONE_CASE = [{ ...CASES[1], weight: 100 }];
+/** The optimistic or the pessimistic scenario beside one the reader has: the same distances, from its levels as they stand. */
+export function besideCase(id, path) {
+  const c = CASES.find((x) => x.id === id);
+  return {
+    growth: path.growth.map((g, q) => round(g + c.growth * (q < 20 ? 1 : q < 40 ? 0.5 : 0), 0.0001)),
+    margin: path.margin.map((x) => round(x + Math.abs(x) * c.margin, 0.0001)),
+    ret: path.ret.map((x) => round(x + c.spread, 0.0001)),
+  };
+}
 // To grow, a company keeps part of its profit: growth divided by what new money earns. At 4% growth for ever and money earning
 // 20% a year, one dollar in five. What it earns is the company's own figure (decision 062); this one only stands in when
 // the filings do not give it.
@@ -207,7 +218,7 @@ export const startGrowth = (own) => growthLevels(nextGrowth(own));
  * Returns { by, spread, growth, margin, loss, scenarios: [{ id, weight, path }] } where path.ret is the spread and `by` says
  * what met the price: 'return', 'growth', 'margin' (a loss only; `good` is the margin it would have had), or null (no price, or a price that nothing here can meet).
  */
-export function startingPoint({ base, growth, margin, price = null, curve, cashMargin = null, cashUsual = cashMargin, earns = null, goodMargin = null }) {
+export function startingPoint({ base, growth, margin, price = null, curve, cashMargin = null, cashUsual = cashMargin, earns = null, goodMargin = null, cases = CASES }) {
   // The price already pays for the debt: the start's own return is what it pays beyond that (decision 185).
   const forDebt = price > 0 ? debtReturn(base, price) : 0;
   if (forDebt) { curve = curve.map((x) => x + forDebt); base = { ...base, owed: 0 }; }
@@ -218,7 +229,7 @@ export function startingPoint({ base, growth, margin, price = null, curve, cashM
   const marginAt = (q, to) => { const y = Math.floor(q / 4); return near + (to - near) * (loss ? Math.min(1, y / (TURN_YEARS - 1)) : clamp((y - HELD_YEARS + 1) / (RAMP_YEARS - HELD_YEARS), 0, 1)); };
   // Where sales ran away from the year before, the first year climbs from the latest quarter, each quarter with its own growth on a year earlier (decision 244).
   const first = ran(base.recent) ? (xs) => paced(base.recent, xs).map((g) => round(g, 0.0001)) : (xs) => xs;
-  const build = (gs, spread, to = m) => CASES.map((c) => ({
+  const build = (gs, spread, to = m) => cases.map((c) => ({
     id: c.id, weight: c.weight,
     path: {
       // The two outer cases differ by 2 points in the first 5 years, 1 point in the next 5, none after.
