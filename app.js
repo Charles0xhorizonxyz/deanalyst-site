@@ -4141,6 +4141,7 @@ function resultsNews(id) {
 const resultsShown = { coming: 3, past: 3 };
 /** Home and the page of a sector hold the same boxes: only those of the page on screen are drawn again, with what is said of the next results. */
 function redrawResults() {
+  if (whenAtRest('results', redrawResults)) return;
   const here = (id) => $(`#screen-${state.screen} #${id}`), sector = state.screen === 'sector' ? state.pageId : null;
   here('results')?.replaceWith(resultsCards(sector));
   here('home-sectors')?.replaceWith(sectorsCard());
@@ -4490,7 +4491,21 @@ function startCard() {
                 error ? el('p', { class: 'small setup-error', role: 'alert' }, t(`keyError.${error}`, { provider: name })) : null)),
             el('p', { class: 'small muted' }, t(API ? 'setupKept' : 'setupKeptLocal', { provider: name }), ' ', t('startWhy', { provider: name }))])));
 }
+/** A row of cards under the finger, or still gliding, is not drawn again: that would stop it halfway. What is to be drawn waits until it rests (founder, decision 304). */
+const SLIDING = '.top-lists, #results, #all-stocks .filters';
+let slideHeld = false, slidAt = 0;
+document.addEventListener('touchstart', (e) => { slideHeld = !!e.target.closest?.(SLIDING); }, { passive: true, capture: true });
+for (const x of ['touchend', 'touchcancel']) document.addEventListener(x, (e) => { if (!e.touches.length) slideHeld = false; }, { passive: true, capture: true });
+document.addEventListener('scroll', (e) => { if (e.target.matches?.(SLIDING)) slidAt = Date.now(); }, { passive: true, capture: true });
+const waiting = new Map();
+function whenAtRest(name, draw) {
+  if (!slideHeld && Date.now() - slidAt > 350) return false;
+  clearTimeout(waiting.get(name));
+  waiting.set(name, setTimeout(draw, 200));
+  return true;
+}
 function renderHome() {
+  if ($('#screen-home .top-lists') && !$('#screen-home').hidden && whenAtRest('home', () => { if (state.screen === 'home') renderHome(); })) return;
   if (!state.social) return;
   const rows = state.order.map((id) => { const c = state.companies[id]; const k = consensus(id); return { id, c, price: c.marketPrice, value: k.value, n: k.n }; }).filter((r) => r.value != null);
   const { under, over } = rankGaps(rows, 5), gapRow = (r) => ({ name: r.c.name, note: r.n > 2 ? r.c.ticker : `${r.c.ticker}, ${nAnalysts(r.n)}`, value: el('strong', {}, gapWords(r.gap)), open: () => openCompany(r.id) });
