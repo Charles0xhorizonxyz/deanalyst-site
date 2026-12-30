@@ -669,6 +669,7 @@ table.sortable td { vertical-align: middle; }
 .sector-tile { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: none; text-align: left; }
 .sector-tile:hover { background: var(--indigo-soft); border-color: var(--indigo); }
 .sector-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.result-list { max-height: 142px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #C5CBDA transparent; padding-right: 4px; } /* four lines and a half: the cut one says that there is more */
 .result-line { border-top: 1px solid var(--line); }
 .result-open { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 4px; border: 0; background: none; text-align: left; font-size: .88rem; line-height: 1.35; white-space: nowrap; }
 .result-open:hover { background: var(--indigo-soft); }
@@ -1340,7 +1341,7 @@ table.side .side-block td { background: var(--card); }
 .from-share { color: var(--muted); font-size: .84rem; }
 .from-row .from-part:last-child { align-items: flex-end; }
 .from-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px 14px; margin-top: 6px; }
-.from-list .from-name { overflow: hidden; text-overflow: ellipsis; }
+.from-list .from-name, .from-row .from-part:not(:last-child) .from-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 /* The cash inside the blue element of one's value: light on dark (decision 295). */
 .value-cash { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.18); }
 .value-cash h3 { margin: 0; color: #fff; }

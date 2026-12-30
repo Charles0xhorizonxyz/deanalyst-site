@@ -1184,14 +1184,15 @@ function drawMoney(box, c, m) {
   box.replaceChildren(key, sv, ...(split ? splitRow(split, stretches, W) : []));
   resultWords = split ? [t('resultHelp'), split.note, runs.length > 1 ? t('splitTogether') : '', split.whole > 0 ? t('splitShare', { v: money(split.whole) }) : ''].filter(Boolean).join(' ') : t('resultHelp');
 }
-/** Under the graph of the cash: what each stretch of years puts in the value of a share, right under its years; in a list where they are too narrow or run out of the graph. */
+/** Under the graph of the cash: what each stretch of years puts in the value of a share, right under its years, and what is not on the time line (cash at hand) before them on the same line (founder, decision 314); all in one list where they are too narrow or run out of the graph. */
 function splitRow({ parts, whole }, stretches, W) {
   const show = (p) => (p.signed ? signedMoney(p.v) : p.v < -0.005 ? `−${money(-p.v)}` : money(Math.abs(p.v))), share = (p) => (whole > 0 ? `${p.v / whole <= -0.005 ? '−' : ''}${pct(Math.abs(p.v) / whole, 0)}` : null);
   const cell = (p, name = p.label, style = null) => el('div', { class: `from-part${p.v < -0.005 ? ' minus' : ''}`, style, title: p.label }, el('span', { class: 'from-name' }, name), el('strong', {}, show(p)), share(p) ? el('span', { class: 'from-share' }, share(p)) : null);
-  const placed = stretches.length > 1 && stretches.every((p) => p.whole && p.b - p.a >= (p.to === Infinity ? 40 : 84)), rest = placed ? parts.filter((p) => p.from == null) : parts;
+  const off = parts.filter((p) => p.from == null), room = off.length ? ((stretches[0]?.a ?? 0) - 9) / off.length : Infinity; // before the first year, under the quarters reported
+  const placed = stretches.length > 1 && room >= 84 && stretches.every((p) => p.whole && p.b - p.a >= (p.to === Infinity ? 40 : 84));
   return [el('h4', { class: 'from-title' }, t('splitTitle', { v: money(whole) })),
-    placed ? el('div', { class: 'from-row num', style: `width:${W}px` }, stretches.map((p) => cell(p, p.to === Infinity ? t('axisLongName') : p.label, `left:${p.a}px;width:${p.b - p.a - 3}px`))) : null,
-    rest.length ? el('div', { class: 'from-list num' }, rest.map((p) => cell(p))) : null].filter(Boolean);
+    placed ? el('div', { class: 'from-row num', style: `width:${W}px` }, off.map((p, i) => cell(p, p.label, `left:${i * room}px;width:${room - 3}px`)), stretches.map((p) => cell(p, p.to === Infinity ? t('axisLongName') : p.label, `left:${p.a}px;width:${p.b - p.a - 3}px`))) : null,
+    placed ? null : el('div', { class: 'from-list num' }, parts.map((p) => cell(p)))].filter(Boolean);
 }
 /** The quarter over each column, Q1 to Q4, on a row of its own that takes `tall` pixels; its year stands under the graph (decision 107). Upright where the column is thinner than the text. */
 function quarterNames({ x, w, big }, all, long = Infinity) {
@@ -4139,7 +4140,8 @@ function resultsNews(id) {
   if (last && ago <= 7) return { words: t('resultsOut', { date: dayMonth(last.date) }), act: () => openCompany(id) };
   return next && daysBetween(today(), next.date) <= 7 ? { words: t('resultsSoon', { day: resultsDay(next) }), act: () => openCompany(id) } : null;
 }
-const resultsShown = { coming: 3, past: 3 };
+/** How far each list of results was scrolled: drawn again, it stays there (decision 312). */
+const resultsAt = { coming: { n: 20, top: 0 }, past: { n: 20, top: 0 } };
 /** Home and the page of a sector hold the same boxes: only those of the page on screen are drawn again, with what is said of the next results. */
 function redrawResults() {
   if (whenAtRest('results', redrawResults)) return;
@@ -4179,9 +4181,19 @@ function resultsCards(sector = null) {
     return { sales: actual, note: f ? t('vsForecast', { d: against(actual, f.value) }) : before > 0 ? t('inAYear', { d: pctSigned(actual / before - 1, 1) }) : null,
       more: [f ? t('vsOurs', { d: against(actual, f.value) }) : before > 0 ? t('vsYear', { d: pctSigned(actual / before - 1, 1) }) : null, f?.xs.length > 1 ? t('closest', { name: analyst(best.v.analyst).name }) : null, r.x.expected ? t('vsMarket', { d: against(actual, r.x.expected) }) : null, since ? t('analysesSince', { n: since }) : null] };
   };
+  // The list scrolls in its box, which keeps its height (founder, decision 312). Lines further down are drawn as one comes near them.
+  const listOf = (rows, line, key) => {
+    const at = resultsAt[key], list = el('div', { class: 'result-list', role: 'group' }, rows.slice(0, at.n).map(line));
+    list.addEventListener('scroll', () => {
+      if (!list.isConnected) return;
+      at.top = list.scrollTop;
+      if (at.n < rows.length && list.scrollHeight - list.scrollTop - list.clientHeight < 200) { list.append(...rows.slice(at.n, at.n + 20).map(line)); at.n += 20; }
+    }, { passive: true });
+    requestAnimationFrame(() => { list.scrollTop = at.top; });
+    return list;
+  };
   const card = (id, title, note, rows, line, key) => el('div', { class: 'card short-box', id }, el('h2', {}, title), help(note),
-    rows.length ? rows.slice(0, resultsShown[key]).map(line) : el('p', { class: 'muted small' }, t('resultsNone')),
-    rows.length > resultsShown[key] ? el('button', { class: 'link-btn small', 'data-more': key, onclick: () => { resultsShown[key] += 10; redrawResults(); } }, t('showMore')) : null);
+    rows.length ? listOf(rows, line, key) : el('p', { class: 'muted small' }, t('resultsNone')));
   const exact = priced() && state.calendar.at;
   return el('div', { class: 'home-boxes', id: 'results' },
     card('results-coming', t('resultsComing'), t(exact ? 'resultsComingExact' : 'resultsComingNote'), coming, (r) => lineOfResults(r, resultsDay(r.x), ahead(r)), 'coming'),
@@ -4557,7 +4569,7 @@ function firstCard() {
     el('button', { class: 'first-close', id: 'first-close', title: t('firstClose'), 'aria-label': t('firstClose'), onclick: fold(false) }, '×'));
 }
 /** A row of cards under the finger, or still gliding, is not drawn again: that would stop it halfway. What is to be drawn waits until it rests (founder, decision 304). */
-const SLIDING = '.top-lists, #results, #all-stocks .filters, #first input';
+const SLIDING = '.top-lists, #results, .result-list, #all-stocks .filters, #first input';
 let slideHeld = false, slideMoved = false, slidAt = 0;
 document.addEventListener('touchstart', (e) => { slideHeld = !!e.target.closest?.(SLIDING); slideMoved = false; }, { passive: true, capture: true });
 document.addEventListener('touchmove', () => { slideMoved = slideHeld; }, { passive: true, capture: true });
