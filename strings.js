@@ -558,6 +558,8 @@ export const STRINGS = {
     resultsPastNote: 'Sales of the quarter, against what the analysts had forecast before.',
     resultsPastFirst: 'Sales of the quarter. From the next releases on, they are compared with what the analysts forecast.',
     resultsNone: 'None in these weeks.',
+    todayTitle: 'Know this today',
+    todayNote: 'First, news of the last thirty days that touches a whole trade, with the companies it touches. Then facts on single companies, others each day. Each was read at its source, which is linked. All we know of a company is on its page.',
     resultsAround: 'around {date}',
     resultsOn: '{date}',
     resultsDue: 'any day now',

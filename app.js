@@ -20,6 +20,7 @@ import { idNow, movedKeys, movedList, movedPosts, movedShared, movedWorks } from
 import { layOver, newerRates, withReviews } from './fresh.js';
 import { curveOn, trackOf } from './track.js';
 import { historyOf } from './history.js';
+import { factsOn, newsOn } from './today.js';
 import { summaryOf, differences, checks, rootOf, versionsOf } from './review.js';
 import { cashOver, returnBeside } from './factsheet.js';
 import { threads, pieces, stocksOf, inOrder } from './talk.js';
@@ -4141,7 +4142,27 @@ function resultsNews(id) {
   return next && daysBetween(today(), next.date) <= 7 ? { words: t('resultsSoon', { day: resultsDay(next) }), act: () => openCompany(id) } : null;
 }
 /** How far each list of results was scrolled: drawn again, it stays there (decision 312). */
-const resultsAt = { coming: { n: 20, top: 0 }, past: { n: 20, top: 0 } };
+const resultsAt = { coming: { n: 20, top: 0 }, past: { n: 20, top: 0 }, today: { n: 20, top: 0 } };
+// What is worth knowing today (decision 316): news that touches many companies, then facts on single ones, others each day.
+let todayAll = null;
+function readToday() {
+  if (todayAll) return todayAll;
+  todayAll = { news: [], store: [] };
+  fetch('data/today.json').then((r) => (r.ok ? r.json() : Promise.reject())).then((x) => { todayAll = x; if (state.screen === 'home') redrawResults(); }).catch(() => {});
+  return todayAll;
+}
+/** The lines of the box of the day: { news } or { fact }. Of the companies on the site only. */
+function todayRows() {
+  const all = readToday(), day = today(), c = (id) => state.companies[id];
+  return [...newsOn(all.news, day).map((news) => ({ news })), ...factsOn(all.store, day, (f) => c(f.id) && f.with === c(f.id).quarters?.at(-1)?.end).map((fact) => ({ fact }))];
+}
+function todayLine({ news, fact }) {
+  const x = news ?? fact, source = el('a', { class: 'small muted', href: x.url, target: '_blank', rel: 'noopener noreferrer' }, news ? `${news.from}, ${dayMonth(news.date)}` : fact.from);
+  const link = (id, words, cls) => el('button', { class: cls, title: state.companies[id].name, onclick: () => openCompany(id) }, words);
+  return el('div', { class: `today-line${news ? ' news' : ''}` },
+    fact ? [link(fact.id, state.companies[fact.id].name, 'today-name'), ' '] : null, x.text, ' ',
+    news ? news.companies.filter((id) => state.companies[id]).map((id) => [link(id, state.companies[id].ticker, 'today-tag'), ' ']) : null, source);
+}
 /** Home and the page of a sector hold the same boxes: only those of the page on screen are drawn again, with what is said of the next results. */
 function redrawResults() {
   if (whenAtRest('results', redrawResults)) return;
@@ -4197,7 +4218,8 @@ function resultsCards(sector = null) {
   const exact = priced() && state.calendar.at;
   return el('div', { class: 'home-boxes', id: 'results' },
     card('results-coming', t('resultsComing'), t(exact ? 'resultsComingExact' : 'resultsComingNote'), coming, (r) => lineOfResults(r, resultsDay(r.x), ahead(r)), 'coming'),
-    card('results-past', t('resultsPast'), t(past.some((r) => r.c.quarters && salesForecast(r.c, r.date, figuresOf(r.c, r.x) ? 1 : 0)) ? 'resultsPastNote' : 'resultsPastFirst'), past, (r) => lineOfResults(r, dayMonth(r.date), out(r)), 'past'));
+    card('results-past', t('resultsPast'), t(past.some((r) => r.c.quarters && salesForecast(r.c, r.date, figuresOf(r.c, r.x) ? 1 : 0)) ? 'resultsPastNote' : 'resultsPastFirst'), past, (r) => lineOfResults(r, dayMonth(r.date), out(r)), 'past'),
+    sector ? null : card('today', t('todayTitle'), t('todayNote'), todayRows(), todayLine, 'today'));
 }
 // ---------- Sectors (decision 124) ----------
 const followsSector = (k) => state.sectors.includes(k);
