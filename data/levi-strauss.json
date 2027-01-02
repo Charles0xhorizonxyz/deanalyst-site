@@ -1,0 +1,174 @@
+{
+  "id": "levi-strauss",
+  "name": "Levi Strauss",
+  "ticker": "LEVI",
+  "cik": 94845,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000094845, 10-K filings",
+  "extractedAt": "2027-01-02",
+  "years": [
+    {
+      "fiscalYearEnd": "2023-11-26",
+      "revenue": 5842100000,
+      "operatingIncome": 354400000,
+      "operatingMargin": 0.060663117714520466,
+      "netIncome": 249600000
+    },
+    {
+      "fiscalYearEnd": "2024-12-01",
+      "revenue": 6032000000,
+      "operatingIncome": 262700000,
+      "operatingMargin": 0.04355106100795756,
+      "netIncome": 210600000
+    },
+    {
+      "fiscalYearEnd": "2025-11-30",
+      "revenue": 6282000000,
+      "operatingIncome": 677600000,
+      "operatingMargin": 0.1078637376631646,
+      "netIncome": 578100000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-11-26",
+      "revenue": 1642300000,
+      "netIncome": 126900000,
+      "derived": true
+    },
+    {
+      "end": "2024-02-25",
+      "revenue": 1480200000,
+      "netIncome": -10600000,
+      "derived": false,
+      "fcf": 195700000,
+      "cfo": 286000000,
+      "capex": 71600000,
+      "stockPay": 18700000
+    },
+    {
+      "end": "2024-05-26",
+      "revenue": 1358800000,
+      "netIncome": 18000000,
+      "derived": false,
+      "fcf": 205800000,
+      "cfo": 262800000,
+      "capex": 40200000,
+      "stockPay": 16800000
+    },
+    {
+      "end": "2024-08-25",
+      "revenue": 1443100000,
+      "netIncome": 20700000,
+      "derived": false,
+      "fcf": -10400000,
+      "cfo": 52300000,
+      "capex": 50000000,
+      "stockPay": 12700000
+    },
+    {
+      "end": "2024-12-01",
+      "revenue": 1749900000,
+      "netIncome": 182500000,
+      "derived": true,
+      "fcf": 217000000,
+      "cfo": 297300000,
+      "capex": 65700000,
+      "stockPay": 14600000
+    },
+    {
+      "end": "2025-03-02",
+      "revenue": 1526800000,
+      "netIncome": 135000000,
+      "derived": false,
+      "fcf": -33400000,
+      "cfo": 52500000,
+      "capex": 66600000,
+      "stockPay": 19300000
+    },
+    {
+      "end": "2025-06-01",
+      "revenue": 1446000000,
+      "netIncome": 67000000,
+      "derived": false,
+      "fcf": 121100000,
+      "cfo": 185500000,
+      "capex": 39500000,
+      "stockPay": 24900000
+    },
+    {
+      "end": "2025-08-31",
+      "revenue": 1543400000,
+      "netIncome": 218100000,
+      "derived": false,
+      "fcf": -63000000,
+      "cfo": 24800000,
+      "capex": 64200000,
+      "stockPay": 23600000
+    },
+    {
+      "end": "2025-11-30",
+      "revenue": 1765800000,
+      "netIncome": 158000000,
+      "derived": true,
+      "fcf": 201900000,
+      "cfo": 266800000,
+      "capex": 51100000,
+      "stockPay": 13800000
+    },
+    {
+      "end": "2026-03-01",
+      "revenue": 1742500000,
+      "netIncome": 175800000,
+      "derived": false,
+      "fcf": 136300000,
+      "cfo": 211500000,
+      "capex": 59400000,
+      "stockPay": 15800000
+    },
+    {
+      "end": "2026-05-31",
+      "revenue": 1562000000,
+      "netIncome": 87300000,
+      "derived": false,
+      "fcf": 206600000,
+      "cfo": 270800000,
+      "capex": 39900000,
+      "stockPay": 24300000
+    },
+    {
+      "end": "2026-08-30",
+      "revenue": 1609700000,
+      "netIncome": 168600000,
+      "derived": false,
+      "fcf": 25600000,
+      "cfo": 102900000,
+      "capex": 58600000,
+      "stockPay": 18700000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-11-30",
+    "revenue": 6282000000,
+    "operatingIncome": 677600000,
+    "operatingMargin": 0.1078637376631646,
+    "balanceAsOf": "2026-08-30",
+    "cash": 779300000,
+    "debt": 1043600000,
+    "equity": 2415000000,
+    "netCash": -264300000,
+    "yearEnd": {
+      "cash": 848800000,
+      "debt": 1050800000
+    },
+    "shares": 390620582,
+    "sharesAsOf": "2026-08-30",
+    "sharesSource": "diluted average, last 10-Q",
+    "sharesDiluted": 390620582,
+    "sharesDilutedAsOf": "2026-08-30",
+    "effectiveTaxRate": 0.2082018927444795,
+    "capex": 221400000,
+    "depreciation": 206300000,
+    "reinvestRateObserved": 0.028144211818605158
+  }
+}

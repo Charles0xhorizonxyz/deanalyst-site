@@ -1,0 +1,188 @@
+{
+ "id": "veeva-systems",
+ "name": "Veeva Systems",
+ "ticker": "VEEV",
+ "cik": 1393052,
+ "currency": "USD",
+ "source": "SEC EDGAR XBRL company facts, CIK0001393052, 10-K filings",
+ "extractedAt": "2027-01-02",
+ "years": [
+  {
+   "fiscalYearEnd": "2022-01-31",
+   "revenue": 1850777000,
+   "operatingIncome": 505496000,
+   "operatingMargin": 0.27312636800651835,
+   "netIncome": 427390000
+  },
+  {
+   "fiscalYearEnd": "2023-01-31",
+   "revenue": 2155060000,
+   "operatingIncome": 459091000,
+   "operatingMargin": 0.21302933561014542,
+   "netIncome": 487706000
+  },
+  {
+   "fiscalYearEnd": "2024-01-31",
+   "revenue": 2363673000,
+   "operatingIncome": 429334000,
+   "operatingMargin": 0.1816384922956771,
+   "netIncome": 525705000
+  },
+  {
+   "fiscalYearEnd": "2025-01-31",
+   "revenue": 2746619000,
+   "operatingIncome": 691435000,
+   "operatingMargin": 0.25174041248531376,
+   "netIncome": 714138000
+  },
+  {
+   "fiscalYearEnd": "2026-01-31",
+   "revenue": 3195311000,
+   "operatingIncome": 916369000,
+   "operatingMargin": 0.2867855429408906,
+   "netIncome": 908906000
+  }
+ ],
+ "quarters": [
+  {
+   "end": "2024-01-31",
+   "revenue": 630618000,
+   "netIncome": 147398000,
+   "derived": true
+  },
+  {
+   "end": "2024-04-30",
+   "revenue": 650345000,
+   "netIncome": 161664000,
+   "derived": false,
+   "fcf": 659129000,
+   "cfo": 763516000,
+   "capex": 8476000,
+   "stockPay": 95911000
+  },
+  {
+   "end": "2024-07-31",
+   "revenue": 676181000,
+   "netIncome": 171041000,
+   "derived": false,
+   "fcf": -18554000,
+   "cfo": 92874000,
+   "capex": 3052000,
+   "stockPay": 108376000
+  },
+  {
+   "end": "2024-10-31",
+   "revenue": 699207000,
+   "netIncome": 185808000,
+   "derived": false,
+   "fcf": 41987000,
+   "cfo": 164117000,
+   "capex": 4271000,
+   "stockPay": 117859000
+  },
+  {
+   "end": "2025-01-31",
+   "revenue": 720886000,
+   "netIncome": 195625000,
+   "derived": true,
+   "fcf": -50380000,
+   "cfo": 69544000,
+   "capex": 4720000,
+   "stockPay": 115204000
+  },
+  {
+   "end": "2025-04-30",
+   "revenue": 759043000,
+   "netIncome": 228190000,
+   "derived": false,
+   "fcf": 759038000,
+   "cfo": 877158000,
+   "capex": 5910000,
+   "stockPay": 112210000
+  },
+  {
+   "end": "2025-07-31",
+   "revenue": 789081000,
+   "netIncome": 200309000,
+   "derived": false,
+   "fcf": 110164000,
+   "cfo": 238433000,
+   "capex": 6303000,
+   "stockPay": 121966000
+  },
+  {
+   "end": "2025-10-31",
+   "revenue": 811236000,
+   "netIncome": 236203000,
+   "derived": false,
+   "fcf": 62630000,
+   "cfo": 192787000,
+   "capex": 9889000,
+   "stockPay": 120268000
+  },
+  {
+   "end": "2026-01-31",
+   "revenue": 835951000,
+   "netIncome": 244204000,
+   "derived": true,
+   "fcf": -18441000,
+   "cfo": 106847000,
+   "capex": 7029000,
+   "stockPay": 118259000
+  },
+  {
+   "end": "2026-04-30",
+   "revenue": 882948000,
+   "netIncome": 260936000,
+   "derived": false,
+   "fcf": 1006106000,
+   "cfo": 1127116000,
+   "capex": 1751000,
+   "stockPay": 119259000
+  },
+  {
+   "end": "2026-07-31",
+   "revenue": 927963000,
+   "netIncome": 273429000,
+   "derived": false,
+   "fcf": 93884000,
+   "cfo": 238709000,
+   "capex": 8022000,
+   "stockPay": 136803000
+  },
+  {
+   "end": "2026-10-31",
+   "revenue": 953436000,
+   "netIncome": 304509000,
+   "derived": false,
+   "fcf": 103647000,
+   "cfo": 236740000,
+   "capex": 4242000,
+   "stockPay": 128851000
+  }
+ ],
+ "latest": {
+  "fiscalYearEnd": "2026-01-31",
+  "revenue": 3195311000,
+  "operatingIncome": 916369000,
+  "operatingMargin": 0.2867855429408906,
+  "balanceAsOf": "2026-10-31",
+  "cash": 7727203000,
+  "debt": 0,
+  "equity": 8128872000,
+  "netCash": 7727203000,
+  "yearEnd": {
+   "cash": 6560814000,
+   "debt": 0
+  },
+  "shares": 163769007,
+  "sharesAsOf": "2026-12-01",
+  "sharesSource": "cover of the latest filing",
+  "sharesDiluted": 167650000,
+  "sharesDilutedAsOf": "2026-10-31",
+  "effectiveTaxRate": 0.23909592903521784,
+  "capex": null,
+  "depreciation": null,
+  "reinvestRateObserved": null
+ }
+}

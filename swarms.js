@@ -81,6 +81,7 @@ export function cleanSettings(b, fields) {
   const M = MANAGE_MOST, out = {};
   if (b.guide !== undefined) out.guide = clean(b.guide, M.guide, true);
   if (b.showGuide !== undefined) out.showGuide = b.showGuide === true;
+  if (b.onX !== undefined) out.onX = b.onX === true; // our X account may show its analyses (decision 328)
   if (b.model !== undefined) out.model = clean(b.model, M.model);
   if (b.reviews !== undefined) { if (!REVIEWS.includes(b.reviews)) throw new Error('reviews'); out.reviews = b.reviews; }
   if (b.covers === null) out.covers = null; // as it came with the site

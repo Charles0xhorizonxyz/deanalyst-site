@@ -1,0 +1,161 @@
+{
+  "id": "talen-energy",
+  "name": "Talen Energy",
+  "ticker": "TLN",
+  "cik": 1622536,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001622536, 10-K filings",
+  "extractedAt": "2027-01-02",
+  "years": [
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 1574000000,
+      "operatingIncome": 226000000,
+      "operatingMargin": 0.14358322744599747,
+      "netIncome": 998000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 2518000000,
+      "operatingIncome": -90000000,
+      "operatingMargin": -0.035742652899126294,
+      "netIncome": -219000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2024-03-31",
+      "revenue": 416000000,
+      "netIncome": 294000000,
+      "derived": false,
+      "fcf": 140000000,
+      "cfo": 173000000,
+      "capex": 25000000,
+      "stockPay": 8000000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 346000000,
+      "netIncome": 454000000,
+      "derived": false,
+      "fcf": -51000000,
+      "cfo": -23000000,
+      "capex": 20000000,
+      "stockPay": 8000000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 459000000,
+      "netIncome": 168000000,
+      "derived": false,
+      "fcf": 76000000,
+      "cfo": 96000000,
+      "capex": 13000000,
+      "stockPay": 7000000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 353000000,
+      "netIncome": 82000000,
+      "derived": true,
+      "fcf": -26000000,
+      "cfo": 10000000,
+      "capex": 27000000,
+      "stockPay": 9000000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 654000000,
+      "netIncome": -135000000,
+      "derived": false,
+      "fcf": 90000000,
+      "cfo": 119000000,
+      "capex": 18000000,
+      "stockPay": 11000000
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 409000000,
+      "netIncome": 72000000,
+      "derived": false,
+      "fcf": -233000000,
+      "cfo": -184000000,
+      "capex": 33000000,
+      "stockPay": 16000000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 697000000,
+      "netIncome": 207000000,
+      "derived": false,
+      "fcf": 453000000,
+      "cfo": 489000000,
+      "capex": 21000000,
+      "stockPay": 15000000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 758000000,
+      "netIncome": -363000000,
+      "derived": true,
+      "fcf": -230000000,
+      "cfo": 280000000,
+      "capex": 26000000,
+      "stockPay": 484000000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 1568000000,
+      "netIncome": 63000000,
+      "derived": false,
+      "fcf": 420000000,
+      "cfo": 461000000,
+      "capex": 42000000,
+      "stockPay": -1000000
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 894000000,
+      "netIncome": -92000000,
+      "derived": false,
+      "fcf": -643000000,
+      "cfo": -434000000,
+      "capex": 139000000,
+      "stockPay": 70000000
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 1663000000,
+      "netIncome": 138000000,
+      "derived": false,
+      "fcf": 245000000,
+      "cfo": 463000000,
+      "capex": 167000000,
+      "stockPay": 51000000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 2518000000,
+    "operatingIncome": -90000000,
+    "operatingMargin": -0.035742652899126294,
+    "balanceAsOf": "2026-09-30",
+    "cash": 335000000,
+    "debt": 9569000000,
+    "equity": 1580000000,
+    "netCash": -9234000000,
+    "yearEnd": {
+      "cash": 689000000,
+      "debt": 6811000000
+    },
+    "shares": 43505312,
+    "sharesAsOf": "2026-11-03",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 47973000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": -0.3192771084337349,
+    "capex": 98000000,
+    "depreciation": 279000000,
+    "reinvestRateObserved": null
+  }
+}

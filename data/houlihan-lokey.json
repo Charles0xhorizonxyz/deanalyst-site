@@ -1,0 +1,177 @@
+{
+  "id": "houlihan-lokey",
+  "name": "Houlihan Lokey",
+  "ticker": "HLI",
+  "cik": 1302215,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001302215, 10-K filings",
+  "extractedAt": "2027-01-02",
+  "years": [
+    {
+      "fiscalYearEnd": "2022-03-31",
+      "revenue": 2269958000,
+      "operatingIncome": 612864000,
+      "operatingMargin": 0.2699891363628754,
+      "netIncome": 437751000
+    },
+    {
+      "fiscalYearEnd": "2023-03-31",
+      "revenue": 1809447000,
+      "operatingIncome": 341738000,
+      "operatingMargin": 0.18886322727330504,
+      "netIncome": 254223000
+    },
+    {
+      "fiscalYearEnd": "2024-03-31",
+      "revenue": 1914404000,
+      "operatingIncome": 373234000,
+      "operatingMargin": 0.19496093823456281,
+      "netIncome": 280301000
+    },
+    {
+      "fiscalYearEnd": "2025-03-31",
+      "revenue": 2389416000,
+      "operatingIncome": 502567000,
+      "operatingMargin": 0.2103304740572592,
+      "netIncome": 399711000
+    },
+    {
+      "fiscalYearEnd": "2026-03-31",
+      "revenue": 2617516000,
+      "operatingIncome": 527019000,
+      "operatingMargin": 0.20134318185638597,
+      "netIncome": 425697000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 511130000,
+      "netIncome": 70803000,
+      "derived": false
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 520456000,
+      "netIncome": 81077000,
+      "derived": true,
+      "fcf": 1171000,
+      "kept": 79906000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 513609000,
+      "netIncome": 88940000,
+      "derived": false,
+      "fcf": 93250000,
+      "kept": -4310000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 574957000,
+      "netIncome": 93549000,
+      "derived": false,
+      "fcf": -2699000,
+      "kept": 96248000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 634428000,
+      "netIncome": 95302000,
+      "derived": false,
+      "fcf": -76300000,
+      "kept": 171602000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 666422000,
+      "netIncome": 121920000,
+      "derived": true,
+      "fcf": 50537000,
+      "kept": 71383000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 605000000,
+      "netIncome": 98000000,
+      "derived": false,
+      "fcf": 19000000,
+      "kept": 79000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 660000000,
+      "netIncome": 111000000,
+      "derived": false,
+      "fcf": 27936000,
+      "kept": 83064000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 717072000,
+      "netIncome": 116548000,
+      "derived": false,
+      "fcf": 69337000,
+      "kept": 47211000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 635444000,
+      "netIncome": 100149000,
+      "derived": true,
+      "fcf": 32386000,
+      "kept": 67763000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 511000000,
+      "netIncome": 78000000,
+      "derived": false,
+      "fcf": 66000000,
+      "kept": 12000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 692000000,
+      "netIncome": 109000000,
+      "derived": false,
+      "fcf": 58000000,
+      "kept": 51000000,
+      "preferred": 0
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2026-03-31",
+    "revenue": 2617516000,
+    "operatingIncome": 527019000,
+    "operatingMargin": 0.20134318185638597,
+    "balanceAsOf": "2026-09-30",
+    "cash": 837000000,
+    "debt": 0,
+    "equity": 2307000000,
+    "netCash": 837000000,
+    "yearEnd": {
+      "cash": 1189454000,
+      "debt": 0
+    },
+    "shares": 67000000,
+    "sharesAsOf": "2026-09-30",
+    "sharesSource": "diluted average, last 10-Q",
+    "sharesDiluted": 67000000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.24559771637928735,
+    "capex": 22312000,
+    "depreciation": 42634000,
+    "reinvestRateObserved": -0.0511136835712434
+  }
+}

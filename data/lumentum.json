@@ -1,0 +1,188 @@
+{
+  "id": "lumentum",
+  "name": "Lumentum",
+  "ticker": "LITE",
+  "cik": 1633978,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001633978, 10-K filings",
+  "extractedAt": "2027-01-02",
+  "years": [
+    {
+      "fiscalYearEnd": "2022-07-02",
+      "revenue": 1712600000,
+      "operatingIncome": 303300000,
+      "operatingMargin": 0.17709914749503677,
+      "netIncome": 198900000
+    },
+    {
+      "fiscalYearEnd": "2023-07-01",
+      "revenue": 1767000000,
+      "operatingIncome": -115700000,
+      "operatingMargin": -0.0654782116581777,
+      "netIncome": -131600000
+    },
+    {
+      "fiscalYearEnd": "2024-06-29",
+      "revenue": 1359200000,
+      "operatingIncome": -434000000,
+      "operatingMargin": -0.3193054738081224,
+      "netIncome": -546500000
+    },
+    {
+      "fiscalYearEnd": "2025-06-28",
+      "revenue": 1645000000,
+      "operatingIncome": -180100000,
+      "operatingMargin": -0.10948328267477203,
+      "netIncome": 25900000
+    },
+    {
+      "fiscalYearEnd": "2026-06-27",
+      "revenue": 3014000000,
+      "operatingIncome": 524800000,
+      "operatingMargin": 0.1741207697412077,
+      "netIncome": -6935100000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-30",
+      "revenue": 366800000,
+      "netIncome": -99100000,
+      "derived": false
+    },
+    {
+      "end": "2024-03-30",
+      "revenue": 366500000,
+      "netIncome": -127000000,
+      "derived": false,
+      "fcf": -57400000,
+      "cfo": -7000000,
+      "capex": 19600000,
+      "stockPay": 30800000
+    },
+    {
+      "end": "2024-06-29",
+      "revenue": 308300000,
+      "netIncome": -252500000,
+      "derived": true,
+      "fcf": -19600000,
+      "cfo": 35500000,
+      "capex": 24600000,
+      "stockPay": 30500000
+    },
+    {
+      "end": "2024-09-28",
+      "revenue": 336900000,
+      "netIncome": -82400000,
+      "derived": false,
+      "fcf": -70100000,
+      "cfo": 39600000,
+      "capex": 74100000,
+      "stockPay": 35600000
+    },
+    {
+      "end": "2024-12-28",
+      "revenue": 402200000,
+      "netIncome": -60900000,
+      "derived": false,
+      "fcf": -55200000,
+      "cfo": 24300000,
+      "capex": 40200000,
+      "stockPay": 39300000
+    },
+    {
+      "end": "2025-03-29",
+      "revenue": 425200000,
+      "netIncome": -44100000,
+      "derived": false,
+      "fcf": -127100000,
+      "cfo": -1600000,
+      "capex": 62800000,
+      "stockPay": 62700000
+    },
+    {
+      "end": "2025-06-28",
+      "revenue": 480700000,
+      "netIncome": 213300000,
+      "derived": true,
+      "fcf": -29900000,
+      "cfo": 64000000,
+      "capex": 53900000,
+      "stockPay": 40000000
+    },
+    {
+      "end": "2025-09-27",
+      "revenue": 533800000,
+      "netIncome": 4200000,
+      "derived": false,
+      "fcf": -60700000,
+      "cfo": 57900000,
+      "capex": 76200000,
+      "stockPay": 42400000
+    },
+    {
+      "end": "2025-12-27",
+      "revenue": 665500000,
+      "netIncome": 78200000,
+      "derived": false,
+      "fcf": 3800000,
+      "cfo": 126700000,
+      "capex": 83600000,
+      "stockPay": 39300000
+    },
+    {
+      "end": "2026-03-28",
+      "revenue": 808400000,
+      "netIncome": 144200000,
+      "derived": false,
+      "fcf": 37900000,
+      "cfo": 203800000,
+      "capex": 124700000,
+      "stockPay": 41200000
+    },
+    {
+      "end": "2026-06-27",
+      "revenue": 1006300000,
+      "netIncome": -7161700000,
+      "derived": true,
+      "fcf": 155400000,
+      "cfo": 363000000,
+      "capex": 166800000,
+      "stockPay": 40800000
+    },
+    {
+      "end": "2026-09-26",
+      "revenue": 1262600000,
+      "netIncome": 360300000,
+      "derived": false,
+      "fcf": -94600000,
+      "cfo": 267700000,
+      "capex": 229800000,
+      "stockPay": 132500000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2026-06-27",
+    "revenue": 3014000000,
+    "operatingIncome": 524800000,
+    "operatingMargin": 0.1741207697412077,
+    "balanceAsOf": "2026-09-26",
+    "cash": 1979600000,
+    "debt": 1399600000,
+    "equity": 4572600000,
+    "netCash": 580000000,
+    "yearEnd": {
+      "cash": 2738400000,
+      "debt": 3234300000
+    },
+    "shares": 93576415,
+    "sharesAsOf": "2026-10-28",
+    "sharesSource": "cover of the latest filing, with the 2.9 million that the preferred shares of Nvidia turn into",
+    "sharesDiluted": 101700000,
+    "sharesDilutedAsOf": "2026-09-26",
+    "effectiveTaxRate": null,
+    "capex": 451300000,
+    "depreciation": 128800000,
+    "reinvestRateObserved": 0.7778731861685706
+  }
+}

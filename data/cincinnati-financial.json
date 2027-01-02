@@ -1,0 +1,177 @@
+{
+  "id": "cincinnati-financial",
+  "name": "Cincinnati Financial",
+  "ticker": "CINF",
+  "cik": 20286,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000020286, 10-K filings",
+  "extractedAt": "2027-01-02",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 9626000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 2968000000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 6563000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": -487000000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 10013000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 1843000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 11337000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 2292000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 12631000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 2393000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 3356000000,
+      "netIncome": 1183000000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 2935000000,
+      "netIncome": 755000000,
+      "derived": false,
+      "fcf": 192000000,
+      "kept": 563000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 2544000000,
+      "netIncome": 312000000,
+      "derived": false,
+      "fcf": 161000000,
+      "kept": 151000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 3320000000,
+      "netIncome": 820000000,
+      "derived": false,
+      "fcf": 113000000,
+      "kept": 707000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 2538000000,
+      "netIncome": 405000000,
+      "derived": true,
+      "fcf": 115000000,
+      "kept": 290000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 2566000000,
+      "netIncome": -90000000,
+      "derived": false,
+      "fcf": 165000000,
+      "kept": -255000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 3248000000,
+      "netIncome": 685000000,
+      "derived": false,
+      "fcf": 124000000,
+      "kept": 561000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 3726000000,
+      "netIncome": 1122000000,
+      "derived": false,
+      "fcf": 182000000,
+      "kept": 940000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 3091000000,
+      "netIncome": 676000000,
+      "derived": true,
+      "fcf": 221000000,
+      "kept": 455000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 2863000000,
+      "netIncome": 274000000,
+      "derived": false,
+      "fcf": 320000000,
+      "kept": -46000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 4274000000,
+      "netIncome": 1255000000,
+      "derived": false,
+      "fcf": 348000000,
+      "kept": 907000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 3047000000,
+      "netIncome": 459000000,
+      "derived": false,
+      "fcf": 132000000,
+      "kept": 327000000,
+      "preferred": 0
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 12631000000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "balanceAsOf": "2026-09-30",
+    "cash": 1380000000,
+    "debt": 791000000,
+    "equity": 16182000000,
+    "netCash": 589000000,
+    "yearEnd": {
+      "cash": 1579000000,
+      "debt": 790000000
+    },
+    "shares": 153510324,
+    "sharesAsOf": "2026-10-22",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 155100000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.1969798657718121,
+    "capex": 20000000,
+    "depreciation": 36000000,
+    "reinvestRateObserved": null
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "id": "sofi",
+  "name": "SoFi",
+  "ticker": "SOFI",
+  "cik": 1818874,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001818874, 10-K filings",
+  "extractedAt": "2027-01-02",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 984872000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": -483937000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 1573535000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": -320407000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 2122789000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": -300742000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 2674859000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 498665000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 3613354000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 481320000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 615404000,
+      "netIncome": 47913000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 644995000,
+      "netIncome": 88043000,
+      "derived": false,
+      "fcf": -513908000,
+      "kept": 591872000,
+      "preferred": 10079000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 598618000,
+      "netIncome": 17404000,
+      "derived": false,
+      "fcf": -57880000,
+      "kept": 75284000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 697121000,
+      "netIncome": 60745000,
+      "derived": false,
+      "fcf": -149650000,
+      "kept": 210395000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 734125000,
+      "netIncome": 332473000,
+      "derived": true,
+      "fcf": -87654000,
+      "kept": 420127000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 771759000,
+      "netIncome": 71116000,
+      "derived": false,
+      "fcf": -71071000,
+      "kept": 142187000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 854944000,
+      "netIncome": 97263000,
+      "derived": false,
+      "fcf": -84038000,
+      "kept": 181301000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 961600000,
+      "netIncome": 139392000,
+      "derived": false,
+      "fcf": -73691000,
+      "kept": 213083000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 1025051000,
+      "netIncome": 173549000,
+      "derived": true,
+      "fcf": -49279000,
+      "kept": 222828000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 1100368000,
+      "netIncome": 166731000,
+      "derived": false,
+      "fcf": -169087000,
+      "kept": 335818000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 1218676000,
+      "netIncome": 156592000,
+      "derived": false,
+      "fcf": -117282000,
+      "kept": 273874000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 1385099000,
+      "netIncome": 240989000,
+      "derived": false,
+      "fcf": -90702000,
+      "kept": 331691000,
+      "preferred": 0
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 3613354000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "balanceAsOf": "2026-09-30",
+    "cash": 2809582000,
+    "debt": 3862925000,
+    "equity": 11295137000,
+    "netCash": -1053343000,
+    "yearEnd": {
+      "cash": 4929452000,
+      "debt": 1815162000
+    },
+    "shares": 1297840447,
+    "sharesAsOf": "2026-10-30",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 1357811000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.08469412787126539,
+    "capex": null,
+    "depreciation": 234151000,
+    "reinvestRateObserved": null
+  }
+}

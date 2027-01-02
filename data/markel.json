@@ -1,0 +1,163 @@
+{
+  "id": "markel",
+  "name": "Markel",
+  "ticker": "MKL",
+  "cik": 1096343,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001096343, 10-K filings",
+  "extractedAt": "2027-01-02",
+  "years": [
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 14279576000,
+      "operatingIncome": 2928828000,
+      "operatingMargin": 0.20510608998474464,
+      "netIncome": 1996060000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 14813544000,
+      "operatingIncome": 3712562000,
+      "operatingMargin": 0.2506194331349743,
+      "netIncome": 2747022000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 15513233000,
+      "operatingIncome": 3194852000,
+      "operatingMargin": 0.20594366113111304,
+      "netIncome": 2107010000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 3589356233,
+      "netIncome": 769306000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 4044369672,
+      "netIncome": 1025184000,
+      "derived": false,
+      "fcf": 162594000,
+      "kept": 862590000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 3351864328,
+      "netIncome": 267701000,
+      "derived": false,
+      "fcf": 106050000,
+      "kept": 143651000,
+      "preferred": 18000000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 3693734000,
+      "netIncome": 904959000,
+      "derived": false,
+      "fcf": 165244000,
+      "kept": 739715000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 3723576000,
+      "netIncome": 549178000,
+      "derived": true,
+      "fcf": 206292000,
+      "kept": 324886000,
+      "preferred": 18000000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 3548176000,
+      "netIncome": 121714000,
+      "derived": false,
+      "fcf": 115061000,
+      "kept": 6653000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 4022543000,
+      "netIncome": 657148000,
+      "derived": false,
+      "fcf": 679860000,
+      "kept": -40712000,
+      "preferred": 18000000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 3934549000,
+      "netIncome": 751336000,
+      "derived": false,
+      "fcf": 70572000,
+      "kept": 680764000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 4007965000,
+      "netIncome": 576812000,
+      "derived": true,
+      "fcf": 57390000,
+      "kept": 527531000,
+      "preferred": -8109000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 3550605000,
+      "netIncome": -212289000,
+      "derived": false,
+      "fcf": 125344000,
+      "kept": -337633000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 4018437000,
+      "netIncome": 1168839000,
+      "derived": false,
+      "fcf": 227787000,
+      "kept": 941052000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 4158203000,
+      "netIncome": 259255000,
+      "derived": false,
+      "fcf": 341878000,
+      "kept": -82623000,
+      "preferred": 0
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 15513233000,
+    "operatingIncome": 3194852000,
+    "operatingMargin": 0.20594366113111304,
+    "balanceAsOf": "2026-09-30",
+    "cash": 3601544000,
+    "debt": 4359807000,
+    "equity": 18507308000,
+    "netCash": -758263000,
+    "yearEnd": {
+      "cash": 3964705000,
+      "debt": 4303811000
+    },
+    "shares": 12229365,
+    "sharesAsOf": "2026-10-21",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 12447000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.2123545581891662,
+    "capex": 206894000,
+    "depreciation": 347918000,
+    "reinvestRateObserved": -0.05604172830777255
+  }
+}

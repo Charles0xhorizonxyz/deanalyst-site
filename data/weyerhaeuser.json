@@ -1,0 +1,177 @@
+{
+  "id": "weyerhaeuser",
+  "name": "Weyerhaeuser",
+  "ticker": "WY",
+  "cik": 106535,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000106535, 10-K filings",
+  "extractedAt": "2027-01-02",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 10201000000,
+      "operatingIncome": 3643000000,
+      "operatingMargin": 0.35712185079894126,
+      "netIncome": 2607000000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 10184000000,
+      "operatingIncome": 3080000000,
+      "operatingMargin": 0.30243519245875883,
+      "netIncome": 1880000000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 7674000000,
+      "operatingIncome": 1186000000,
+      "operatingMargin": 0.15454782382069324,
+      "netIncome": 839000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 7124000000,
+      "operatingIncome": 685000000,
+      "operatingMargin": 0.09615384615384616,
+      "netIncome": 396000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 6905000000,
+      "operatingIncome": 731000000,
+      "operatingMargin": 0.1058653149891383,
+      "netIncome": 324000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 1774000000,
+      "netIncome": 219000000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 1796000000,
+      "netIncome": 114000000,
+      "derived": false,
+      "fcf": 248000000,
+      "paid": 248000000,
+      "cfo": 124000000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 1939000000,
+      "netIncome": 173000000,
+      "derived": false,
+      "fcf": 146000000,
+      "paid": 146000000,
+      "cfo": 432000000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 1681000000,
+      "netIncome": 28000000,
+      "derived": false,
+      "fcf": 145000000,
+      "paid": 145000000,
+      "cfo": 234000000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 1708000000,
+      "netIncome": 81000000,
+      "derived": true,
+      "fcf": 145000000,
+      "paid": 145000000,
+      "cfo": 218000000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 1763000000,
+      "netIncome": 83000000,
+      "derived": false,
+      "fcf": 152000000,
+      "paid": 152000000,
+      "cfo": 70000000
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 1884000000,
+      "netIncome": 87000000,
+      "derived": false,
+      "fcf": 152000000,
+      "paid": 152000000,
+      "cfo": 396000000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 1717000000,
+      "netIncome": 80000000,
+      "derived": false,
+      "fcf": 150000000,
+      "paid": 150000000,
+      "cfo": 210000000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 1541000000,
+      "netIncome": 74000000,
+      "derived": true,
+      "fcf": 152000000,
+      "paid": 152000000,
+      "cfo": -114000000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 1727000000,
+      "netIncome": 156000000,
+      "derived": false,
+      "fcf": 151000000,
+      "paid": 151000000,
+      "cfo": 52000000
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 1867000000,
+      "netIncome": 162000000,
+      "derived": false,
+      "fcf": 152000000,
+      "paid": 152000000,
+      "cfo": 399000000
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 1862000000,
+      "netIncome": 61000000,
+      "derived": false,
+      "fcf": 151000000,
+      "paid": 151000000,
+      "cfo": 193000000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 6905000000,
+    "operatingIncome": 731000000,
+    "operatingMargin": 0.1058653149891383,
+    "balanceAsOf": "2026-09-30",
+    "cash": 349000000,
+    "debt": 5354000000,
+    "equity": 9382000000,
+    "netCash": -5005000000,
+    "yearEnd": {
+      "cash": 464000000,
+      "debt": 5572000000
+    },
+    "shares": 720344000,
+    "sharesAsOf": "2026-10-26",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 721464000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": -0.24615384615384617,
+    "capex": null,
+    "depreciation": 509000000,
+    "reinvestRateObserved": null
+  }
+}

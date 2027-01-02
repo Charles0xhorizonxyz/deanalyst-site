@@ -85,10 +85,11 @@
       "revenue": 21498000000,
       "netIncome": 567000000,
       "derived": true,
-      "fcf": -170000000,
+      "fcf": -178000000,
       "cfo": 322000000,
       "capex": 492000000,
-      "stockPay": 0
+      "stockPay": 0,
+      "others": 8000000
     },
     {
       "end": "2025-03-31",

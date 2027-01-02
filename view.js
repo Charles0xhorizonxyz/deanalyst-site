@@ -54,3 +54,5 @@ export function levelsOf(s, recent, season = null, even = false) {
 }
 /** An analysis kept as a view, with the periods and levels the page and the engine read; any other is given back as it is. */
 export const opened = (v) => (v.view ? { ...v, lengths: VIEW_LENGTHS, levels: v.view.map((s) => levelsOf(s, v.base.recent, v.season, v.even)) } : v);
+/** The story of each scenario, in the same order as the scenarios (decision 335); nothing for an analysis that has none. */
+export const storiesOf = (view) => (view?.some((s) => s.story) ? view.map(({ name, weight, story }) => ({ name, weight, story })) : undefined);

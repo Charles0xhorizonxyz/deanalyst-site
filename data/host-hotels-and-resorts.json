@@ -1,0 +1,177 @@
+{
+  "id": "host-hotels-and-resorts",
+  "name": "Host Hotels & Resorts",
+  "ticker": "HST",
+  "cik": 1070750,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001070750, 10-K filings",
+  "extractedAt": "2027-01-02",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 2890000000,
+      "operatingIncome": -250000000,
+      "operatingMargin": -0.08650519031141868,
+      "netIncome": -11000000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 4907000000,
+      "operatingIncome": 775000000,
+      "operatingMargin": 0.15793764010597106,
+      "netIncome": 633000000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 5311000000,
+      "operatingIncome": 827000000,
+      "operatingMargin": 0.15571455469779702,
+      "netIncome": 740000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 5684000000,
+      "operatingIncome": 875000000,
+      "operatingMargin": 0.1539408866995074,
+      "netIncome": 697000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 6114000000,
+      "operatingIncome": 855000000,
+      "operatingMargin": 0.13984298331697742,
+      "netIncome": 765000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 1323000000,
+      "netIncome": 132000000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 1471000000,
+      "netIncome": 268000000,
+      "derived": false,
+      "fcf": 316000000,
+      "paid": 316000000,
+      "cfo": 365000000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 1466000000,
+      "netIncome": 239000000,
+      "derived": false,
+      "fcf": 141000000,
+      "paid": 141000000,
+      "cfo": 453000000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 1319000000,
+      "netIncome": 82000000,
+      "derived": false,
+      "fcf": 141000000,
+      "paid": 141000000,
+      "cfo": 349000000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 1428000000,
+      "netIncome": 108000000,
+      "derived": true,
+      "fcf": 139000000,
+      "paid": 139000000,
+      "cfo": 331000000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 1594000000,
+      "netIncome": 248000000,
+      "derived": false,
+      "fcf": 210000000,
+      "paid": 210000000,
+      "cfo": 305000000
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 1586000000,
+      "netIncome": 221000000,
+      "derived": false,
+      "fcf": 138000000,
+      "paid": 138000000,
+      "cfo": 444000000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 1331000000,
+      "netIncome": 161000000,
+      "derived": false,
+      "fcf": 138000000,
+      "paid": 138000000,
+      "cfo": 218000000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 1603000000,
+      "netIncome": 135000000,
+      "derived": true,
+      "fcf": 137000000,
+      "paid": 137000000,
+      "cfo": 543000000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 1645000000,
+      "netIncome": 494000000,
+      "derived": false,
+      "fcf": 241000000,
+      "paid": 241000000,
+      "cfo": 342000000
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 1640000000,
+      "netIncome": 237000000,
+      "derived": false,
+      "fcf": 136000000,
+      "paid": 136000000,
+      "cfo": 503000000
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 1347000000,
+      "netIncome": 70000000,
+      "derived": false,
+      "fcf": 630000000,
+      "paid": 630000000,
+      "cfo": 345000000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 6114000000,
+    "operatingIncome": 855000000,
+    "operatingMargin": 0.13984298331697742,
+    "balanceAsOf": "2026-09-30",
+    "cash": 1492000000,
+    "debt": 5084000000,
+    "equity": 6341000000,
+    "netCash": -3592000000,
+    "yearEnd": {
+      "cash": 768000000,
+      "debt": 5077000000
+    },
+    "shares": 685156063,
+    "sharesAsOf": "2026-11-04",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 687300000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.05134474327628362,
+    "capex": null,
+    "depreciation": 795000000,
+    "reinvestRateObserved": null
+  }
+}

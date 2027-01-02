@@ -1,0 +1,177 @@
+{
+  "id": "reinsurance-group-of-america",
+  "name": "Reinsurance Group of America",
+  "ticker": "RGA",
+  "cik": 898174,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000898174, 10-K filings",
+  "extractedAt": "2027-01-02",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 16667000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 1170000000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 16227000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 517000000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 18567000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 902000000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 22107000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 717000000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 23698000000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 1182000000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 5007000000,
+      "netIncome": 160000000,
+      "derived": false
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 6337000000,
+      "netIncome": 210000000,
+      "derived": false,
+      "fcf": 67000000,
+      "kept": 143000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 4878000000,
+      "netIncome": 203000000,
+      "derived": false,
+      "fcf": 41000000,
+      "kept": 162000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 5651000000,
+      "netIncome": 156000000,
+      "derived": false,
+      "fcf": 56000000,
+      "kept": 100000000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 5241000000,
+      "netIncome": 150000000,
+      "derived": false,
+      "fcf": 38000000,
+      "kept": 112000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 5260000000,
+      "netIncome": 286000000,
+      "derived": false,
+      "fcf": 89000000,
+      "kept": 197000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 5599000000,
+      "netIncome": 180000000,
+      "derived": false,
+      "fcf": 43000000,
+      "kept": 137000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 6204000000,
+      "netIncome": 253000000,
+      "derived": false,
+      "fcf": 128000000,
+      "kept": 125000000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 6635000000,
+      "netIncome": 465000000,
+      "derived": false,
+      "fcf": 112000000,
+      "kept": 353000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 6494000000,
+      "netIncome": 330000000,
+      "derived": false,
+      "fcf": 129000000,
+      "kept": 201000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 6637000000,
+      "netIncome": 462000000,
+      "derived": false,
+      "fcf": 96000000,
+      "kept": 366000000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 7550000000,
+      "netIncome": 456000000,
+      "derived": false,
+      "fcf": 126000000,
+      "kept": 330000000,
+      "preferred": 0
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 23698000000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "balanceAsOf": "2026-09-30",
+    "cash": 4648000000,
+    "debt": 5310000000,
+    "equity": 11636000000,
+    "netCash": -662000000,
+    "yearEnd": {
+      "cash": 4168000000,
+      "debt": 5710000000
+    },
+    "shares": 65049910,
+    "sharesAsOf": "2026-10-26",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 66000000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.22792207792207791,
+    "capex": null,
+    "depreciation": 43000000,
+    "reinvestRateObserved": null
+  }
+}

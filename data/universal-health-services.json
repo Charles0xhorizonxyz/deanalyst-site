@@ -1,0 +1,199 @@
+{
+  "id": "universal-health-services",
+  "name": "Universal Health Services",
+  "ticker": "UHS",
+  "cik": 352915,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000352915, 10-K filings",
+  "extractedAt": "2027-01-02",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 12642117000,
+      "operatingIncome": 1363094000,
+      "operatingMargin": 0.10782165676840358,
+      "netIncome": 991590000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 13399370000,
+      "operatingIncome": 1003555000,
+      "operatingMargin": 0.07489568539416405,
+      "netIncome": 675609000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 14281976000,
+      "operatingIncome": 1175381000,
+      "operatingMargin": 0.0822982057944923,
+      "netIncome": 717795000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 15827935000,
+      "operatingIncome": 1681814000,
+      "operatingMargin": 0.10625605930274543,
+      "netIncome": 1142097000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 17364829000,
+      "operatingIncome": 1994015000,
+      "operatingMargin": 0.11483067296545219,
+      "netIncome": 1488796000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 3703546000,
+      "netIncome": 216378000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 3843582000,
+      "netIncome": 261834000,
+      "derived": false,
+      "fcf": 163757000,
+      "cfo": 396406000,
+      "capex": 208539000,
+      "stockPay": 19630000,
+      "others": 4480000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 3907604000,
+      "netIncome": 289152000,
+      "derived": false,
+      "fcf": 410746000,
+      "cfo": 679281000,
+      "capex": 241394000,
+      "stockPay": 26532000,
+      "others": 609000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 3963027000,
+      "netIncome": 258714000,
+      "derived": false,
+      "fcf": 57778000,
+      "cfo": 332977000,
+      "capex": 247932000,
+      "stockPay": 26565000,
+      "others": 702000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 4113722000,
+      "netIncome": 332397000,
+      "derived": true,
+      "fcf": 385153000,
+      "cfo": 658437000,
+      "capex": 245945000,
+      "stockPay": 26622000,
+      "others": 717000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 4099720000,
+      "netIncome": 316680000,
+      "derived": false,
+      "fcf": 93515000,
+      "cfo": 360048000,
+      "capex": 239026000,
+      "stockPay": 21595000,
+      "others": 5912000
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 4283816000,
+      "netIncome": 353218000,
+      "derived": false,
+      "fcf": 255143000,
+      "cfo": 548978000,
+      "capex": 266014000,
+      "stockPay": 24112000,
+      "others": 3709000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 4495245000,
+      "netIncome": 372957000,
+      "derived": false,
+      "fcf": 126119000,
+      "cfo": 380678000,
+      "capex": 228892000,
+      "stockPay": 24879000,
+      "others": 788000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 4486048000,
+      "netIncome": 445941000,
+      "derived": true,
+      "fcf": 267046000,
+      "cfo": 574693000,
+      "capex": 281220000,
+      "stockPay": 25102000,
+      "others": 1325000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 4495182000,
+      "netIncome": 348682000,
+      "derived": false,
+      "fcf": 154055000,
+      "cfo": 401628000,
+      "capex": 217157000,
+      "stockPay": 22504000,
+      "others": 7912000
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 4638012000,
+      "netIncome": 358447000,
+      "derived": false,
+      "fcf": 188784000,
+      "cfo": 443303000,
+      "capex": 227633000,
+      "stockPay": 22909000,
+      "others": 3977000
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 4733352000,
+      "netIncome": 308684000,
+      "derived": false,
+      "fcf": 393806000,
+      "cfo": 636556000,
+      "capex": 214942000,
+      "stockPay": 26364000,
+      "others": 1444000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 17364829000,
+    "operatingIncome": 1994015000,
+    "operatingMargin": 0.11483067296545219,
+    "balanceAsOf": "2026-09-30",
+    "cash": 168749000,
+    "debt": 5707341000,
+    "equity": 7596849000,
+    "netCash": -5538592000,
+    "yearEnd": {
+      "cash": 137797000,
+      "debt": 4752551000
+    },
+    "shares": 59145000,
+    "sharesAsOf": "2026-09-30",
+    "sharesSource": "diluted average, last 10-Q",
+    "sharesDiluted": 59145000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.23373531608541173,
+    "capex": 1015152000,
+    "depreciation": 618743000,
+    "reinvestRateObserved": 0.2594396053991748
+  }
+}

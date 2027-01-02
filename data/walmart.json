@@ -77,22 +77,24 @@
       "revenue": 168003000000,
       "netIncome": 4577000000,
       "derived": false,
-      "fcf": -320250000,
+      "fcf": -325250000,
       "cfo": 6561000000,
       "capex": 6189000000,
       "stockPay": 692250000,
-      "payYearly": true
+      "payYearly": true,
+      "others": 5000000
     },
     {
       "end": "2025-01-31",
       "revenue": 178830000000,
       "netIncome": 5254000000,
       "derived": true,
-      "fcf": 5745750000,
+      "fcf": 5186750000,
       "cfo": 13525000000,
       "capex": 7087000000,
       "stockPay": 692250000,
-      "payYearly": true
+      "payYearly": true,
+      "others": 559000000
     },
     {
       "end": "2025-04-30",
@@ -132,44 +134,48 @@
       "revenue": 188913000000,
       "netIncome": 4237000000,
       "derived": true,
-      "fcf": 5197250000,
+      "fcf": 5087500000,
       "cfo": 14113000000,
       "capex": 8015000000,
       "stockPay": 900750000,
-      "payYearly": true
+      "payYearly": true,
+      "others": 109750000
     },
     {
       "end": "2026-04-30",
       "revenue": 175684000000,
       "netIncome": 5330000000,
       "derived": false,
-      "fcf": -2846750000,
+      "fcf": -2956500000,
       "cfo": 4738000000,
       "capex": 6684000000,
       "stockPay": 900750000,
-      "payYearly": true
+      "payYearly": true,
+      "others": 109750000
     },
     {
       "end": "2026-07-31",
       "revenue": 186100000000,
       "netIncome": 6366000000,
       "derived": false,
-      "fcf": 6574250000,
+      "fcf": 6464500000,
       "cfo": 14972000000,
       "capex": 7497000000,
       "stockPay": 900750000,
-      "payYearly": true
+      "payYearly": true,
+      "others": 109750000
     },
     {
       "end": "2026-10-31",
       "revenue": 186757000000,
       "netIncome": 4945000000,
       "derived": false,
-      "fcf": 385250000,
+      "fcf": 275500000,
       "cfo": 9726000000,
       "capex": 8440000000,
       "stockPay": 900750000,
-      "payYearly": true
+      "payYearly": true,
+      "others": 109750000
     }
   ],
   "latest": {

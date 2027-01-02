@@ -1,0 +1,199 @@
+{
+  "id": "ulta-beauty",
+  "name": "Ulta Beauty",
+  "ticker": "ULTA",
+  "cik": 1403568,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001403568, 10-K filings",
+  "extractedAt": "2027-01-02",
+  "years": [
+    {
+      "fiscalYearEnd": "2022-01-29",
+      "revenue": 8630889000,
+      "operatingIncome": 1297492000,
+      "operatingMargin": 0.15033121153568305,
+      "netIncome": 985837000
+    },
+    {
+      "fiscalYearEnd": "2023-01-28",
+      "revenue": 10208580000,
+      "operatingIncome": 1638610000,
+      "operatingMargin": 0.16051301944050986,
+      "netIncome": 1242408000
+    },
+    {
+      "fiscalYearEnd": "2024-02-03",
+      "revenue": 11207303000,
+      "operatingIncome": 1678029000,
+      "operatingMargin": 0.14972638823095977,
+      "netIncome": 1291005000
+    },
+    {
+      "fiscalYearEnd": "2025-02-01",
+      "revenue": 11295654000,
+      "operatingIncome": 1564972000,
+      "operatingMargin": 0.13854638252906826,
+      "netIncome": 1201118000
+    },
+    {
+      "fiscalYearEnd": "2026-01-31",
+      "revenue": 12392820000,
+      "operatingIncome": 1532992000,
+      "operatingMargin": 0.12370001339485283,
+      "netIncome": 1153479000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2024-02-03",
+      "revenue": 3554298000,
+      "netIncome": 394369000,
+      "derived": true
+    },
+    {
+      "end": "2024-05-04",
+      "revenue": 2725848000,
+      "netIncome": 313113000,
+      "derived": false,
+      "fcf": 57619250,
+      "cfo": 159340000,
+      "capex": 91024000,
+      "stockPay": 10696750,
+      "payYearly": true
+    },
+    {
+      "end": "2024-08-03",
+      "revenue": 2552087000,
+      "netIncome": 252556000,
+      "derived": false,
+      "fcf": 93565250,
+      "cfo": 199539000,
+      "capex": 95277000,
+      "stockPay": 10696750,
+      "payYearly": true
+    },
+    {
+      "end": "2024-11-02",
+      "revenue": 2530100000,
+      "netIncome": 242179000,
+      "derived": false,
+      "fcf": -181769750,
+      "cfo": -56838000,
+      "capex": 114235000,
+      "stockPay": 10696750,
+      "payYearly": true
+    },
+    {
+      "end": "2025-02-01",
+      "revenue": 3487619000,
+      "netIncome": 393270000,
+      "derived": true,
+      "fcf": 951945250,
+      "cfo": 1036564000,
+      "capex": 73922000,
+      "stockPay": 10696750,
+      "payYearly": true
+    },
+    {
+      "end": "2025-05-03",
+      "revenue": 2848367000,
+      "netIncome": 305052000,
+      "derived": false,
+      "fcf": 131633500,
+      "cfo": 220021000,
+      "capex": 79031000,
+      "stockPay": 9356500,
+      "payYearly": true
+    },
+    {
+      "end": "2025-08-02",
+      "revenue": 2788469000,
+      "netIncome": 260875000,
+      "derived": false,
+      "fcf": 10208500,
+      "cfo": 96522000,
+      "capex": 76957000,
+      "stockPay": 9356500,
+      "payYearly": true
+    },
+    {
+      "end": "2025-11-01",
+      "revenue": 2857623000,
+      "netIncome": 230875000,
+      "derived": false,
+      "fcf": -90989500,
+      "cfo": 5641000,
+      "capex": 87274000,
+      "stockPay": 9356500,
+      "payYearly": true
+    },
+    {
+      "end": "2026-01-31",
+      "revenue": 3898361000,
+      "netIncome": 356677000,
+      "derived": true,
+      "fcf": 979672500,
+      "cfo": 1180596000,
+      "capex": 191567000,
+      "stockPay": 9356500,
+      "payYearly": true
+    },
+    {
+      "end": "2026-05-02",
+      "revenue": 3163857000,
+      "netIncome": 340469000,
+      "derived": false,
+      "fcf": 194261500,
+      "cfo": 261894000,
+      "capex": 58276000,
+      "stockPay": 9356500,
+      "payYearly": true
+    },
+    {
+      "end": "2026-08-01",
+      "revenue": 3035676000,
+      "netIncome": 282006000,
+      "derived": false,
+      "fcf": 29081500,
+      "cfo": 119696000,
+      "capex": 81258000,
+      "stockPay": 9356500,
+      "payYearly": true
+    },
+    {
+      "end": "2026-10-31",
+      "revenue": 3081492000,
+      "netIncome": 251677000,
+      "derived": false,
+      "fcf": 24539500,
+      "cfo": 128483000,
+      "capex": 94587000,
+      "stockPay": 9356500,
+      "payYearly": true
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2026-01-31",
+    "revenue": 12392820000,
+    "operatingIncome": 1532992000,
+    "operatingMargin": 0.12370001339485283,
+    "balanceAsOf": "2026-10-31",
+    "cash": 238775000,
+    "debt": 700427000,
+    "equity": 2531389000,
+    "netCash": -461652000,
+    "yearEnd": {
+      "cash": 494243000,
+      "debt": 62287000
+    },
+    "shares": 41986162,
+    "sharesAsOf": "2026-11-30",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 42626000,
+    "sharesDilutedAsOf": "2026-10-31",
+    "effectiveTaxRate": null,
+    "capex": 434829000,
+    "depreciation": 300772000,
+    "reinvestRateObserved": 0.1106936011820617
+  }
+}

@@ -65,20 +65,20 @@
       "revenue": 2464900000,
       "netIncome": 583600000,
       "derived": false,
-      "fcf": 665200000,
+      "fcf": 519400000,
       "cfo": 625800000,
       "capex": 33500000,
-      "stockPay": -72900000
+      "stockPay": 72900000
     },
     {
       "end": "2024-09-30",
       "revenue": 2465800000,
       "netIncome": 388500000,
       "derived": false,
-      "fcf": 975600000,
+      "fcf": 825600000,
       "cfo": 935600000,
       "capex": 35000000,
-      "stockPay": -75000000
+      "stockPay": 75000000
     },
     {
       "end": "2024-12-31",

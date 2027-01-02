@@ -1,0 +1,177 @@
+{
+  "id": "t-rowe-price",
+  "name": "T. Rowe Price",
+  "ticker": "TROW",
+  "cik": 1113169,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001113169, 10-K filings",
+  "extractedAt": "2027-01-02",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 7671900000,
+      "operatingIncome": 3710000000,
+      "operatingMargin": 0.4835829455545562,
+      "netIncome": 3082900000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 6488400000,
+      "operatingIncome": 2373700000,
+      "operatingMargin": 0.365837494605758,
+      "netIncome": 1557900000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 6460500000,
+      "operatingIncome": 1986200000,
+      "operatingMargin": 0.30743750483708693,
+      "netIncome": 1788700000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 7093600000,
+      "operatingIncome": 2333300000,
+      "operatingMargin": 0.3289303033720537,
+      "netIncome": 2100100000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 7314800000,
+      "operatingIncome": 2188800000,
+      "operatingMargin": 0.2992289604637174,
+      "netIncome": 2087100000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 1642000000,
+      "netIncome": 437600000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 1750200000,
+      "netIncome": 573800000,
+      "derived": false,
+      "fcf": 292700000,
+      "kept": 281100000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 1733300000,
+      "netIncome": 483400000,
+      "derived": false,
+      "fcf": 339200000,
+      "kept": 144200000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 1785600000,
+      "netIncome": 603000000,
+      "derived": false,
+      "fcf": 292100000,
+      "kept": 310900000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 1824500000,
+      "netIncome": 439900000,
+      "derived": true,
+      "fcf": 331600000,
+      "kept": 108300000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 1763900000,
+      "netIncome": 490500000,
+      "derived": false,
+      "fcf": 441000000,
+      "kept": 49500000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 1723300000,
+      "netIncome": 505200000,
+      "derived": false,
+      "fcf": 346700000,
+      "kept": 158500000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 1893500000,
+      "netIncome": 646100000,
+      "derived": false,
+      "fcf": 390200000,
+      "kept": 255900000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 1934100000,
+      "netIncome": 445300000,
+      "derived": true,
+      "fcf": 395700000,
+      "kept": 49600000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 1857000000,
+      "netIncome": 498200000,
+      "derived": false,
+      "fcf": 579600000,
+      "kept": -81400000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 1907400000,
+      "netIncome": 632000000,
+      "derived": false,
+      "fcf": 400500000,
+      "kept": 231500000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 2004900000,
+      "netIncome": 612300000,
+      "derived": false,
+      "fcf": 240000000,
+      "kept": 372300000,
+      "preferred": 0
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 7314800000,
+    "operatingIncome": 2188800000,
+    "operatingMargin": 0.2992289604637174,
+    "balanceAsOf": "2026-09-30",
+    "cash": 3774300000,
+    "debt": 0,
+    "equity": 11370500000,
+    "netCash": 3774300000,
+    "yearEnd": {
+      "cash": 3378200000,
+      "debt": 0
+    },
+    "shares": 213325929,
+    "sharesAsOf": "2026-10-27",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 213600000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.23202921231090246,
+    "capex": 274200000,
+    "depreciation": null,
+    "reinvestRateObserved": null
+  }
+}

@@ -168,9 +168,9 @@
     "operatingMargin": 0.1390591907256716,
     "balanceAsOf": "2026-09-30",
     "cash": 768000000,
-    "debt": 2685000000,
+    "debt": 2910000000,
     "equity": 4341000000,
-    "netCash": -1917000000,
+    "netCash": -2142000000,
     "shares": 46814148,
     "sharesAsOf": "2026-10-28",
     "sharesSource": "cover of the latest filing",
@@ -182,7 +182,7 @@
     "reinvestRateObserved": 0.19069555039282104,
     "yearEnd": {
       "cash": 585000000,
-      "debt": 2488000000
+      "debt": 2613000000
     }
   }
 }

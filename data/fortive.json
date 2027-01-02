@@ -1,0 +1,174 @@
+{
+  "id": "fortive",
+  "name": "Fortive",
+  "ticker": "FTV",
+  "cik": 1659166,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0001659166, 10-K filings",
+  "extractedAt": "2027-01-02",
+  "years": [
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 3913900000,
+      "operatingIncome": 574000000,
+      "operatingMargin": 0.14665678734765836,
+      "netIncome": 865800000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 4080900000,
+      "operatingIncome": 716300000,
+      "operatingMargin": 0.1755250067387096,
+      "netIncome": 832900000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 4159100000,
+      "operatingIncome": 720200000,
+      "operatingMargin": 0.1731624630328677,
+      "netIncome": 579200000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 1028898508,
+      "netIncome": 265200000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-29",
+      "revenue": 984200000,
+      "netIncome": 207400000,
+      "derived": false,
+      "fcf": 201400000,
+      "cfo": 256700000,
+      "capex": 26400000,
+      "stockPay": 28900000
+    },
+    {
+      "end": "2024-06-28",
+      "revenue": 1020200000,
+      "netIncome": 195100000,
+      "derived": false,
+      "fcf": 255500000,
+      "cfo": 308900000,
+      "capex": 29200000,
+      "stockPay": 24200000
+    },
+    {
+      "end": "2024-09-27",
+      "revenue": 1003700000,
+      "netIncome": 221600000,
+      "derived": false,
+      "fcf": 428200000,
+      "cfo": 459000000,
+      "capex": 7900000,
+      "stockPay": 22900000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 1072800000,
+      "netIncome": 208800000,
+      "derived": false,
+      "fcf": 456600000,
+      "cfo": 502200000,
+      "capex": 22600000,
+      "stockPay": 23000000
+    },
+    {
+      "end": "2025-03-28",
+      "revenue": 993100000,
+      "netIncome": 171900000,
+      "derived": false,
+      "fcf": 197200000,
+      "cfo": 241700000,
+      "capex": 21100000,
+      "stockPay": 23400000
+    },
+    {
+      "end": "2025-06-27",
+      "revenue": 1016400000,
+      "netIncome": 166600000,
+      "derived": false,
+      "fcf": 263600000,
+      "cfo": 311200000,
+      "capex": 25000000,
+      "stockPay": 22600000
+    },
+    {
+      "end": "2025-09-26",
+      "revenue": 1027100000,
+      "netIncome": 55000000,
+      "derived": false,
+      "fcf": 84900000,
+      "cfo": 164400000,
+      "capex": 28600000,
+      "stockPay": 50900000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 1122500000,
+      "netIncome": 185700000,
+      "derived": false,
+      "fcf": 315600000,
+      "cfo": 365900000,
+      "capex": 30400000,
+      "stockPay": 19900000
+    },
+    {
+      "end": "2026-04-03",
+      "revenue": 1069400000,
+      "netIncome": 136400000,
+      "derived": false,
+      "fcf": 186900000,
+      "cfo": 234800000,
+      "capex": 26600000,
+      "stockPay": 21300000
+    },
+    {
+      "end": "2026-07-03",
+      "revenue": 1096800000,
+      "netIncome": 157300000,
+      "derived": false,
+      "fcf": 234200000,
+      "cfo": 286200000,
+      "capex": 28100000,
+      "stockPay": 23900000
+    },
+    {
+      "end": "2026-10-02",
+      "revenue": 1107500000,
+      "netIncome": 172500000,
+      "derived": false,
+      "fcf": 262800000,
+      "cfo": 313200000,
+      "capex": 29500000,
+      "stockPay": 20900000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 4159100000,
+    "operatingIncome": 720200000,
+    "operatingMargin": 0.1731624630328677,
+    "balanceAsOf": "2026-10-02",
+    "cash": 377300000,
+    "debt": 3514200000,
+    "equity": 5947200000,
+    "netCash": -3136900000,
+    "yearEnd": {
+      "cash": 375500000,
+      "debt": 3206000000
+    },
+    "shares": 297644456,
+    "sharesAsOf": "2026-10-23",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 303900000,
+    "sharesDilutedAsOf": "2026-10-02",
+    "effectiveTaxRate": 0.11541016273663235,
+    "capex": 105100000,
+    "depreciation": 437600000,
+    "reinvestRateObserved": -0.5219111642590156
+  }
+}

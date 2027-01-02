@@ -1,0 +1,177 @@
+{
+  "id": "w-r-berkley",
+  "name": "W. R. Berkley",
+  "ticker": "WRB",
+  "cik": 11544,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000011544, 10-K filings",
+  "extractedAt": "2027-01-02",
+  "years": [
+    {
+      "fiscalYearEnd": "2021-12-31",
+      "revenue": 9455466000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 1022490000
+    },
+    {
+      "fiscalYearEnd": "2022-12-31",
+      "revenue": 11166499000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 1381062000
+    },
+    {
+      "fiscalYearEnd": "2023-12-31",
+      "revenue": 12142938000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 1381359000
+    },
+    {
+      "fiscalYearEnd": "2024-12-31",
+      "revenue": 13638752000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 1756115000
+    },
+    {
+      "fiscalYearEnd": "2025-12-31",
+      "revenue": 14707856000,
+      "operatingIncome": null,
+      "operatingMargin": null,
+      "netIncome": 1779403000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 3221382000,
+      "netIncome": 397339000,
+      "derived": true
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 3256773000,
+      "netIncome": 442471000,
+      "derived": false,
+      "fcf": 15378000,
+      "kept": 427093000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 3314032000,
+      "netIncome": 371909000,
+      "derived": false,
+      "fcf": 372849000,
+      "kept": -940000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 3400379000,
+      "netIncome": 365634000,
+      "derived": false,
+      "fcf": 143648000,
+      "kept": 221986000,
+      "preferred": 0
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 3667568000,
+      "netIncome": 576101000,
+      "derived": true,
+      "fcf": 276129000,
+      "kept": 299972000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 3547399000,
+      "netIncome": 417571000,
+      "derived": false,
+      "fcf": 70845000,
+      "kept": 346726000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 3670808000,
+      "netIncome": 401288000,
+      "derived": false,
+      "fcf": 210473000,
+      "kept": 190815000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 3768236000,
+      "netIncome": 511032000,
+      "derived": false,
+      "fcf": 72905000,
+      "kept": 438127000,
+      "preferred": 0
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 3721413000,
+      "netIncome": 449512000,
+      "derived": true,
+      "fcf": 602645000,
+      "kept": -153133000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 3690334000,
+      "netIncome": 515216000,
+      "derived": false,
+      "fcf": 326304000,
+      "kept": 188912000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 3716119000,
+      "netIncome": 452261000,
+      "derived": false,
+      "fcf": 319842000,
+      "kept": 132419000,
+      "preferred": 0
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 3738811000,
+      "netIncome": 446005000,
+      "derived": false,
+      "fcf": 60382000,
+      "kept": 385623000,
+      "preferred": 0
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2025-12-31",
+    "revenue": 14707856000,
+    "operatingIncome": null,
+    "operatingMargin": null,
+    "balanceAsOf": "2026-09-30",
+    "cash": 2113040000,
+    "debt": 2838940000,
+    "equity": 9610213000,
+    "netCash": -725900000,
+    "yearEnd": {
+      "cash": 2539938000,
+      "debt": 2839725000
+    },
+    "shares": 371515776,
+    "sharesAsOf": "2026-10-26",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 391337000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.21738857807109974,
+    "capex": null,
+    "depreciation": -48126000,
+    "reinvestRateObserved": null
+  }
+}

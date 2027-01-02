@@ -1,0 +1,194 @@
+{
+  "id": "atmos-energy",
+  "name": "Atmos Energy",
+  "ticker": "ATO",
+  "cik": 731802,
+  "currency": "USD",
+  "source": "SEC EDGAR XBRL company facts, CIK0000731802, 10-K filings",
+  "extractedAt": "2027-01-02",
+  "years": [
+    {
+      "fiscalYearEnd": "2022-09-30",
+      "revenue": 4201662000,
+      "operatingIncome": 920982000,
+      "operatingMargin": 0.21919469010120282,
+      "netIncome": 774398000
+    },
+    {
+      "fiscalYearEnd": "2023-09-30",
+      "revenue": 4275357000,
+      "operatingIncome": 1067147000,
+      "operatingMargin": 0.24960418510079976,
+      "netIncome": 885862000
+    },
+    {
+      "fiscalYearEnd": "2024-09-30",
+      "revenue": 4165187000,
+      "operatingIncome": 1355362000,
+      "operatingMargin": 0.3254024369133967,
+      "netIncome": 1042895000
+    },
+    {
+      "fiscalYearEnd": "2025-09-30",
+      "revenue": 4702755000,
+      "operatingIncome": 1559971000,
+      "operatingMargin": 0.33171428237277933,
+      "netIncome": 1198754000
+    },
+    {
+      "fiscalYearEnd": "2026-09-30",
+      "revenue": 4980252000,
+      "operatingIncome": 1859259000,
+      "operatingMargin": 0.3733262895130608,
+      "netIncome": 1426530000
+    }
+  ],
+  "quarters": [
+    {
+      "end": "2023-12-31",
+      "revenue": 1158467000,
+      "netIncome": 311292000,
+      "derived": false
+    },
+    {
+      "end": "2024-03-31",
+      "revenue": 1647227000,
+      "netIncome": 432023000,
+      "derived": false,
+      "fcf": 113701000,
+      "kept": 318322000,
+      "preferred": 0,
+      "cfo": 746593000,
+      "capex": 645876000
+    },
+    {
+      "end": "2024-06-30",
+      "revenue": 701549000,
+      "netIncome": 165564000,
+      "derived": false,
+      "fcf": -384441000,
+      "kept": 550005000,
+      "preferred": 0,
+      "cfo": 411191000,
+      "capex": 713611000
+    },
+    {
+      "end": "2024-09-30",
+      "revenue": 657944000,
+      "netIncome": 134016000,
+      "derived": true,
+      "fcf": 115006000,
+      "kept": 19010000,
+      "preferred": 0,
+      "cfo": 330682000,
+      "capex": 807987000
+    },
+    {
+      "end": "2024-12-31",
+      "revenue": 1175999000,
+      "netIncome": 351858000,
+      "derived": false,
+      "fcf": -254531000,
+      "kept": 606389000,
+      "preferred": 0,
+      "cfo": 282022000,
+      "capex": 891191000
+    },
+    {
+      "end": "2025-03-31",
+      "revenue": 1950502000,
+      "netIncome": 485576000,
+      "derived": false,
+      "fcf": 122505000,
+      "kept": 363071000,
+      "preferred": 0,
+      "cfo": 922937000,
+      "capex": 839666000
+    },
+    {
+      "end": "2025-06-30",
+      "revenue": 838774000,
+      "netIncome": 186429000,
+      "derived": false,
+      "fcf": -60035000,
+      "kept": 246464000,
+      "preferred": 0,
+      "cfo": 496373000,
+      "capex": 866930000
+    },
+    {
+      "end": "2025-09-30",
+      "revenue": 737480000,
+      "netIncome": 174891000,
+      "derived": true,
+      "fcf": -1106000,
+      "kept": 175997000,
+      "preferred": 0,
+      "cfo": 348124000,
+      "capex": 963612000
+    },
+    {
+      "end": "2025-12-31",
+      "revenue": 1342585000,
+      "netIncome": 402964000,
+      "derived": false,
+      "fcf": -325843000,
+      "kept": 728807000,
+      "preferred": 0,
+      "cfo": 308058000,
+      "capex": 1033347000
+    },
+    {
+      "end": "2026-03-31",
+      "revenue": 1962402000,
+      "netIncome": 581899000,
+      "derived": false,
+      "fcf": -48797000,
+      "kept": 630696000,
+      "preferred": 0,
+      "cfo": 723489000,
+      "capex": 1003589000
+    },
+    {
+      "end": "2026-06-30",
+      "revenue": 879059000,
+      "netIncome": 242689000,
+      "derived": false,
+      "fcf": -111584000,
+      "kept": 354273000,
+      "preferred": 0,
+      "cfo": 639919000,
+      "capex": 1039346000
+    },
+    {
+      "end": "2026-09-30",
+      "revenue": 796206000,
+      "netIncome": 198978000,
+      "derived": true,
+      "fcf": 20977000,
+      "kept": 178001000,
+      "preferred": 0,
+      "cfo": 404104000,
+      "capex": 1097524000
+    }
+  ],
+  "latest": {
+    "fiscalYearEnd": "2026-09-30",
+    "revenue": 4980252000,
+    "operatingIncome": 1859259000,
+    "operatingMargin": 0.3733262895130608,
+    "cash": 28187000,
+    "debt": 10545489000,
+    "equity": 15431436000,
+    "netCash": -10517302000,
+    "shares": 170210681,
+    "sharesAsOf": "2026-11-13",
+    "sharesSource": "cover of the latest filing",
+    "sharesDiluted": 168002000,
+    "sharesDilutedAsOf": "2026-09-30",
+    "effectiveTaxRate": 0.1973869065134354,
+    "capex": null,
+    "depreciation": 799813000,
+    "reinvestRateObserved": null
+  }
+}
